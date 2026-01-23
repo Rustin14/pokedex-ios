@@ -35,7 +35,7 @@ struct PokemonDetail: View {
             CircleAsyncImage(imageUrl: viewModel.pokemon.images?.hiresURL ?? .empty)
             
             PokemonInformationView(pokemon: viewModel.pokemon)
-                .padding(.horizontal)
+                .padding([.horizontal, .top])
         
             Spacer()
         }
@@ -63,7 +63,13 @@ struct PokemonDetail: View {
 }
 
 struct CircleAsyncImage: View {
+    // MARK: Properties
     let imageUrl: String
+    
+    // MARK: App Storage
+    @AppStorage("isDarkMode") private var isDarkMode: Bool = false
+    @AppStorage("isSystemTheme") private var isSystemTheme: Bool = false
+    @Environment(\.colorScheme) var systemColorScheme
     
     var body: some View {
         AsyncImage(url: URL(string: imageUrl)) { result in
@@ -72,8 +78,8 @@ struct CircleAsyncImage: View {
                 .aspectRatio(contentMode: .fit)
                 .padding(20)
         }
-        .frame(width: 200, height: 200)
-        .background(Color.white)
+        .frame(width: 180, height: 180)
+        .background(isSystemTheme ? (systemColorScheme == .dark ? .black : .white) : (isDarkMode ? .black : .white))
         .clipShape(.circle)
         .offset(y: -130)
         .padding(.bottom, -180)
@@ -98,7 +104,7 @@ struct PokemonInformationView: View {
                 }
                 
                 Spacer()
-                Text("Kanto")
+                Text(pokemon.region ?? .empty)
             }
             .font(.subheadline)
             .foregroundStyle(.secondary)

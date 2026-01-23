@@ -14,8 +14,6 @@ struct PokemonRow: View {
     var glassRow: some View {
         HStack {
             Text(String(pokemon.id))
-                .font(.headline)
-                .fontDesign(.monospaced)
                 .padding(25)
             
             AsyncImage(url: URL(string: pokemon.images?.spriteURL ?? .empty)) { result in
@@ -26,8 +24,6 @@ struct PokemonRow: View {
             .frame(width: 80, height: 80)
             
             Text(pokemon.name?.english ?? .empty)
-                .font(.headline)
-                .fontDesign(.monospaced)
             
             Spacer()
         }

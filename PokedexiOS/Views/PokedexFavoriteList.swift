@@ -32,7 +32,6 @@ struct PokedexFavoriteList: View {
             }
             .navigationTitle("Favoritos")
             .searchable(text: $viewModel.searchText, prompt: "Search")
-            .glassEffect(in: .rect(cornerRadius: 16.0))
         } detail: {
             Text("Select a Pokemon")
         }

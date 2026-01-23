@@ -9,6 +9,8 @@ import SwiftUI
 
 struct PokedexContentView: View {
     let persistenceController = CoreDataStack.shared
+    @Environment(\.colorScheme) var systemColorScheme
+    @StateObject var configViewModel: PokedexConfigurationViewModel = PokedexConfigurationViewModel()
 
     var body: some View {
         TabView {
@@ -22,9 +24,10 @@ struct PokedexContentView: View {
             }
             
             Tab("Configuración", systemImage: "gear.circle") {
-                
+                PokedexConfiguration(configurationViewModel: PokedexConfigurationViewModel())
             }
         }
+        .preferredColorScheme(configViewModel.currentTheme)
     }
 }
 

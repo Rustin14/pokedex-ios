@@ -9,20 +9,38 @@ import Foundation
 import CoreData
 import UIKit
 
+
 // ViewModel
 class PokemonDetailViewModel: ObservableObject {
     // MARK: Published Properties
     @Published var pokemon: Pokemon
     @Published var mapImage: UIImage? = nil
+    var regionMap: String = .empty
     
     // MARK: Properties
     private let context: NSManagedObjectContext
-    private let imageCache: NSCache = NSCache<AnyObject, AnyObject>()
+    private static let imageCache: NSCache = NSCache<AnyObject, AnyObject>()
     
     init(pokemon: Pokemon) {
         self.pokemon = pokemon
         self.context = CoreDataStack.shared.context
-        loadImageAndCacheIt(urlString: .kantoMapUrl)
+        regionMap = getRegionMapName()
+        loadImageAndCacheIt(urlString: regionMap)
+    }
+    
+    func getRegionMapName() -> String {
+        switch pokemon.region {
+        case "Kanto":
+            return .kantoMapUrl
+        case "Johto":
+            return .johtoMapUrl
+        case "Hoenn":
+            return .hoennMapUrl
+        case .none:
+            return .kantoMapUrl
+        case .some(_):
+            return .empty
+        }
     }
     
     func toggleFavorite() {
@@ -40,12 +58,20 @@ class PokemonDetailViewModel: ObservableObject {
             return
         }
         
+        let cacheKey = urlString as NSString
+                
+        // Primero revisa si ya está en cache
+        if let cachedImage = Self.imageCache.object(forKey: cacheKey) {
+            self.mapImage = cachedImage as? UIImage
+            return
+        }
+        
         URLSession.shared.dataTask(with: url) {
             data, response, error in
             if let _ = data {
                 DispatchQueue.main.async {
                     let imageToCache = UIImage(data: data!)
-                    self.imageCache.setObject(imageToCache!, forKey: urlString as AnyObject)
+                    PokemonDetailViewModel.imageCache.setObject(imageToCache!, forKey: urlString as AnyObject)
                     self.mapImage = imageToCache
                 }
             }

@@ -102,6 +102,7 @@ class PokemonDataImporter {
         pokemon.height = pokemonModel.profile.height
         pokemon.gender = pokemonModel.profile.gender.rawValue
         pokemon.isFavorite = false
+        pokemon.region = pokemonModel.region
     }
     
     private func createAbilities(from abilities: [[String]], for pokemon: Pokemon) {
