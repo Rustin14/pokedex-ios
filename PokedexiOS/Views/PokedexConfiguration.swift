@@ -48,7 +48,6 @@ struct PokedexConfiguration: View {
                 }
                 
             }
-            .navigationTitle("Configuración")
         } detail: {
             Text("Configuración")
         }

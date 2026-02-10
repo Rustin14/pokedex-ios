@@ -32,6 +32,15 @@ struct PokedexList: View {
             }
             .navigationTitle("Pokedex")
             .searchable(text: $viewModel.searchText, prompt: "Search")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink {
+                        PokedexConfiguration(configurationViewModel: PokedexConfigurationViewModel())
+                    } label: {
+                        Image(systemName: "gear.circle")
+                    }
+                }
+            }
         } detail: {
             Text("Select a Pokemon")
         }
