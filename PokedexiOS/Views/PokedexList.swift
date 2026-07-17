@@ -9,10 +9,15 @@ import SwiftUI
 
 struct PokedexList: View {
     @StateObject var viewModel: PokedexListViewModel = PokedexListViewModel()
-    
-    @available(iOS 26.0, *)
-    var glassPokemonList: some View {
-        NavigationSplitView {
+
+    @ViewBuilder
+    private var pokedexContent: some View {
+        if viewModel.filteredPokemon.isEmpty {
+            ContentUnavailableView(
+                "No Pokémon available",
+                systemImage: "rectangle.stack"
+            )
+        } else {
             List(viewModel.filteredPokemon) { pokemon in
                 NavigationLink {
                     PokemonDetail(viewModel: PokemonDetailViewModel(pokemon: pokemon))
@@ -20,6 +25,13 @@ struct PokedexList: View {
                     PokemonRow(pokemon: pokemon)
                 }
             }
+        }
+    }
+
+    @available(iOS 26.0, *)
+    var glassPokemonList: some View {
+        NavigationSplitView {
+            pokedexContent
             .onAppear {
                 viewModel.fetchAllPokemons()
             }
@@ -32,7 +44,6 @@ struct PokedexList: View {
             }
             .navigationTitle("Pokedex")
             .searchable(text: $viewModel.searchText, prompt: "Search")
-            .glassEffect(in: .rect(cornerRadius: 16.0))
         } detail: {
             Text("Select a Pokemon")
         }
@@ -40,13 +51,7 @@ struct PokedexList: View {
     
     var pokemonList: some View {
         NavigationSplitView {
-            List(viewModel.filteredPokemon) { pokemon in
-                NavigationLink {
-                    PokemonDetail(viewModel: PokemonDetailViewModel(pokemon: pokemon))
-                } label: {
-                    PokemonRow(pokemon: pokemon)
-                }
-            }
+            pokedexContent
             .onAppear {
                 viewModel.fetchAllPokemons()
             }

@@ -8,6 +8,12 @@
 import Foundation
 import CoreData
 
+extension Notification.Name {
+    static let pokemonDataImportDidFinish = Notification.Name(
+        "pokemonDataImportDidFinish"
+    )
+}
+
 // MARK: - Core Data Stack
 
 class CoreDataStack {
@@ -21,6 +27,7 @@ class CoreDataStack {
             }
             
         }
+        container.viewContext.automaticallyMergesChangesFromParent = true
         
         return container
     }()
@@ -48,27 +55,45 @@ class CoreDataStack {
 
 // MARK: - JSON to Core Data Manager
 class PokemonDataImporter {
-    private let coreDataStack: CoreDataStack = CoreDataStack.shared
+    private let context: NSManagedObjectContext
+
+    init(context: NSManagedObjectContext = CoreDataStack.shared.context) {
+        self.context = context
+    }
     
-    func importPokemonData(from fileName: String) {
-        pokedex.forEach { pokemon in
-            createPokemon(from: pokemon)
+    @discardableResult
+    func importPokemonData(_ pokemonModels: [PokemonModel]) throws -> Int {
+        for pokemonModel in pokemonModels {
+            if let pokemon = try fetchPokemon(withID: pokemonModel.id) {
+                createBaseStats(from: pokemonModel.base, for: pokemon)
+            } else {
+                createPokemon(from: pokemonModel)
+            }
         }
-        
-        do {
-            try coreDataStack.context.save()
-            print("☑️ Imported \(pokedex.count) Pokemon")
-        } catch {
-            print("❌ Failed to import Pokemon: \(error)")
+
+        if context.hasChanges {
+            try context.save()
         }
+
+        return pokemonModels.count
+    }
+
+    private func fetchPokemon(withID id: Int) throws -> Pokemon? {
+        let request: NSFetchRequest<Pokemon> = Pokemon.fetchRequest()
+        request.predicate = NSPredicate(format: "id == %d", id)
+        request.fetchLimit = 1
+        return try context.fetch(request).first
     }
     
     // Creates a Core Data entity entry from JSON data
     private func createPokemon(from pokemonModel: PokemonModel) {
-        let pokemon: Pokemon = Pokemon(context: coreDataStack.context)
+        let pokemon: Pokemon = Pokemon(context: context)
         
         // Profile attributes
         createProfile(from: pokemonModel, for: pokemon)
+
+        // Base statistics
+        createBaseStats(from: pokemonModel.base, for: pokemon)
         
         // Ability attributes
         createAbilities(from: pokemonModel.profile.ability, for: pokemon)
@@ -91,7 +116,7 @@ class PokemonDataImporter {
     
     private func createProfile(from pokemonModel: PokemonModel, for pokemon: Pokemon) {
         pokemon.id = Int16(pokemonModel.id)
-        pokemon.name = Name(context: coreDataStack.context)
+        pokemon.name = Name(context: context)
         pokemon.name?.english = pokemonModel.name.english
         pokemon.name?.chinese = pokemonModel.name.chinese
         pokemon.name?.french = pokemonModel.name.french
@@ -103,12 +128,28 @@ class PokemonDataImporter {
         pokemon.gender = pokemonModel.profile.gender.rawValue
         pokemon.isFavorite = false
     }
+
+    private func createBaseStats(from basePoints: BasePoints?, for pokemon: Pokemon) {
+        guard let basePoints else {
+            return
+        }
+
+        let baseStats = pokemon.baseStats ?? BaseStats(context: context)
+        baseStats.hp = Int16(basePoints.hp)
+        baseStats.attack = Int16(basePoints.attack)
+        baseStats.defense = Int16(basePoints.defense)
+        baseStats.spAttack = Int16(basePoints.spAttack)
+        baseStats.spDefense = Int16(basePoints.spDefense)
+        baseStats.speed = Int16(basePoints.speed)
+        baseStats.pokemon = pokemon
+        pokemon.baseStats = baseStats
+    }
     
     private func createAbilities(from abilities: [[String]], for pokemon: Pokemon) {
         var pokemonAbilities: Set<Ability> = []
                
        for abilityData in abilities {
-           let ability = Ability(context: coreDataStack.context)
+           let ability = Ability(context: context)
            ability.abilityName = abilityData[.zero]
            ability.isHidden = abilityData[.one]
            ability.pokemon = pokemon
@@ -123,7 +164,7 @@ class PokemonDataImporter {
         var pokemonTypes: Set<PokemonType> = []
                 
         for typeName in types {
-            let pokemonType: PokemonType = PokemonType(context: coreDataStack.context)
+            let pokemonType: PokemonType = PokemonType(context: context)
             pokemonType.typeName = typeName.rawValue
             pokemonTypes.insert(pokemonType)
         }
@@ -132,7 +173,7 @@ class PokemonDataImporter {
     }
     
     private func createImages(from image: ImageModel, for pokemon: Pokemon) {
-        let imageEntity: Images = Images(context: coreDataStack.context)
+        let imageEntity: Images = Images(context: context)
         imageEntity.spriteURL = image.sprite
         imageEntity.thumbnailURL = image.thumbnail
         imageEntity.hiresURL = image.hires
@@ -146,7 +187,7 @@ class PokemonDataImporter {
         if let existingEvolution = pokemon.evolution {
             evolutionEntity = existingEvolution
         } else {
-            evolutionEntity = Evolution(context: coreDataStack.context)
+            evolutionEntity = Evolution(context: context)
             evolutionEntity.pokemon = pokemon
             pokemon.evolution = evolutionEntity // ¡Asignar la relación!
         }
@@ -154,7 +195,7 @@ class PokemonDataImporter {
         var nextEvolutionEntities: Set<NextEvolution> = []
         
         for evolutionData in evolution.next ?? [] {
-            let nextEvolution = NextEvolution(context: coreDataStack.context)
+            let nextEvolution = NextEvolution(context: context)
             nextEvolution.pokemonId = Int16(Int(evolutionData[.zero]) ?? .zero)
             nextEvolution.method = evolutionData[.one]
             nextEvolution.evolution = evolutionEntity // Asignar relación inversa
@@ -171,13 +212,13 @@ class PokemonDataImporter {
         if let existingEvolution = pokemon.evolution {
             evolutionEntity = existingEvolution
         } else {
-            evolutionEntity = Evolution(context: coreDataStack.context)
+            evolutionEntity = Evolution(context: context)
             evolutionEntity.pokemon = pokemon
             pokemon.evolution = evolutionEntity
         }
         
         if let prevData = evolution.prev {
-            let previousEvolution = PreviousEvolution(context: coreDataStack.context)
+            let previousEvolution = PreviousEvolution(context: context)
             previousEvolution.pokemonId = Int16(Int(prevData[.zero]) ?? .zero)
             previousEvolution.method = prevData[.one]
             previousEvolution.evolution = evolutionEntity // Asignar relación inversa
@@ -190,7 +231,7 @@ class PokemonDataImporter {
         var eggGroupsEntities: Set<EggGroup> = []
         
         for eggGroupData in eggGroups {
-            let eggGroup = EggGroup(context: coreDataStack.context)
+            let eggGroup = EggGroup(context: context)
             eggGroup.groupName = eggGroupData.rawValue
             eggGroup.pokemon = pokemon // Asignar relación inversa
             eggGroupsEntities.insert(eggGroup)
@@ -201,11 +242,29 @@ class PokemonDataImporter {
 }
 
 extension PokemonDataImporter {
-    /// Convenience method to import data from CoreDataStack
-    static func importData(from fileName: String) {
-        let dataImporter = PokemonDataImporter()
-        dataImporter.importPokemonData(from: fileName)
+    /// Imports bundled data without blocking the main thread.
+    static func importData(
+        from fileName: String,
+        completion: @escaping (Result<Int, Error>) -> Void
+    ) {
+        DispatchQueue.global(qos: .utility).async {
+            let pokemonModels: [PokemonModel] = load(fileName)
+            let context = CoreDataStack.shared.backgroundContext()
+
+            context.perform {
+                do {
+                    let importedCount = try PokemonDataImporter(context: context)
+                        .importPokemonData(pokemonModels)
+                    DispatchQueue.main.async {
+                        completion(.success(importedCount))
+                    }
+                } catch {
+                    context.rollback()
+                    DispatchQueue.main.async {
+                        completion(.failure(error))
+                    }
+                }
+            }
+        }
     }
 }
-
-
