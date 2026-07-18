@@ -9,10 +9,15 @@ import SwiftUI
 
 struct PokedexFavoriteList: View {
     @StateObject var viewModel: PokemonFavoritesViewModel = PokemonFavoritesViewModel()
-    
-    @available(iOS 26.0, *)
-    var glassPokemonList: some View {
-        NavigationSplitView {
+
+    @ViewBuilder
+    private var favoriteContent: some View {
+        if viewModel.filteredPokemon.isEmpty {
+            ContentUnavailableView(
+                "No favorite Pokémon",
+                systemImage: "star.slash"
+            )
+        } else {
             List(viewModel.filteredPokemon) { pokemon in
                 NavigationLink {
                     PokemonDetail(viewModel: PokemonDetailViewModel(pokemon: pokemon))
@@ -20,6 +25,13 @@ struct PokedexFavoriteList: View {
                     PokemonRow(pokemon: pokemon)
                 }
             }
+        }
+    }
+
+    @available(iOS 26.0, *)
+    var glassPokemonList: some View {
+        NavigationSplitView {
+            favoriteContent
             .onAppear {
                 viewModel.fetchFavoritePokemon()
             }
@@ -39,13 +51,7 @@ struct PokedexFavoriteList: View {
     
     var pokemonList: some View {
         NavigationSplitView {
-            List(viewModel.filteredPokemon) { pokemon in
-                NavigationLink {
-                    PokemonDetail(viewModel: PokemonDetailViewModel(pokemon: pokemon))
-                } label: {
-                    PokemonRow(pokemon: pokemon)
-                }
-            }
+            favoriteContent
             .onAppear {
                 viewModel.fetchFavoritePokemon()
             }
@@ -75,5 +81,3 @@ struct PokedexFavoriteList: View {
 #Preview {
     PokedexFavoriteList()
 }
-
-

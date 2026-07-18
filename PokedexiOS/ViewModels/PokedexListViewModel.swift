@@ -10,6 +10,7 @@ import SwiftUI
 import Combine
 import CoreData
 
+@MainActor
 class PokedexListViewModel: ObservableObject {
     // MARK: Published Properties
     @Published var pokemon: [Pokemon] = []
@@ -32,6 +33,20 @@ class PokedexListViewModel: ObservableObject {
     
     init() {
         setupSearch()
+        observePersistentStoreChanges()
+    }
+
+    private func observePersistentStoreChanges() {
+        NotificationCenter.default.publisher(for: .pokemonDataImportDidFinish)
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                guard let self else {
+                    return
+                }
+                self.context.refreshAllObjects()
+                self.fetchAllPokemons()
+            }
+            .store(in: &cancellables)
     }
     
     private func setupSearch() {

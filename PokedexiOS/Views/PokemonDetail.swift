@@ -34,7 +34,10 @@ struct PokemonDetail: View {
             
             CircleAsyncImage(imageUrl: viewModel.pokemon.images?.hiresURL ?? .empty)
             
-            PokemonInformationView(pokemon: viewModel.pokemon)
+            PokemonInformationView(
+                pokemon: viewModel.pokemon,
+                baseStatistics: viewModel.baseStatistics
+            )
                 .padding([.horizontal, .top])
         
             Spacer()
@@ -82,12 +85,13 @@ struct CircleAsyncImage: View {
         .background(isSystemTheme ? (systemColorScheme == .dark ? .black : .white) : (isDarkMode ? .black : .white))
         .clipShape(.circle)
         .offset(y: -130)
-        .padding(.bottom, -180)
+        .padding(.bottom, -130)
     }
 }
 
 struct PokemonInformationView: View {
     let pokemon: Pokemon
+    let baseStatistics: [PokemonDetailViewModel.Statistic]
     
     var body: some View {
         VStack(alignment: .leading) {
@@ -115,7 +119,72 @@ struct PokemonInformationView: View {
                 .font(.title2)
             Text(pokemon.pokemonDescription ?? .empty)
 
+            if !baseStatistics.isEmpty {
+                Divider()
+
+                Text("Base Statistics")
+                    .font(.title)
+                    .padding(.bottom, 5)
+
+                VStack(spacing: 8) {
+                    ForEach(baseStatistics) { statistic in
+                        BaseStatisticRow(statistic: statistic)
+                    }
+                }
+            }
+
         }
         .padding()
+    }
+}
+
+private struct BaseStatisticRow: View {
+    let statistic: PokemonDetailViewModel.Statistic
+
+    private var progress: Double {
+        min(max(Double(statistic.value) / 255, 0), 1)
+    }
+
+    private var barColor: Color {
+        switch statistic.value {
+        case ..<50:
+            return .red
+        case ..<90:
+            return .orange
+        case ..<120:
+            return .yellow
+        default:
+            return .green
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(statistic.title)
+                .font(.headline)
+
+            HStack(spacing: 12) {
+                GeometryReader { geometry in
+                    ZStack(alignment: .leading) {
+                        Capsule()
+                            .fill(.secondary.opacity(0.2))
+
+                        Capsule()
+                            .fill(barColor)
+                            .frame(width: geometry.size.width * progress)
+                    }
+                }
+                .frame(height: 10)
+                .accessibilityHidden(true)
+
+                Text(statistic.value, format: .number)
+                    .fontWeight(.semibold)
+                    .monospacedDigit()
+                    .frame(minWidth: 32, alignment: .trailing)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(statistic.title))
+        .accessibilityValue(Text(statistic.value, format: .number))
     }
 }
