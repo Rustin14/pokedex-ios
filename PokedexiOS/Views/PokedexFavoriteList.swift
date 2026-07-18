@@ -8,7 +8,16 @@
 import SwiftUI
 
 struct PokedexFavoriteList: View {
-    @StateObject var viewModel: PokemonFavoritesViewModel = PokemonFavoritesViewModel()
+    @StateObject private var viewModel: PokemonFavoritesViewModel
+    private let usesParentNavigation: Bool
+
+    init(
+        usesParentNavigation: Bool = false,
+        viewModel: @autoclosure @escaping () -> PokemonFavoritesViewModel = PokemonFavoritesViewModel()
+    ) {
+        self.usesParentNavigation = usesParentNavigation
+        _viewModel = StateObject(wrappedValue: viewModel())
+    }
 
     @ViewBuilder
     private var favoriteContent: some View {
@@ -28,10 +37,8 @@ struct PokedexFavoriteList: View {
         }
     }
 
-    @available(iOS 26.0, *)
-    var glassPokemonList: some View {
-        NavigationSplitView {
-            favoriteContent
+    private var favoriteList: some View {
+        favoriteContent
             .onAppear {
                 viewModel.fetchFavoritePokemon()
             }
@@ -44,6 +51,12 @@ struct PokedexFavoriteList: View {
             }
             .navigationTitle("Favoritos")
             .searchable(text: $viewModel.searchText, prompt: "Search")
+    }
+
+    @available(iOS 26.0, *)
+    var glassPokemonList: some View {
+        NavigationSplitView {
+            favoriteList
         } detail: {
             Text("Select a Pokemon")
         }
@@ -51,29 +64,21 @@ struct PokedexFavoriteList: View {
     
     var pokemonList: some View {
         NavigationSplitView {
-            favoriteContent
-            .onAppear {
-                viewModel.fetchFavoritePokemon()
-            }
-            .alert("Error", isPresented: $viewModel.showError) {
-                VStack {
-                    Text(viewModel.errorMessage ?? .empty)
-                    
-                    Button("OK", role: .cancel) {}
-                }
-            }
-            .navigationTitle("Favoritos")
-            .searchable(text: $viewModel.searchText, prompt: "Search")
+            favoriteList
         } detail: {
             Text("Select a Pokemon")
         }
     }
     
     var body: some View {
-        if #available(iOS 26.0, *) {
-            glassPokemonList
+        if usesParentNavigation {
+            favoriteList
         } else {
-            pokemonList
+            if #available(iOS 26.0, *) {
+                glassPokemonList
+            } else {
+                pokemonList
+            }
         }
     }
 }

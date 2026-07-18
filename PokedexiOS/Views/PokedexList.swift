@@ -47,6 +47,15 @@ struct PokedexList: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink {
+                        PokedexFavoriteList(usesParentNavigation: true)
+                    } label: {
+                        Image(systemName: "star")
+                    }
+                    .accessibilityLabel("Favorite Pokémon")
+                }
+
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink {
                         PokedexConfiguration(configurationViewModel: PokedexConfigurationViewModel())
                     } label: {
                         Image(systemName: "gear.circle")
@@ -73,6 +82,16 @@ struct PokedexList: View {
             }
             .navigationTitle("Pokedex")
             .searchable(text: $viewModel.searchText, prompt: "Search")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink {
+                        PokedexFavoriteList(usesParentNavigation: true)
+                    } label: {
+                        Image(systemName: "star")
+                    }
+                    .accessibilityLabel("Favorite Pokémon")
+                }
+            }
         } detail: {
             Text("Select a Pokemon")
         }

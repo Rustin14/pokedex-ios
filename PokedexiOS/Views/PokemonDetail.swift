@@ -85,7 +85,7 @@ struct CircleAsyncImage: View {
         .background(isSystemTheme ? (systemColorScheme == .dark ? .black : .white) : (isDarkMode ? .black : .white))
         .clipShape(.circle)
         .offset(y: -130)
-        .padding(.bottom, -130)
+        .padding(.bottom, -180)
     }
 }
 
