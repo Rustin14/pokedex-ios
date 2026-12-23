@@ -9,131 +9,159 @@ import Foundation
 import SwiftUI
 import Combine
 import CoreData
+import os
 
 @MainActor
 class PokedexListViewModel: ObservableObject {
     // MARK: Published Properties
-    @Published var pokemon: [Pokemon] = []
-    @Published var filteredPokemon: [Pokemon] = []
+    @Published private(set) var state: PokemonCollectionState = .loading
     @Published var searchText: String = .empty
-    @Published var isLoading: Bool = false
     @Published var errorMessage: String?
     @Published var showError: Bool = false
-    
+
     // MARK: Properties
-    private let context = CoreDataStack.shared.context
+    private var pokemon: [Pokemon]?
+    private var readFailed: Bool = false
+    private var searchQuery: String = .empty
+    private var importStatus: PokemonImportStatus
     private let imageCache: NSCache = NSCache<AnyObject, AnyObject>()
     var mapImage: UIImage? = nil
-    
+    private let logger = Logger(subsystem: "PokedexiOS", category: "Pokedex")
+
     // MARK: Dependencies
+    private let store: PokemonFetching
+    private let importer: PokemonImporting
     private var cancellables: Set<AnyCancellable> = Set<AnyCancellable>()
-    
-    // MARK: Publishers
-    private let refreshTrigger: PassthroughSubject<Void, Never> = PassthroughSubject<Void, Never>()
-    
-    init() {
-        setupSearch()
-        observePersistentStoreChanges()
+
+    // MARK: Initializer
+    init(
+        importer: PokemonImporting,
+        store: PokemonFetching = CoreDataStack.shared.context,
+        searchDebounce: DispatchQueue.SchedulerTimeType.Stride = .milliseconds(300)
+    ) {
+        self.importer = importer
+        self.store = store
+        importStatus = importer.status
+        observeSearch(debounce: searchDebounce)
+        observeImport()
     }
 
-    private func observePersistentStoreChanges() {
-        NotificationCenter.default.publisher(for: .pokemonDataImportDidFinish)
-            .receive(on: RunLoop.main)
-            .sink { [weak self] _ in
-                guard let self else {
-                    return
-                }
-                self.context.refreshAllObjects()
-                self.fetchAllPokemons()
+    // MARK: Functions
+    private func observeSearch(debounce: DispatchQueue.SchedulerTimeType.Stride) {
+        $searchText
+            .searchQuery(debounce: debounce)
+            .sink { [weak self] query in
+                self?.searchQuery = query
+                self?.updateState()
             }
             .store(in: &cancellables)
     }
-    
-    private func setupSearch() {
-        filteredPokemon = pokemon
-        
-        $searchText
-            .combineLatest($pokemon)
-            .debounce(for: .milliseconds(300), scheduler: RunLoop.main)
-            .map { searchText, pokemon in
-                guard !searchText.isEmpty else {
-                    return pokemon
-                }
-                return pokemon.filter { pokemon in
-                    guard let pokemonNames: Name = pokemon.name,
-                            let englishPokemonName: String = pokemonNames.english else {
-                        return false
-                    }
-                    return englishPokemonName.localizedCaseInsensitiveContains(searchText)
-                }
+
+    private func observeImport() {
+        importer.statusPublisher
+            .dropFirst()
+            .sink { [weak self] status in
+                self?.importStatusDidChange(to: status)
             }
-            .assign(to: &$filteredPokemon)
+            .store(in: &cancellables)
     }
-    
+
+    private func importStatusDidChange(to status: PokemonImportStatus) {
+        importStatus = status
+
+        if status == .completed {
+            store.refreshAllObjects()
+            fetchAllPokemons()
+        } else {
+            updateState()
+        }
+    }
+
     // Obtener todos los Pokémon
     func fetchAllPokemons() {
         let request: NSFetchRequest<Pokemon> = Pokemon.fetchRequest()
         request.sortDescriptors = [NSSortDescriptor(key: "id", ascending: true)]
-        
-        do {
-            pokemon = try context.fetch(request)
-        } catch {
-            showError = true
-            errorMessage = error.localizedDescription
-        }
+        loadPokemon(with: request)
     }
-    
+
     // Buscar un Pokémon por ID
     func fetchPokemon(byId id: Int16) -> Pokemon? {
         let request: NSFetchRequest<Pokemon> = Pokemon.fetchRequest()
         request.predicate = NSPredicate(format: .fetchByIdQuery, id)
         request.fetchLimit = .one
-        
+
         do {
-            return try context.fetch(request).first
+            return try store.fetchPokemon(request).first
         } catch {
             showError = true
             errorMessage = error.localizedDescription
             return nil
         }
     }
-    
+
     // Buscar Pokémon por tipo
     func fetchPokemons(byType type: String) {
         let request: NSFetchRequest<Pokemon> = Pokemon.fetchRequest()
         request.predicate = NSPredicate(format: .fetchByTypeQuery, type)
-        
-        do {
-            pokemon = try context.fetch(request)
-        } catch {
-            showError = true
-            errorMessage = error.localizedDescription
-        }
+        loadPokemon(with: request)
     }
-    
-    private func fetchPokemonsForSearch() {
-        let request: NSFetchRequest<Pokemon> = Pokemon.fetchRequest()
-        
-        if !searchText.isEmpty && !searchText.trimmingCharacters(in: .whitespaces).isEmpty {
-            var predicates: [NSPredicate] = []
 
-            let namePredicate: NSPredicate = NSPredicate(format: "(name != nil AND name CONTAINS[cd] %@)", searchText)
-            
-            predicates.append(namePredicate)
-            
-            request.predicate = NSCompoundPredicate(orPredicateWithSubpredicates: predicates)
-        }
-        
-        request.sortDescriptors = [NSSortDescriptor(keyPath: \Pokemon.id, ascending: true)]
-        
+    private func loadPokemon(with request: NSFetchRequest<Pokemon>) {
         do {
-            filteredPokemon = try context.fetch(request)
+            pokemon = try store.fetchPokemon(request)
+            readFailed = false
         } catch {
-            print("Error fetching pokemons: \(error)")
-            filteredPokemon = []
+            logger.error("Reading the Pokédex failed: \(error.localizedDescription)")
+            readFailed = true
+
+            // Without content, the failure state replaces the alert.
+            if hasPokemon {
+                errorMessage = error.localizedDescription
+                showError = true
+            }
+        }
+        updateState()
+    }
+
+    /// Repeats whatever prevented the Pokédex from loading.
+    func retry() {
+        if importStatus == .failed {
+            importer.startImport()
+        } else {
+            fetchAllPokemons()
         }
     }
-    
+
+    func importAgain() {
+        importer.startImport()
+    }
+
+    private var hasPokemon: Bool {
+        pokemon?.isEmpty == false
+    }
+
+    private var source: PokemonCollectionSource {
+        if let pokemon, !pokemon.isEmpty {
+            return .loaded(pokemon)
+        }
+
+        switch importStatus {
+        case .notStarted, .inProgress:
+            return .loading
+        case .failed:
+            return .failed
+        case .completed:
+            if readFailed {
+                return .failed
+            }
+            return pokemon.map { .loaded($0) } ?? .loading
+        }
+    }
+
+    private func updateState() {
+        state = PokemonCollectionState(source: source, query: searchQuery)
+    }
+
     // Guardar cambios
     func save() {
         CoreDataStack.shared.save()

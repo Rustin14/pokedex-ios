@@ -11,6 +11,7 @@ import Foundation
 @testable import PokedexiOS
 
 @Suite(.serialized)
+@MainActor
 struct PokedexiOSTests {
     @Test func importerPersistsAllBaseStatistics() throws {
         let context = try makeInMemoryContext()

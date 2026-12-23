@@ -13,27 +13,18 @@ struct PokedexFavoriteList: View {
 
     init(
         usesParentNavigation: Bool = false,
-        viewModel: @autoclosure @escaping () -> PokemonFavoritesViewModel = PokemonFavoritesViewModel()
+        viewModel: @autoclosure @escaping @MainActor () -> PokemonFavoritesViewModel = PokemonFavoritesViewModel()
     ) {
         self.usesParentNavigation = usesParentNavigation
         _viewModel = StateObject(wrappedValue: viewModel())
     }
 
-    @ViewBuilder
     private var favoriteContent: some View {
-        if viewModel.filteredPokemon.isEmpty {
+        PokemonCollectionView(state: viewModel.state, onRetry: viewModel.fetchFavoritePokemon) {
             ContentUnavailableView(
                 "No favorite Pokémon",
                 systemImage: "star.slash"
             )
-        } else {
-            List(viewModel.filteredPokemon) { pokemon in
-                NavigationLink {
-                    PokemonDetail(viewModel: PokemonDetailViewModel(pokemon: pokemon))
-                } label: {
-                    PokemonRow(pokemon: pokemon)
-                }
-            }
         }
     }
 
@@ -43,13 +34,11 @@ struct PokedexFavoriteList: View {
                 viewModel.fetchFavoritePokemon()
             }
             .alert("Error", isPresented: $viewModel.showError) {
-                VStack {
-                    Text(viewModel.errorMessage ?? .empty)
-                    
-                    Button("OK", role: .cancel) {}
-                }
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(viewModel.errorMessage ?? .empty)
             }
-            .navigationTitle("Favoritos")
+            .navigationTitle("Favorites")
             .searchable(text: $viewModel.searchText, prompt: "Search")
     }
 

@@ -19,8 +19,9 @@ extension Notification.Name {
 class CoreDataStack {
     static let shared = CoreDataStack()
     
-    lazy var persistentContainer: NSPersistentContainer = {
-        let container: NSPersistentContainer = .init(name: "PokemonDataModel")
+    let persistentContainer: NSPersistentContainer
+
+    init(container: NSPersistentContainer = NSPersistentContainer(name: "PokemonDataModel")) {
         container.loadPersistentStores { _, error in
             if let error = error as NSError? {
                 fatalError("Core Data error: \(error), \(error.userInfo)")
@@ -28,16 +29,24 @@ class CoreDataStack {
             
         }
         container.viewContext.automaticallyMergesChangesFromParent = true
-        
-        return container
-    }()
+        container.viewContext.mergePolicy = Self.mergePolicy
+        persistentContainer = container
+    }
+
+    /// When an import and the user save at the same time, each one only overrides the properties it
+    /// changed. The import never changes `isFavorite` on existing Pokémon, so the user's choice is kept.
+    private static var mergePolicy: NSMergePolicy {
+        NSMergePolicy(merge: .mergeByPropertyObjectTrumpMergePolicyType)
+    }
     
     var context: NSManagedObjectContext {
         return persistentContainer.viewContext
     }
     
     func backgroundContext() -> NSManagedObjectContext {
-        return persistentContainer.newBackgroundContext()
+        let context: NSManagedObjectContext = persistentContainer.newBackgroundContext()
+        context.mergePolicy = Self.mergePolicy
+        return context
     }
     
     func save(_ context: NSManagedObjectContext? = nil) {
@@ -54,6 +63,11 @@ class CoreDataStack {
 }
 
 // MARK: - JSON to Core Data Manager
+enum PokemonImportError: Error {
+    case invalidAbility(pokemonID: Int)
+    case invalidEvolution(pokemonID: Int)
+}
+
 class PokemonDataImporter {
     private let context: NSManagedObjectContext
 
@@ -61,14 +75,16 @@ class PokemonDataImporter {
         self.context = context
     }
     
+    /// Adds the missing Pokémon and renews the data of the existing ones, except for `isFavorite`.
+    /// Everything is saved at once. If it throws, the caller has to roll back the context.
     @discardableResult
     func importPokemonData(_ pokemonModels: [PokemonModel]) throws -> Int {
+        var pokemonByID = try fetchPokemonByID()
+
         for pokemonModel in pokemonModels {
-            if let pokemon = try fetchPokemon(withID: pokemonModel.id) {
-                createBaseStats(from: pokemonModel.base, for: pokemon)
-            } else {
-                createPokemon(from: pokemonModel)
-            }
+            let pokemon = pokemonByID[pokemonModel.id] ?? createPokemon()
+            pokemonByID[pokemonModel.id] = pokemon
+            try update(pokemon, from: pokemonModel)
         }
 
         if context.hasChanges {
@@ -78,59 +94,52 @@ class PokemonDataImporter {
         return pokemonModels.count
     }
 
-    private func fetchPokemon(withID id: Int) throws -> Pokemon? {
+    private func fetchPokemonByID() throws -> [Int: Pokemon] {
         let request: NSFetchRequest<Pokemon> = Pokemon.fetchRequest()
-        request.predicate = NSPredicate(format: "id == %d", id)
-        request.fetchLimit = 1
-        return try context.fetch(request).first
+        request.relationshipKeyPathsForPrefetching = [
+            "name", "baseStats", "ability", "type", "images", "eggGroup",
+            "evolution.nextEvolution", "evolution.previousEvolution"
+        ]
+        return Dictionary(
+            try context.fetch(request).map { (Int($0.id), $0) },
+            uniquingKeysWith: { first, _ in first }
+        )
     }
-    
-    // Creates a Core Data entity entry from JSON data
-    private func createPokemon(from pokemonModel: PokemonModel) {
-        let pokemon: Pokemon = Pokemon(context: context)
-        
-        // Profile attributes
-        createProfile(from: pokemonModel, for: pokemon)
 
-        // Base statistics
-        createBaseStats(from: pokemonModel.base, for: pokemon)
-        
-        // Ability attributes
-        createAbilities(from: pokemonModel.profile.ability, for: pokemon)
-        
-        // Type attributes
-        createTypes(for: pokemon, types: pokemonModel.type)
-        
-        // Image attributes
-        createImages(from: pokemonModel.image, for: pokemon)
-        
-        // Next evolution attributes
-        createNextEvolutions(from: pokemonModel.evolution, for: pokemon)
-        
-        // Previous evolution attributes
-        createPreviousEvolutions(from: pokemonModel.evolution, for: pokemon)
-        
-        //Egg groups attributes
-        createEggGroups(from: pokemonModel.profile.egg ?? [], for: pokemon)
+    private func createPokemon() -> Pokemon {
+        let pokemon: Pokemon = Pokemon(context: context)
+        pokemon.isFavorite = false
+        return pokemon
     }
     
-    private func createProfile(from pokemonModel: PokemonModel, for pokemon: Pokemon) {
+    private func update(_ pokemon: Pokemon, from pokemonModel: PokemonModel) throws {
+        updateProfile(from: pokemonModel, for: pokemon)
+        updateBaseStats(from: pokemonModel.base, for: pokemon)
+        try updateAbilities(from: pokemonModel, for: pokemon)
+        updateTypes(from: pokemonModel.type, for: pokemon)
+        updateImages(from: pokemonModel.image, for: pokemon)
+        try updateEvolutions(from: pokemonModel, for: pokemon)
+        updateEggGroups(from: pokemonModel.profile.egg ?? [], for: pokemon)
+    }
+
+    private func updateProfile(from pokemonModel: PokemonModel, for pokemon: Pokemon) {
+        let name = pokemon.name ?? Name(context: context)
+        name.english = pokemonModel.name.english
+        name.chinese = pokemonModel.name.chinese
+        name.french = pokemonModel.name.french
+        name.japanese = pokemonModel.name.japanese
+        pokemon.name = name
+
         pokemon.id = Int16(pokemonModel.id)
-        pokemon.name = Name(context: context)
-        pokemon.name?.english = pokemonModel.name.english
-        pokemon.name?.chinese = pokemonModel.name.chinese
-        pokemon.name?.french = pokemonModel.name.french
-        pokemon.name?.japanese = pokemonModel.name.japanese
         pokemon.pokemonDescription = pokemonModel.description
         pokemon.species = pokemonModel.species
         pokemon.weight = pokemonModel.profile.weight
         pokemon.height = pokemonModel.profile.height
         pokemon.gender = pokemonModel.profile.gender.rawValue
-        pokemon.isFavorite = false
         pokemon.region = pokemonModel.region
     }
 
-    private func createBaseStats(from basePoints: BasePoints?, for pokemon: Pokemon) {
+    private func updateBaseStats(from basePoints: BasePoints?, for pokemon: Pokemon) {
         guard let basePoints else {
             return
         }
@@ -146,99 +155,92 @@ class PokemonDataImporter {
         pokemon.baseStats = baseStats
     }
     
-    private func createAbilities(from abilities: [[String]], for pokemon: Pokemon) {
-        var pokemonAbilities: Set<Ability> = []
-               
-       for abilityData in abilities {
-           let ability = Ability(context: context)
-           ability.abilityName = abilityData[.zero]
-           ability.isHidden = abilityData[.one]
-           ability.pokemon = pokemon
-           
-           pokemonAbilities.insert(ability)
-       }
-       
-       pokemon.ability = pokemonAbilities as NSSet
-    }
-    
-    private func createTypes(for pokemon: Pokemon, types: [PokemonTypeEnum]) {
-        var pokemonTypes: Set<PokemonType> = []
-                
-        for typeName in types {
-            let pokemonType: PokemonType = PokemonType(context: context)
-            pokemonType.typeName = typeName.rawValue
-            pokemonTypes.insert(pokemonType)
+    private func updateAbilities(from pokemonModel: PokemonModel, for pokemon: Pokemon) throws {
+        deleteObjects(in: pokemon.ability)
+
+        let abilities: [Ability] = try pokemonModel.profile.ability.map { abilityData in
+            guard abilityData.count == 2 else {
+                throw PokemonImportError.invalidAbility(pokemonID: pokemonModel.id)
+            }
+            let ability = Ability(context: context)
+            ability.abilityName = abilityData[.zero]
+            ability.isHidden = abilityData[.one]
+            ability.pokemon = pokemon
+            return ability
         }
-        
-        pokemon.type = pokemonTypes as NSSet
+        pokemon.ability = NSSet(array: abilities)
     }
     
-    private func createImages(from image: ImageModel, for pokemon: Pokemon) {
-        let imageEntity: Images = Images(context: context)
-        imageEntity.spriteURL = image.sprite
-        imageEntity.thumbnailURL = image.thumbnail
-        imageEntity.hiresURL = image.hires
-        
-        pokemon.images = imageEntity
-    }
-    
-    private func createNextEvolutions(from evolution: PokemonEvolution, for pokemon: Pokemon) {
-        // Necesitas obtener o crear la entidad Evolution
-        let evolutionEntity: Evolution
-        if let existingEvolution = pokemon.evolution {
-            evolutionEntity = existingEvolution
-        } else {
-            evolutionEntity = Evolution(context: context)
-            evolutionEntity.pokemon = pokemon
-            pokemon.evolution = evolutionEntity // ¡Asignar la relación!
+    private func updateTypes(from types: [PokemonTypeEnum], for pokemon: Pokemon) {
+        deleteObjects(in: pokemon.type)
+
+        let pokemonTypes: [PokemonType] = types.map { type in
+            let pokemonType = PokemonType(context: context)
+            pokemonType.typeName = type.rawValue
+            return pokemonType
         }
-        
-        var nextEvolutionEntities: Set<NextEvolution> = []
-        
-        for evolutionData in evolution.next ?? [] {
+        pokemon.type = NSSet(array: pokemonTypes)
+    }
+    
+    private func updateImages(from image: ImageModel, for pokemon: Pokemon) {
+        let images = pokemon.images ?? Images(context: context)
+        images.spriteURL = image.sprite
+        images.thumbnailURL = image.thumbnail
+        images.hiresURL = image.hires
+        pokemon.images = images
+    }
+    
+    private func updateEvolutions(from pokemonModel: PokemonModel, for pokemon: Pokemon) throws {
+        let evolution = pokemon.evolution ?? Evolution(context: context)
+        evolution.pokemon = pokemon
+        pokemon.evolution = evolution
+
+        deleteObjects(in: evolution.nextEvolution)
+        deleteObjects(in: evolution.previousEvolution)
+
+        let nextEvolutions: [NextEvolution] = try (pokemonModel.evolution.next ?? []).map { data in
+            let (id, method) = try evolutionStep(from: data, pokemonID: pokemonModel.id)
             let nextEvolution = NextEvolution(context: context)
-            nextEvolution.pokemonId = Int16(Int(evolutionData[.zero]) ?? .zero)
-            nextEvolution.method = evolutionData[.one]
-            nextEvolution.evolution = evolutionEntity // Asignar relación inversa
-            
-            nextEvolutionEntities.insert(nextEvolution)
+            nextEvolution.pokemonId = id
+            nextEvolution.method = method
+            return nextEvolution
         }
-        
-        evolutionEntity.nextEvolution = nextEvolutionEntities as NSSet
+        evolution.nextEvolution = NSSet(array: nextEvolutions)
+
+        let previousEvolutions: [PreviousEvolution] = try pokemonModel.evolution.prev.map { data in
+            let (id, method) = try evolutionStep(from: data, pokemonID: pokemonModel.id)
+            let previousEvolution = PreviousEvolution(context: context)
+            previousEvolution.pokemonId = id
+            previousEvolution.method = method
+            return [previousEvolution]
+        } ?? []
+        evolution.previousEvolution = NSSet(array: previousEvolutions)
     }
 
-    private func createPreviousEvolutions(from evolution: PokemonEvolution, for pokemon: Pokemon) {
-        // Reutilizar la misma entidad Evolution
-        let evolutionEntity: Evolution
-        if let existingEvolution = pokemon.evolution {
-            evolutionEntity = existingEvolution
-        } else {
-            evolutionEntity = Evolution(context: context)
-            evolutionEntity.pokemon = pokemon
-            pokemon.evolution = evolutionEntity
+    private func evolutionStep(from data: [String], pokemonID: Int) throws -> (Int16, String) {
+        guard data.count == 2, let id = Int16(data[.zero]) else {
+            throw PokemonImportError.invalidEvolution(pokemonID: pokemonID)
         }
-        
-        if let prevData = evolution.prev {
-            let previousEvolution = PreviousEvolution(context: context)
-            previousEvolution.pokemonId = Int16(Int(prevData[.zero]) ?? .zero)
-            previousEvolution.method = prevData[.one]
-            previousEvolution.evolution = evolutionEntity // Asignar relación inversa
-            
-            // Asignar evolución a pokemon
-        }
+        return (id, data[.one])
     }
     
-    private func createEggGroups(from eggGroups: [PokemonEgg], for pokemon: Pokemon) {
-        var eggGroupsEntities: Set<EggGroup> = []
-        
-        for eggGroupData in eggGroups {
+    private func updateEggGroups(from eggGroups: [PokemonEgg], for pokemon: Pokemon) {
+        deleteObjects(in: pokemon.eggGroup)
+
+        let eggGroupEntities: [EggGroup] = eggGroups.map { egg in
             let eggGroup = EggGroup(context: context)
-            eggGroup.groupName = eggGroupData.rawValue
-            eggGroup.pokemon = pokemon // Asignar relación inversa
-            eggGroupsEntities.insert(eggGroup)
+            eggGroup.groupName = egg.rawValue
+            eggGroup.pokemon = pokemon
+            return eggGroup
         }
-        
-        pokemon.eggGroup = eggGroupsEntities as NSSet
+        pokemon.eggGroup = NSSet(array: eggGroupEntities)
+    }
+
+    /// The model doesn't cascade deletions, so replaced objects would stay in the store.
+    private func deleteObjects(in relationship: NSSet?) {
+        for case let object as NSManagedObject in relationship ?? [] {
+            context.delete(object)
+        }
     }
 }
 
@@ -246,24 +248,23 @@ extension PokemonDataImporter {
     /// Imports bundled data without blocking the main thread.
     static func importData(
         from fileName: String,
+        in bundle: Bundle = .main,
+        stack: CoreDataStack = .shared,
         completion: @escaping (Result<Int, Error>) -> Void
     ) {
         DispatchQueue.global(qos: .utility).async {
-            let pokemonModels: [PokemonModel] = load(fileName)
-            let context = CoreDataStack.shared.backgroundContext()
+            let context = stack.backgroundContext()
 
             context.perform {
-                do {
-                    let importedCount = try PokemonDataImporter(context: context)
-                        .importPokemonData(pokemonModels)
-                    DispatchQueue.main.async {
-                        completion(.success(importedCount))
-                    }
-                } catch {
+                let result = Result {
+                    let pokemonModels: [PokemonModel] = try load(fileName, in: bundle)
+                    return try PokemonDataImporter(context: context).importPokemonData(pokemonModels)
+                }
+                if case .failure = result {
                     context.rollback()
-                    DispatchQueue.main.async {
-                        completion(.failure(error))
-                    }
+                }
+                DispatchQueue.main.async {
+                    completion(result)
                 }
             }
         }

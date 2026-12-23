@@ -9,6 +9,7 @@ import SwiftUI
 
 struct PokedexContentView: View {
     let persistenceController = CoreDataStack.shared
+    let importer: PokemonImporting
     @Environment(\.colorScheme) var systemColorScheme
     @StateObject var configViewModel: PokedexConfigurationViewModel = PokedexConfigurationViewModel()
     @State private var showingSplash: Bool = true
@@ -24,7 +25,7 @@ struct PokedexContentView: View {
                 .transition(.opacity)
                 .zIndex(1)
             } else {
-                PokedexList()
+                PokedexList(viewModel: PokedexListViewModel(importer: importer))
                     .environment(\.managedObjectContext, persistenceController.context)
                 /*TabView {
                     Tab("Pokedex", image: "pokeBall") {
@@ -46,5 +47,5 @@ struct PokedexContentView: View {
 }
 
 #Preview {
-    PokedexContentView()
+    PokedexContentView(importer: PokemonImportService())
 }

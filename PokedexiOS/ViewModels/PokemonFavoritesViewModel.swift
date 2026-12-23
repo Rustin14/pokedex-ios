@@ -7,65 +7,68 @@
 
 import Foundation
 import CoreData
-import UIKit
 import Combine
+import os
 
+@MainActor
 class PokemonFavoritesViewModel: ObservableObject {
     // MARK: Published Properties
-    @Published var pokemon: [Pokemon] = []
-    @Published var filteredPokemon: [Pokemon] = []
+    @Published private(set) var state: PokemonCollectionState = .loading
     @Published var searchText: String = .empty
-    @Published var isLoading: Bool = false
     @Published var errorMessage: String?
     @Published var showError: Bool = false
-    
+
     // MARK: Properties
-    private let context = CoreDataStack.shared.context
-    
+    private var source: PokemonCollectionSource = .loading
+    private var searchQuery: String = .empty
+    private let logger = Logger(subsystem: "PokedexiOS", category: "Favorites")
+
     // MARK: Dependencies
+    private let store: PokemonFetching
     private var cancellables: Set<AnyCancellable> = Set<AnyCancellable>()
-    
-    // MARK: Publishers
-    private let refreshTrigger: PassthroughSubject<Void, Never> = PassthroughSubject<Void, Never>()
-    
+
     // MARK: Initializer
-    init() {
-        setupSearch()
+    init(
+        store: PokemonFetching = CoreDataStack.shared.context,
+        searchDebounce: DispatchQueue.SchedulerTimeType.Stride = .milliseconds(300)
+    ) {
+        self.store = store
+        observeSearch(debounce: searchDebounce)
     }
-    
+
     // MARK: Functions
-    private func setupSearch() {
-        filteredPokemon = pokemon
-        
+    private func observeSearch(debounce: DispatchQueue.SchedulerTimeType.Stride) {
         $searchText
-            .combineLatest($pokemon)
-            .debounce(for: .milliseconds(300), scheduler: RunLoop.main)
-            .map { searchText, pokemon in
-                guard !searchText.isEmpty else {
-                    return pokemon
-                }
-                return pokemon.filter { pokemon in
-                    guard let pokemonNames: Name = pokemon.name,
-                            let englishPokemonName: String = pokemonNames.english else {
-                        return false
-                    }
-                    return englishPokemonName.localizedCaseInsensitiveContains(searchText)
-                }
+            .searchQuery(debounce: debounce)
+            .sink { [weak self] query in
+                self?.searchQuery = query
+                self?.updateState()
             }
-            .assign(to: &$filteredPokemon)
+            .store(in: &cancellables)
     }
-    
-    func fetchFavoritePokemon(){
+
+    func fetchFavoritePokemon() {
         let request: NSFetchRequest<Pokemon> = Pokemon.fetchRequest()
         request.predicate = NSPredicate(format: .fetchByFavorites)
         request.sortDescriptors = [NSSortDescriptor(key: "id", ascending: true)]
 
         do {
-            pokemon = try context.fetch(request)
+            source = .loaded(try store.fetchPokemon(request))
         } catch {
-            showError = true
-            errorMessage = error.localizedDescription
+            logger.error("Reading favorites failed: \(error.localizedDescription)")
+
+            // Without content, the failure state replaces the alert.
+            if case .loaded(let pokemon) = source, !pokemon.isEmpty {
+                errorMessage = error.localizedDescription
+                showError = true
+            } else {
+                source = .failed
+            }
         }
+        updateState()
     }
-    
+
+    private func updateState() {
+        state = PokemonCollectionState(source: source, query: searchQuery)
+    }
 }

@@ -8,22 +8,20 @@
 import SwiftUI
 
 struct PokedexList: View {
-    @StateObject var viewModel: PokedexListViewModel = PokedexListViewModel()
+    @StateObject private var viewModel: PokedexListViewModel
 
-    @ViewBuilder
+    init(viewModel: @autoclosure @escaping @MainActor () -> PokedexListViewModel) {
+        _viewModel = StateObject(wrappedValue: viewModel())
+    }
+
     private var pokedexContent: some View {
-        if viewModel.filteredPokemon.isEmpty {
-            ContentUnavailableView(
-                "No Pokémon available",
-                systemImage: "rectangle.stack"
-            )
-        } else {
-            List(viewModel.filteredPokemon) { pokemon in
-                NavigationLink {
-                    PokemonDetail(viewModel: PokemonDetailViewModel(pokemon: pokemon))
-                } label: {
-                    PokemonRow(pokemon: pokemon)
-                }
+        PokemonCollectionView(state: viewModel.state, onRetry: viewModel.retry) {
+            ContentUnavailableView {
+                Label("No Pokémon available", systemImage: "rectangle.stack")
+            } actions: {
+                Button("Import Again", action: viewModel.importAgain)
+                    .buttonStyle(.bordered)
+                    .controlSize(.large)
             }
         }
     }
@@ -36,11 +34,9 @@ struct PokedexList: View {
                 viewModel.fetchAllPokemons()
             }
             .alert("Error", isPresented: $viewModel.showError) {
-                VStack {
-                    Text(viewModel.errorMessage ?? .empty)
-                    
-                    Button("OK", role: .cancel) {}
-                }
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(viewModel.errorMessage ?? .empty)
             }
             .navigationTitle("Pokedex")
             .searchable(text: $viewModel.searchText, prompt: "Search")
@@ -56,7 +52,10 @@ struct PokedexList: View {
 
                 ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink {
-                        PokedexConfiguration(configurationViewModel: PokedexConfigurationViewModel())
+                        PokedexConfiguration(
+                            configurationViewModel: PokedexConfigurationViewModel(),
+                            usesParentNavigation: true
+                        )
                     } label: {
                         Image(systemName: "gear.circle")
                     }
@@ -74,11 +73,9 @@ struct PokedexList: View {
                 viewModel.fetchAllPokemons()
             }
             .alert("Error", isPresented: $viewModel.showError) {
-                VStack {
-                    Text(viewModel.errorMessage ?? .empty)
-                    
-                    Button("OK", role: .cancel) {}
-                }
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(viewModel.errorMessage ?? .empty)
             }
             .navigationTitle("Pokedex")
             .searchable(text: $viewModel.searchText, prompt: "Search")
@@ -107,5 +104,5 @@ struct PokedexList: View {
 }
 
 #Preview {
-    PokedexList()
+    PokedexList(viewModel: PokedexListViewModel(importer: PokemonImportService()))
 }

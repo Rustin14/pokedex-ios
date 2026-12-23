@@ -8,3 +8,13 @@
 "No favorite Pokémon" = "No tienes Pokémon favoritos.";
 "No Pokémon available" = "No hay Pokémon disponibles.";
 "Favorite Pokémon" = "Pokémon favoritos";
+"Loading Pokémon…" = "Cargando Pokémon…";
+"Couldn't load Pokémon" = "No se han podido cargar los Pokémon";
+"Something went wrong. Please try again." = "Algo ha salido mal. Inténtalo de nuevo.";
+"Retry" = "Reintentar";
+"Import Again" = "Volver a importar";
+"Favorites" = "Favoritos";
+"Search" = "Buscar";
+"Select a Pokemon" = "Selecciona un Pokémon";
+"Error" = "Error";
+"OK" = "Aceptar";

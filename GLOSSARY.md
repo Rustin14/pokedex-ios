@@ -1,0 +1,45 @@
+# PokedexiOS
+
+Aplicación para consultar Pokémon y marcar favoritos. Este glosario fija los nombres de las colecciones y de las situaciones en que pueden encontrarse.
+
+## Colecciones
+
+**Pokédex**:
+La colección de todos los Pokémon que ofrece la aplicación.
+_Evitar_: Catálogo, lista principal
+
+**Favoritos**:
+La colección de los Pokémon que el usuario ha marcado como favoritos.
+_Evitar_: Guardados, lista de favoritos
+
+**Importación**:
+La incorporación a la Pokédex de los Pokémon incluidos con la aplicación y la renovación de los datos de los que ya estaban. No cambia cuáles son favoritos.
+_Evitar_: Descarga, sincronización
+
+## Datos de un Pokémon
+
+**Categoría**:
+La denominación breve que describe a un Pokémon, como «Pokémon Semilla» para Bulbasaur.
+_Evitar_: Especie, tipo
+
+**Región**:
+El territorio en el que se dio a conocer un Pokémon, como Kanto o Hisui. No equivale a la generación.
+_Evitar_: Generación
+
+## Estados de una colección
+
+**Carga**:
+Situación en la que todavía no se sabe qué contiene una colección. Una colección con Pokémon ya disponibles no está en carga, aunque haya una importación en curso.
+_Evitar_: Vacía, actualización
+
+**Colección vacía**:
+Colección cuyo contenido se conoce y no incluye ningún Pokémon, haya o no una búsqueda activa.
+_Evitar_: Sin resultados
+
+**Sin resultados**:
+Situación en la que una colección tiene Pokémon, pero ninguno coincide con la búsqueda.
+_Evitar_: Vacía, no disponible
+
+**Fallo de carga**:
+Situación en la que no se ha podido conocer el contenido de una colección y no hay Pokémon que mostrar.
+_Evitar_: Vacía, no disponible
