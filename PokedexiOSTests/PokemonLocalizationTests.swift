@@ -85,6 +85,27 @@ struct PokemonLocalizationTests {
         }
     }
 
+    @Test(arguments: ["en", "es"])
+    func theTypeChartIsTranslated(localization: String) throws {
+        let path = try #require(Bundle.main.path(forResource: localization, ofType: "lproj"))
+        let bundle = try #require(Bundle(path: path))
+        let keys = [
+            "Type Chart",
+            "Strengths and weaknesses of each type",
+            "Choose a type to see its strengths and weaknesses.",
+            "Damage dealt by moves of this type",
+            "Damage taken by Pokémon of this type",
+            "Damage is normal (×1) for the types not shown.",
+            "Double damage (×2)",
+            "Half damage (×½)",
+            "No damage (×0)"
+        ]
+
+        for key in keys {
+            #expect(bundle.localizedString(forKey: key, value: "missing", table: nil) != "missing", "\(key)")
+        }
+    }
+
     @Test func bothLanguagesHaveTheSameTexts() throws {
         let keys = try ["en", "es"].map { localization in
             let url = try #require(Bundle.main.url(

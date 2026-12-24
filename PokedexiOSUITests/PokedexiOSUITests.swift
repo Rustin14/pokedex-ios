@@ -110,6 +110,30 @@ final class PokedexiOSUITests: XCTestCase {
     }
 
     @MainActor
+    func testTypeChartShowsTheChosenType() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+
+        selectTab("Pokédex", in: app)
+        selectTab("Home", in: app)
+        let chart = app.buttons["Type Chart, Strengths and weaknesses of each type"].firstMatch
+        XCTAssertTrue(chart.waitForExistence(timeout: 60))
+        for _ in 0..<5 where !chart.isHittable {
+            app.swipeUp()
+        }
+        chart.tap()
+        XCTAssertTrue(app.navigationBars["Type Chart"].firstMatch.waitForExistence(timeout: 10))
+
+        app.buttons["Electric"].firstMatch.tap()
+
+        XCTAssertTrue(app.navigationBars["Electric"].firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Attack"].exists)
+        XCTAssertTrue(app.staticTexts["No damage (×0)"].exists)
+        XCTAssertTrue(app.staticTexts["Defense"].exists)
+    }
+
+    @MainActor
     private func goBack(to title: String, in app: XCUIApplication) {
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.navigationBars[title].firstMatch.waitForExistence(timeout: 10))

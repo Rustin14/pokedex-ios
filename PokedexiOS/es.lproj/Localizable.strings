@@ -76,3 +76,12 @@
 "Legends: Arceus" = "Leyendas: Arceus";
 "Scarlet & Violet" = "Escarlata y Púrpura";
 "Legends: Z-A" = "Leyendas: Z-A";
+"Type Chart" = "Tabla de tipos";
+"Strengths and weaknesses of each type" = "Fortalezas y debilidades de cada tipo";
+"Choose a type to see its strengths and weaknesses." = "Elige un tipo para ver sus fortalezas y debilidades.";
+"Damage dealt by moves of this type" = "Daño que hacen los movimientos de este tipo";
+"Damage taken by Pokémon of this type" = "Daño que reciben los Pokémon de este tipo";
+"Damage is normal (×1) for the types not shown." = "El daño es normal (×1) con los tipos que no aparecen.";
+"Double damage (×2)" = "Daño doble (×2)";
+"Half damage (×½)" = "Mitad de daño (×½)";
+"No damage (×0)" = "Sin daño (×0)";
