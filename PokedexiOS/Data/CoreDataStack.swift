@@ -129,6 +129,8 @@ class PokemonDataImporter {
         name.french = pokemonModel.name.french
         name.japanese = pokemonModel.name.japanese
         name.spanish = pokemonModel.name.spanish
+        // Stores migrated from older models have this side empty.
+        name.pokemon = pokemon
         pokemon.name = name
 
         pokemon.id = Int16(pokemonModel.id)
@@ -190,6 +192,7 @@ class PokemonDataImporter {
         images.spriteURL = image.sprite
         images.thumbnailURL = image.thumbnail
         images.hiresURL = image.hires
+        images.pokemon = pokemon
         pokemon.images = images
     }
     
@@ -239,7 +242,7 @@ class PokemonDataImporter {
         pokemon.eggGroup = NSSet(array: eggGroupEntities)
     }
 
-    /// The model doesn't cascade deletions, so replaced objects would stay in the store.
+    /// Replacing a relationship doesn't delete its previous objects, so they would stay in the store.
     private func deleteObjects(in relationship: NSSet?) {
         for case let object as NSManagedObject in relationship ?? [] {
             context.delete(object)

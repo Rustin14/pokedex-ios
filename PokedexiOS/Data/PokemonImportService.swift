@@ -28,7 +28,7 @@ final class PokemonImportService: PokemonImporting {
     typealias ImportOperation = (@escaping (Result<Int, Error>) -> Void) -> Void
 
     static let versionKey = "pokemonDataImportVersion"
-    static let currentVersion = 5
+    static let currentVersion = 6
 
     @Published private(set) var status: PokemonImportStatus
 
