@@ -161,8 +161,8 @@ final class PokedexiOSUITests: XCTestCase {
     /// Taps again if needed, because the splash screen swallows touches while it fades out.
     @MainActor
     private func selectTab(_ title: String, in app: XCUIApplication) {
-        // The glass tab bar can expose each button twice.
-        let tab = app.tabBars.buttons[title].firstMatch
+        // On iPad the tabs are not in a tab bar, and the glass one can expose each button twice.
+        let tab = app.buttons[title].firstMatch
         XCTAssertTrue(tab.waitForExistence(timeout: 60))
 
         let screen = app.navigationBars[title].firstMatch
