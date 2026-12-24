@@ -114,6 +114,7 @@ struct PokemonEvolutionTests {
         }
         for ability in Set(pokedex.flatMap(\.profile.ability).compactMap(\.first)) {
             #expect(isTranslated(ability, table: "Abilities", in: bundle), "\(ability)")
+            #expect(isTranslated(ability, table: "AbilityDescriptions", in: bundle), "\(ability)")
         }
     }
 
@@ -138,8 +139,14 @@ struct PokemonEvolutionTests {
         // The measures aren't converted to feet and pounds.
         #expect(bulbasaur.localizedHeight(locale: Locale(identifier: "en_US")) == "0.7 m")
         #expect(bulbasaur.localizedAbilities(in: try bundle("es")) == [
-            PokemonAbility(name: "Espesura", isHidden: false),
-            PokemonAbility(name: "Clorofila", isHidden: true)
+            PokemonAbility(
+                name: "Espesura",
+                description: "Potencia sus movimientos de tipo Planta cuando le quedan pocos PS.",
+                isHidden: false
+            ),
+            PokemonAbility(
+                name: "Clorofila", description: "Aumenta su Velocidad cuando hace sol.", isHidden: true
+            )
         ])
     }
 

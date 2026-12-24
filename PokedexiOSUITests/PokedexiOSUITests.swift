@@ -115,6 +115,53 @@ final class PokedexiOSUITests: XCTestCase {
     }
 
     @MainActor
+    func testTappingAnotherAbilityReplacesTheDescription() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+
+        selectTab("Pokédex", in: app)
+        openBulbasaur(in: app, timeout: 60)
+
+        let overgrow = app.buttons["Overgrow"].firstMatch
+        let chlorophyll = app.buttons["Chlorophyll, Hidden ability"].firstMatch
+        XCTAssertTrue(overgrow.waitForExistence(timeout: 10))
+        for _ in 0..<5 where !chlorophyll.isHittable {
+            app.swipeUp()
+        }
+        let overgrowText = app.staticTexts["Powers up Grass-type moves when the Pokémon’s HP is low."].firstMatch
+        let chlorophyllText = app.staticTexts["Boosts the Pokémon’s Speed stat in harsh sunlight."].firstMatch
+
+        overgrow.tap()
+        XCTAssertTrue(overgrowText.waitForExistence(timeout: 5))
+        XCTAssertLessThan(overgrowText.frame.maxY, overgrow.frame.midY)
+        XCTAssertGreaterThan(overgrowText.frame.minY, app.navigationBars.firstMatch.frame.maxY)
+        keepScreenshot(of: app)
+
+        // Now there is room, so the screen stays where it is.
+        let position = chlorophyll.frame
+        chlorophyll.tap()
+        XCTAssertTrue(chlorophyllText.waitForExistence(timeout: 5))
+        XCTAssertEqual(chlorophyll.frame, position)
+        XCTAssertTrue(overgrowText.waitForNonExistence(timeout: 5))
+        keepScreenshot(of: app)
+
+        // Also in the other direction, because the bubble doesn't cover the abilities.
+        overgrow.tap()
+        XCTAssertTrue(overgrowText.waitForExistence(timeout: 5))
+        XCTAssertTrue(chlorophyllText.waitForNonExistence(timeout: 5))
+
+        overgrow.tap()
+        XCTAssertTrue(overgrowText.waitForNonExistence(timeout: 5))
+
+        // Tapping anywhere else closes it too.
+        overgrow.tap()
+        XCTAssertTrue(overgrowText.waitForExistence(timeout: 5))
+        app.staticTexts["Base Statistics"].firstMatch.tap()
+        XCTAssertTrue(overgrowText.waitForNonExistence(timeout: 5))
+    }
+
+    @MainActor
     func testRegionalFormsShowTheirOwnWeaknesses() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
@@ -261,6 +308,13 @@ final class PokedexiOSUITests: XCTestCase {
         arceus.tap()
         XCTAssertTrue(app.buttons["Bulbasaur, #1"].firstMatch.waitForExistence(timeout: 10))
         XCTAssertFalse(arceus.exists)
+    }
+
+    @MainActor
+    private func keepScreenshot(of app: XCUIApplication) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.lifetime = .keepAlways
+        add(attachment)
     }
 
     @MainActor
