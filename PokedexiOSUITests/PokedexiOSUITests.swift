@@ -69,7 +69,10 @@ final class PokedexiOSUITests: XCTestCase {
         // Returning from another tab makes sure that the splash screen is gone.
         selectTab("Pokédex", in: app)
         selectTab("Home", in: app)
-        app.buttons["Kanto, 151 Pokémon"].firstMatch.tap()
+        // The regions appear when the first launch finishes importing the Pokédex.
+        let kanto = app.buttons["Kanto, 151 Pokémon"].firstMatch
+        XCTAssertTrue(kanto.waitForExistence(timeout: 60))
+        kanto.tap()
         openBulbasaur(in: app, timeout: 60)
 
         let add = app.buttons["Add to Favorites"].firstMatch
