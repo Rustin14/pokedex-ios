@@ -7,7 +7,6 @@
 "Speed" = "Velocidad";
 "No favorite Pokémon" = "No tienes Pokémon favoritos.";
 "No Pokémon available" = "No hay Pokémon disponibles.";
-"Favorite Pokémon" = "Pokémon favoritos";
 "Loading Pokémon…" = "Cargando Pokémon…";
 "Couldn't load Pokémon" = "No se han podido cargar los Pokémon";
 "Couldn't open the Pokédex" = "No se ha podido abrir la Pokédex";
@@ -17,7 +16,6 @@
 "Import Again" = "Volver a importar";
 "Favorites" = "Favoritos";
 "Search" = "Buscar";
-"Select a Pokemon" = "Selecciona un Pokémon";
 "OK" = "Aceptar";
 "Bug" = "Bicho";
 "Dark" = "Siniestro";

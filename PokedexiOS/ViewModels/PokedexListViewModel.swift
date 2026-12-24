@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SwiftUI
 import Combine
 import CoreData
 import os
@@ -23,8 +22,6 @@ class PokedexListViewModel: ObservableObject {
     private var readFailed: Bool = false
     private var searchQuery: String = .empty
     private var importStatus: PokemonImportStatus
-    private let imageCache: NSCache = NSCache<AnyObject, AnyObject>()
-    var mapImage: UIImage? = nil
     private let logger = Logger(subsystem: "PokedexiOS", category: "Pokedex")
 
     /// Whether `state` already reflects a search. The text changes a moment earlier.
@@ -86,31 +83,7 @@ class PokedexListViewModel: ObservableObject {
         let request: NSFetchRequest<Pokemon> = Pokemon.fetchRequest()
         request.sortDescriptors = [NSSortDescriptor(key: "id", ascending: true)]
         request.relationshipKeyPathsForPrefetching = ["name", "type", "images"]
-        loadPokemon(with: request)
-    }
 
-    // Buscar un Pokémon por ID
-    func fetchPokemon(byId id: Int16) -> Pokemon? {
-        let request: NSFetchRequest<Pokemon> = Pokemon.fetchRequest()
-        request.predicate = NSPredicate(format: .fetchByIdQuery, id)
-        request.fetchLimit = .one
-
-        do {
-            return try store.fetchPokemon(request).first
-        } catch {
-            showError = true
-            return nil
-        }
-    }
-
-    // Buscar Pokémon por tipo
-    func fetchPokemons(byType type: String) {
-        let request: NSFetchRequest<Pokemon> = Pokemon.fetchRequest()
-        request.predicate = NSPredicate(format: .fetchByTypeQuery, type)
-        loadPokemon(with: request)
-    }
-
-    private func loadPokemon(with request: NSFetchRequest<Pokemon>) {
         do {
             pokemon = try store.fetchPokemon(request)
             readFailed = false
@@ -163,10 +136,5 @@ class PokedexListViewModel: ObservableObject {
 
     private func updateState() {
         state = PokemonCollectionState(source: source, query: searchQuery)
-    }
-
-    // Guardar cambios
-    func save() {
-        CoreDataStack.shared.save()
     }
 }

@@ -32,10 +32,7 @@ struct PokemonDashboardView: View {
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
                         NavigationLink {
-                            PokedexConfiguration(
-                                configurationViewModel: PokedexConfigurationViewModel(),
-                                usesParentNavigation: true
-                            )
+                            PokedexConfiguration(configurationViewModel: PokedexConfigurationViewModel())
                         } label: {
                             Label("Settings", systemImage: "gearshape")
                         }

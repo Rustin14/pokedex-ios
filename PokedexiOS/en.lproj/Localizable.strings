@@ -7,7 +7,6 @@
 "Speed" = "Speed";
 "No favorite Pokémon" = "You don't have any favorite Pokémon.";
 "No Pokémon available" = "No Pokémon available.";
-"Favorite Pokémon" = "Favorite Pokémon";
 "Loading Pokémon…" = "Loading Pokémon…";
 "Couldn't load Pokémon" = "Couldn't load Pokémon";
 "Couldn't open the Pokédex" = "Couldn't open the Pokédex";
@@ -17,7 +16,6 @@
 "Import Again" = "Import Again";
 "Favorites" = "Favorites";
 "Search" = "Search";
-"Select a Pokemon" = "Select a Pokémon";
 "OK" = "OK";
 "Bug" = "Bug";
 "Dark" = "Dark";

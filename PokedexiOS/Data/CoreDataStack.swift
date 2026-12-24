@@ -60,18 +60,6 @@ class CoreDataStack {
         context.mergePolicy = Self.mergePolicy
         return context
     }
-    
-    func save(_ context: NSManagedObjectContext? = nil) {
-        let contextToSave: NSManagedObjectContext = context ?? self.context
-        
-        if contextToSave.hasChanges {
-            do {
-                try contextToSave.save()
-            } catch {
-                print("Error saving context: \(error)")
-            }
-        }
-    }
 }
 
 // MARK: - JSON to Core Data Manager

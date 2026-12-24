@@ -10,17 +10,12 @@ import SwiftUI
 struct PokedexConfiguration: View {
     // MARK: Properties
     @StateObject private var configurationViewModel: PokedexConfigurationViewModel
-    private let usesParentNavigation: Bool
 
-    init(
-        configurationViewModel: PokedexConfigurationViewModel,
-        usesParentNavigation: Bool = false
-    ) {
+    init(configurationViewModel: PokedexConfigurationViewModel) {
         _configurationViewModel = StateObject(wrappedValue: configurationViewModel)
-        self.usesParentNavigation = usesParentNavigation
     }
     
-    private var configurationContent: some View {
+    var body: some View {
         List {
             // Theme Toggle
             Section() {
@@ -57,18 +52,6 @@ struct PokedexConfiguration: View {
 
         }
         .navigationTitle("Settings")
-    }
-
-    var body: some View {
-        if usesParentNavigation {
-            configurationContent
-        } else {
-            NavigationSplitView {
-                configurationContent
-            } detail: {
-                Text("Settings")
-            }
-        }
     }
 }
 
