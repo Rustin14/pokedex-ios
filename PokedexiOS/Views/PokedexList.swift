@@ -28,11 +28,7 @@ struct PokedexList: View {
             .onAppear {
                 viewModel.fetchAllPokemons()
             }
-            .alert("Error", isPresented: $viewModel.showError) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text(viewModel.errorMessage ?? .empty)
-            }
+            .readErrorAlert(isPresented: $viewModel.showError)
             .navigationTitle("Pokédex")
             .searchable(text: $viewModel.searchText, prompt: "Search")
         }

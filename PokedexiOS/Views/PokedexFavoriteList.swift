@@ -28,11 +28,7 @@ struct PokedexFavoriteList: View {
             .onAppear {
                 viewModel.fetchFavoritePokemon()
             }
-            .alert("Error", isPresented: $viewModel.showError) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text(viewModel.errorMessage ?? .empty)
-            }
+            .readErrorAlert(isPresented: $viewModel.showError)
             .navigationTitle("Favorites")
             .searchable(text: $viewModel.searchText, prompt: "Search")
         }

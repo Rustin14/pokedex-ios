@@ -15,7 +15,6 @@ class PokemonFavoritesViewModel: ObservableObject {
     // MARK: Published Properties
     @Published private(set) var state: PokemonCollectionState = .loading
     @Published var searchText: String = .empty
-    @Published var errorMessage: String?
     @Published var showError: Bool = false
 
     // MARK: Properties
@@ -59,7 +58,6 @@ class PokemonFavoritesViewModel: ObservableObject {
 
             // Without content, the failure state replaces the alert.
             if case .loaded(let pokemon) = source, !pokemon.isEmpty {
-                errorMessage = error.localizedDescription
                 showError = true
             } else {
                 source = .failed

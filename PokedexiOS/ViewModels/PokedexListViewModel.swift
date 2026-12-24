@@ -16,7 +16,6 @@ class PokedexListViewModel: ObservableObject {
     // MARK: Published Properties
     @Published private(set) var state: PokemonCollectionState = .loading
     @Published var searchText: String = .empty
-    @Published var errorMessage: String?
     @Published var showError: Bool = false
 
     // MARK: Properties
@@ -100,7 +99,6 @@ class PokedexListViewModel: ObservableObject {
             return try store.fetchPokemon(request).first
         } catch {
             showError = true
-            errorMessage = error.localizedDescription
             return nil
         }
     }
@@ -122,7 +120,6 @@ class PokedexListViewModel: ObservableObject {
 
             // Without content, the failure state replaces the alert.
             if hasPokemon {
-                errorMessage = error.localizedDescription
                 showError = true
             }
         }
