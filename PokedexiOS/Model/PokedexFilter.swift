@@ -16,12 +16,13 @@ struct PokedexFilter: Hashable {
 
     /// One section for each Pokédex of the game, in its order, or a single one without a game. Those without matches are left out.
     func sections(of pokemon: [Pokemon], query: String) -> [PokedexSection] {
-        let pokemon = pokemon.filter { region == nil || $0.homeRegion == region }
         let sections = if let game {
             game.pokedexes.map { pokedex in
-                PokedexSection(
+                let listings = pokemon.compactMap { $0.listing(in: pokedex) }.sorted { $0.number < $1.number }
+                return PokedexSection(
                     title: game.pokedexes.count > 1 ? PokemonGame.pokedexTitle(pokedex) : nil,
-                    listings: pokemon.compactMap { $0.listing(in: pokedex) }.sorted { $0.number < $1.number }
+                    pokedexIDs: Set(listings.map(\.id)),
+                    listings: listings
                 )
             }
         } else {
@@ -30,7 +31,13 @@ struct PokedexFilter: Hashable {
 
         return sections
             .map { section in
-                PokedexSection(title: section.title, listings: section.listings.filter { $0.matchesName(query) })
+                PokedexSection(
+                    title: section.title,
+                    pokedexIDs: section.pokedexIDs,
+                    listings: section.listings.filter { listing in
+                        (region == nil || listing.pokemon.homeRegion == region) && listing.matchesName(query)
+                    }
+                )
             }
             .filter { !$0.listings.isEmpty }
     }
@@ -39,6 +46,8 @@ struct PokedexFilter: Hashable {
 struct PokedexSection: Identifiable, Equatable {
     /// Localization key. `nil` when there is only one section.
     let title: String?
+    /// Every Pokémon in the Pokédex of the game, even those that the region or the search leave out. Empty without a game.
+    var pokedexIDs: Set<Int16> = []
     let listings: [PokemonListing]
 
     var id: String? {

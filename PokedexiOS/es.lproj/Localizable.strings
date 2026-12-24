@@ -116,3 +116,6 @@
 "Quarter damage (×¼)" = "Cuarta parte del daño (×¼)";
 "Regional Forms" = "Formas regionales";
 "Original Pokémon" = "Pokémon original";
+"%lld of %lld caught" = "%1$lld de %2$lld capturados";
+"Mark %@ as caught" = "Marcar %@ como capturado";
+"Remove %@ from caught" = "Quitar %@ de los capturados";

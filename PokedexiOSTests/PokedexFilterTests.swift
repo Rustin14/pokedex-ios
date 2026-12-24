@@ -115,7 +115,7 @@ struct PokedexFilterTests {
     // MARK: List
 
     @Test func theListFollowsTheFilterAndCanBeCleared() {
-        let viewModel = PokedexListViewModel(importer: CompletedImporter(), store: context)
+        let viewModel = PokedexListViewModel(importer: CompletedImporter(), store: context, caughtStore: context)
         viewModel.fetchAllPokemons()
         #expect(viewModel.filteredSections == nil)
 
@@ -128,6 +128,63 @@ struct PokedexFilterTests {
         viewModel.filter = PokedexFilter()
         #expect(viewModel.filteredSections == nil)
         #expect(viewModel.state == .content(pokemon))
+    }
+
+    // MARK: Caught
+
+    @Test func eachGameHasItsOwnRecordAndAnImportKeepsIt() throws {
+        let viewModel = PokedexListViewModel(importer: CompletedImporter(), store: context, caughtStore: context)
+        #expect(viewModel.caught == nil)
+        viewModel.filter.game = .emerald
+        #expect(viewModel.caught == [])
+
+        viewModel.toggleCaught(252)
+        viewModel.toggleCaught(25)
+        viewModel.toggleCaught(25)
+        #expect(viewModel.caught == [252])
+        #expect(!context.hasChanges)
+
+        let models: [PokemonModel] = try load("pokedex.json")
+        try PokemonDataImporter(context: context).importPokemonData(models)
+        viewModel.fetchAllPokemons()
+        #expect(viewModel.caught == [252])
+
+        // It shares its Pokédex with Emerald, but not the record.
+        viewModel.filter.game = .rubySapphire
+        #expect(viewModel.caught == [])
+
+        try context.setCaught(false, pokemonID: 252, in: .emerald)
+        #expect(try context.caughtPokemon(in: .emerald).isEmpty)
+    }
+
+    @Test func theProgressCountsTheWholePokedexOfTheGame() throws {
+        let sections = PokedexFilter(region: .kanto, game: .emerald).sections(of: pokemon, query: "pikachu")
+
+        let section = try #require(sections.first)
+        #expect(section.listings.count == 1)
+        #expect(section.pokedexIDs.count == 202)
+    }
+
+    @Test func aCaughtPokemonThatCannotBeSavedStaysAsItWas() {
+        let store = FailingCaughtStore()
+        let viewModel = PokedexListViewModel(importer: CompletedImporter(), store: context, caughtStore: store)
+        viewModel.filter.game = .emerald
+
+        viewModel.toggleCaught(252)
+
+        #expect(viewModel.caught == [])
+        #expect(viewModel.showSaveError)
+    }
+
+    /// The record is stored with these values, so changing one loses what the user marked.
+    @Test func theStoredGamesDoNotChange() {
+        #expect(PokemonGame.allCases.map(\.rawValue) == [
+            "Red & Blue", "Yellow", "Gold & Silver", "Crystal", "Ruby & Sapphire", "FireRed & LeafGreen",
+            "Emerald", "Diamond & Pearl", "Platinum", "HeartGold & SoulSilver", "Black & White",
+            "Black 2 & White 2", "X & Y", "Omega Ruby & Alpha Sapphire", "Sun & Moon", "Ultra Sun & Ultra Moon",
+            "Let’s Go, Pikachu! & Let’s Go, Eevee!", "Sword & Shield", "Brilliant Diamond & Shining Pearl",
+            "Legends: Arceus", "Scarlet & Violet", "Legends: Z-A"
+        ])
     }
 
     // MARK: Helpers
@@ -161,4 +218,14 @@ private final class CompletedImporter: PokemonImporting {
     let statusPublisher = Just(PokemonImportStatus.completed).eraseToAnyPublisher()
 
     func startImport() {}
+}
+
+private struct FailingCaughtStore: CaughtPokemonStoring {
+    func caughtPokemon(in game: PokemonGame) throws -> Set<Int16> {
+        []
+    }
+
+    func setCaught(_ isCaught: Bool, pokemonID: Int16, in game: PokemonGame) throws {
+        throw CocoaError(.fileWriteOutOfSpace)
+    }
 }

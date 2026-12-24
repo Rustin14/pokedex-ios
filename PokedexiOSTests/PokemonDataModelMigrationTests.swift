@@ -11,7 +11,7 @@ import Testing
 @Suite(.serialized)
 @MainActor
 struct PokemonDataModelMigrationTests {
-    @Test(arguments: ["PokemonDataModel", "PokemonDataModel 2", "PokemonDataModel 3", "PokemonDataModel 4"])
+    @Test(arguments: ["PokemonDataModel", "PokemonDataModel 2", "PokemonDataModel 3", "PokemonDataModel 4", "PokemonDataModel 5"])
     func storeFromAnOlderModelKeepsFavoritesAndData(modelName: String) throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -42,7 +42,7 @@ struct PokemonDataModelMigrationTests {
         #expect(favorite.pokemonDescription == "A seed grows on its back.")
         #expect(favorite.name?.english == "Bulbasaur")
         #expect(Set(favorite.types) == [.grass, .poison])
-        if ["PokemonDataModel 3", "PokemonDataModel 4"].contains(modelName) {
+        if ["PokemonDataModel 3", "PokemonDataModel 4", "PokemonDataModel 5"].contains(modelName) {
             // Older models didn't keep the order.
             #expect(favorite.types == [.grass, .poison])
         }
@@ -57,6 +57,9 @@ struct PokemonDataModelMigrationTests {
         #expect((favorite.evolution?.nextEvolution as? Set<NextEvolution>)?.map(\.pokemonId) == [2])
         #expect((favorite.evolution?.previousEvolution as? Set<PreviousEvolution>)?.map(\.pokemonId) == [172])
 
+        #expect(try stack.context.caughtPokemon(in: .emerald).isEmpty)
+        try stack.context.setCaught(true, pokemonID: 1, in: .emerald)
+
         // The import completes the inverse relationships that the older models left empty.
         let models: [PokemonModel] = try load("pokedex.json", in: .main)
         try PokemonDataImporter(context: stack.context).importPokemonData(models)
@@ -65,6 +68,7 @@ struct PokemonDataModelMigrationTests {
         let renewed = try stack.context.fetch(request)
         #expect(renewed.count == models.count)
         #expect(renewed.filter(\.isFavorite).map(\.id) == [1])
+        #expect(try stack.context.caughtPokemon(in: .emerald) == [1])
         for entity in ["Name", "EggGroup", "Evolution", "PokemonForm", "PokedexEntry"] {
             let children = try stack.context.fetch(NSFetchRequest<NSManagedObject>(entityName: entity))
             #expect(!children.isEmpty)

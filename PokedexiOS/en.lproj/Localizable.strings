@@ -116,3 +116,6 @@
 "Quarter damage (×¼)" = "Quarter damage (×¼)";
 "Regional Forms" = "Regional Forms";
 "Original Pokémon" = "Original Pokémon";
+"%lld of %lld caught" = "%lld of %lld caught";
+"Mark %@ as caught" = "Mark %@ as caught";
+"Remove %@ from caught" = "Remove %@ from caught";

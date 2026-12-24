@@ -6,7 +6,7 @@
 import Foundation
 
 /// Main games in release order, with those that share a Pokédex and their expansions together.
-/// The raw value is the localization key.
+/// The raw value is the localization key. It also identifies the game in `CaughtPokemon`, so changing it loses what the user marked.
 enum PokemonGame: String, CaseIterable {
     case redBlue = "Red & Blue"
     case yellow = "Yellow"

@@ -116,6 +116,7 @@ final class PokemonDataImporterTests {
 
     @Test func repeatedImportLeavesNoDuplicatesOrOrphans() async throws {
         try await importPokemon([pokemon()])
+        try stack.context.setCaught(true, pokemonID: 1, in: .emerald)
         let expected = try countObjects()
         #expect(expected["PokemonType"] == 4)
         #expect(expected["PokemonForm"] == 1)
