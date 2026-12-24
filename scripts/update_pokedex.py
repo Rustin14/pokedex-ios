@@ -7,8 +7,10 @@ It makes a single GraphQL request, needs no dependencies and gives the same resu
 The file is only replaced if the result is valid. After changing the data, increase
 `PokemonImportService.currentVersion` so existing installations import it.
 
-- Curated Pokémon (up to LAST_CURATED_ID) keep their data. Only their statistics, Spanish texts,
-  images and evolutions into newer Pokémon are updated.
+- Curated Pokémon (up to LAST_CURATED_ID) keep their data, including how they evolve. Only their
+  statistics, Spanish texts, images and the Pokémon they evolve from and into are updated.
+- The profile (measures, egg groups, abilities and gender) of those after LAST_CURATED_PROFILE_ID
+  also comes from PokéAPI.
 - Newer Pokémon are built from PokéAPI.
 
 See docs/adr/0001-core-data-como-fuente-local-pokeapi-como-complemento.md
@@ -26,6 +28,7 @@ POKEDEX = Path(__file__).resolve().parent.parent / "PokedexiOS/Assets/pokedex.js
 IMAGES = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon"
 
 LAST_CURATED_ID = 898
+LAST_CURATED_PROFILE_ID = 809
 # PokéAPI includes the Hisui Pokémon in the generation of Galar.
 HISUI_IDS = range(899, 906)
 REGIONS = {9: "Paldea"}
@@ -158,11 +161,22 @@ def measure(value, unit):
     return f"{value / 10:g} {unit}"
 
 
+def profile(species):
+    pokemon = species["pokemons"][0]
+    return {
+        "height": measure(pokemon["height"], "m"),
+        "weight": measure(pokemon["weight"], "kg"),
+        "egg": [english_name(egg["egggroup"], "egggroupnames") for egg in species["eggs"]],
+        "ability": [
+            [english_name(slot["ability"], "abilitynames"), str(slot["is_hidden"]).lower()]
+            for slot in pokemon["pokemonabilities"]
+        ],
+        "gender": GENDERS[species["gender_rate"]],
+    }
+
+
 def update_curated(pokemon, species):
-    evolution = dict(pokemon["evolution"])
-    following = [step for step in evolution.pop("next", []) if int(step[0]) <= LAST_CURATED_ID]
-    if following:
-        evolution = {"next": following, **evolution}
+    previous = species["evolves_from_species_id"]
 
     return {
         "id": pokemon["id"],
@@ -173,8 +187,8 @@ def update_curated(pokemon, species):
         "speciesSpanish": names(species, "genus")["es"],
         "description": pokemon["description"],
         "descriptionSpanish": spanish_description(species, pokemon["description"]),
-        "evolution": evolution,
-        "profile": pokemon["profile"],
+        "evolution": {"prev": [str(previous), pokemon["evolution"]["prev"][1]]} if previous else {},
+        "profile": pokemon["profile"] if pokemon["id"] <= LAST_CURATED_PROFILE_ID else profile(species),
         "image": images(pokemon["id"]),
         "region": pokemon["region"],
     }
@@ -203,16 +217,7 @@ def build_new(species):
         "description": english[version],
         "descriptionSpanish": spanish[version],
         "evolution": {"prev": [str(previous), evolution_method(species)]} if previous else {},
-        "profile": {
-            "height": measure(pokemon["height"], "m"),
-            "weight": measure(pokemon["weight"], "kg"),
-            "egg": [english_name(egg["egggroup"], "egggroupnames") for egg in species["eggs"]],
-            "ability": [
-                [english_name(slot["ability"], "abilitynames"), str(slot["is_hidden"]).lower()]
-                for slot in pokemon["pokemonabilities"]
-            ],
-            "gender": GENDERS[species["gender_rate"]],
-        },
+        "profile": profile(species),
         "image": images(species["id"]),
         "region": region(species),
     }
@@ -225,12 +230,13 @@ def update_pokedex(current, species_by_id):
         for pokemon_id, species in species_by_id.items()
     }
 
-    for pokemon_id, species in species_by_id.items():
-        previous = species["evolves_from_species_id"]
-        if pokemon_id > LAST_CURATED_ID and previous:
-            evolution = pokedex[previous]["evolution"]
-            following = evolution.pop("next", []) + [[str(pokemon_id), evolution_method(species)]]
-            pokedex[previous]["evolution"] = {"next": following, **evolution}
+    following = {}
+    for pokemon_id, pokemon in pokedex.items():
+        if "prev" in pokemon["evolution"]:
+            previous, method = pokemon["evolution"]["prev"]
+            following.setdefault(int(previous), []).append([str(pokemon_id), method])
+    for pokemon_id, steps in following.items():
+        pokedex[pokemon_id]["evolution"] = {"next": steps, **pokedex[pokemon_id]["evolution"]}
 
     return list(pokedex.values())
 
@@ -244,10 +250,13 @@ def validate(pokedex, current):
         required = [
             *pokemon["name"].values(), pokemon["species"], pokemon["speciesSpanish"], pokemon["description"],
             pokemon["descriptionSpanish"], pokemon["region"], *pokemon["image"].values(), *pokemon["type"],
-            *(name for name, _ in pokemon["profile"]["ability"]),
+            *(name for name, _ in pokemon["profile"]["ability"]), *pokemon["evolution"].get("prev", []),
         ]
-        if not all(required) or not pokemon["type"] or not pokemon["profile"]["ability"]:
+        lists = [pokemon["type"], pokemon["profile"]["ability"], pokemon["profile"]["egg"]]
+        if not all(required) or not all(lists):
             raise ValueError(f"Pokémon {pokemon['id']} has missing data")
+        if not all(float(pokemon["profile"][key].split()[0]) > 0 for key in ("height", "weight")):
+            raise ValueError(f"Pokémon {pokemon['id']} has invalid measures")
         if not all(1 <= value <= 255 for value in pokemon["base"].values()):
             raise ValueError(f"Pokémon {pokemon['id']} has invalid statistics")
 

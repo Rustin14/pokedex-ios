@@ -3080,6 +3080,10 @@
         [
           "53",
           "Level 28"
+        ],
+        [
+          "863",
+          "Level 28"
         ]
       ]
     },
@@ -4986,7 +4990,14 @@
     "speciesSpanish": "Pokémon Pato Salvaje",
     "description": "Farfetch’d is always seen with a stalk from a plant of some sort. Apparently, there are good stalks and bad stalks. This Pokémon has been known to fight with others over stalks.",
     "descriptionSpanish": "Al parecer, entre los puerros que suelen llevar los Farfetch’d, los hay mejores y peores. A estos Pokémon se les ha visto luchar entre ellos por los mejores puerros.",
-    "evolution": {},
+    "evolution": {
+      "next": [
+        [
+          "865",
+          "achieve 3 critical hits in one battle"
+        ]
+      ]
+    },
     "profile": {
       "height": "0.8 m",
       "weight": "15 kg",
@@ -7311,6 +7322,12 @@
     "description": "It creates invisible walls with its pantomiming. If you don’t act impressed, it will attack you with a double slap!",
     "descriptionSpanish": "Crea muros invisibles con sus grandes dotes de mimo. Quien no se muestre impresionado recibirá un sonoro Doble Bofetón.",
     "evolution": {
+      "next": [
+        [
+          "866",
+          "Level 42"
+        ]
+      ],
       "prev": [
         "439",
         "after Mimic learned"
@@ -7978,7 +7995,7 @@
         ],
         [
           "700",
-          "High Affection and knowing Fairy move"
+          "High Affection, knowing Fairy move"
         ]
       ]
     },
@@ -13248,7 +13265,14 @@
     "speciesSpanish": "Pokémon Coral",
     "description": "In Alola, where their natural enemies Mareanie are plentiful, many Corsola have stubby branches on their heads.",
     "descriptionSpanish": "En Alola abundan los Mareanie, su enemigo natural, y por eso se ven muchos Corsola con ramas de coral más cortas de lo normal.",
-    "evolution": {},
+    "evolution": {
+      "next": [
+        [
+          "864",
+          "Level 38"
+        ]
+      ]
+    },
     "profile": {
       "height": "0.6 m",
       "weight": "5 kg",
@@ -15968,7 +15992,7 @@
     "descriptionSpanish": "Cuando Dustox bate las alas, libera un polvillo fino que en realidad es un peligroso veneno que puede resultar dañino hasta al más fuerte de los fuertes. Las antenas le sirven de radar para buscar comida.",
     "evolution": {
       "prev": [
-        "265",
+        "268",
         "Level 10"
       ]
     },
@@ -16708,6 +16732,10 @@
         [
           "282",
           "Level 30"
+        ],
+        [
+          "475",
+          "use Dawn Stone, Male"
         ]
       ],
       "prev": [
@@ -32427,7 +32455,7 @@
       "next": [
         [
           "555",
-          "use Ice Stone"
+          "Level 35"
         ]
       ]
     },
@@ -32483,7 +32511,7 @@
     "evolution": {
       "prev": [
         "554",
-        "use Ice Stone"
+        "Level 35"
       ]
     },
     "profile": {
@@ -32895,8 +32923,12 @@
     "evolution": {
       "next": [
         [
+          "563",
+          "Level 34"
+        ],
+        [
           "867",
-          "near Dusty Bowl"
+          "near Dusty Bowl after taking 49 damage"
         ]
       ]
     },
@@ -42974,7 +43006,7 @@
       "next": [
         [
           "738",
-          "Level up in a Magnetic Field area"
+          "use Thunder Stone, in Gen 8, or level up in a Magnetic Field area"
         ]
       ],
       "prev": [
@@ -45941,7 +45973,7 @@
         ],
         [
           "792",
-          "Level 53, in Pokémon Sun or Ultra Sun"
+          "Level 53, in Pokémon Moon or Ultra Moon"
         ]
       ],
       "prev": [
@@ -46924,19 +46956,23 @@
       ]
     },
     "profile": {
-      "height": "0 m",
+      "height": "0.3 m",
       "weight": "5 kg",
-      "gender": "87.5:12.5",
+      "egg": [
+        "Field",
+        "Grass"
+      ],
       "ability": [
         [
           "Overgrow",
           "false"
         ],
         [
-          "Grassy-surge",
+          "Grassy Surge",
           "true"
         ]
-      ]
+      ],
+      "gender": "87.5:12.5"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/810.png",
@@ -46982,19 +47018,23 @@
       ]
     },
     "profile": {
-      "height": "1 m",
+      "height": "0.7 m",
       "weight": "14 kg",
-      "gender": "87.5:12.5",
+      "egg": [
+        "Field",
+        "Grass"
+      ],
       "ability": [
         [
           "Overgrow",
           "false"
         ],
         [
-          "Grassy-surge",
+          "Grassy Surge",
           "true"
         ]
-      ]
+      ],
+      "gender": "87.5:12.5"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/811.png",
@@ -47034,19 +47074,23 @@
       ]
     },
     "profile": {
-      "height": "2 m",
+      "height": "2.1 m",
       "weight": "90 kg",
-      "gender": "87.5:12.5",
+      "egg": [
+        "Field",
+        "Grass"
+      ],
       "ability": [
         [
           "Overgrow",
           "false"
         ],
         [
-          "Grassy-surge",
+          "Grassy Surge",
           "true"
         ]
-      ]
+      ],
+      "gender": "87.5:12.5"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/812.png",
@@ -47088,9 +47132,12 @@
       ]
     },
     "profile": {
-      "height": "0 m",
-      "weight": "4 kg",
-      "gender": "87.5:12.5",
+      "height": "0.3 m",
+      "weight": "4.5 kg",
+      "egg": [
+        "Field",
+        "Human-Like"
+      ],
       "ability": [
         [
           "Blaze",
@@ -47100,7 +47147,8 @@
           "Libero",
           "true"
         ]
-      ]
+      ],
+      "gender": "87.5:12.5"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/813.png",
@@ -47146,9 +47194,12 @@
       ]
     },
     "profile": {
-      "height": "1 m",
+      "height": "0.6 m",
       "weight": "9 kg",
-      "gender": "87.5:12.5",
+      "egg": [
+        "Field",
+        "Human-Like"
+      ],
       "ability": [
         [
           "Blaze",
@@ -47158,7 +47209,8 @@
           "Libero",
           "true"
         ]
-      ]
+      ],
+      "gender": "87.5:12.5"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/814.png",
@@ -47198,9 +47250,12 @@
       ]
     },
     "profile": {
-      "height": "1 m",
+      "height": "1.4 m",
       "weight": "33 kg",
-      "gender": "87.5:12.5",
+      "egg": [
+        "Field",
+        "Human-Like"
+      ],
       "ability": [
         [
           "Blaze",
@@ -47210,7 +47265,8 @@
           "Libero",
           "true"
         ]
-      ]
+      ],
+      "gender": "87.5:12.5"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/815.png",
@@ -47252,9 +47308,12 @@
       ]
     },
     "profile": {
-      "height": "0 m",
+      "height": "0.3 m",
       "weight": "4 kg",
-      "gender": "87.5:12.5",
+      "egg": [
+        "Water 1",
+        "Field"
+      ],
       "ability": [
         [
           "Torrent",
@@ -47264,7 +47323,8 @@
           "Sniper",
           "true"
         ]
-      ]
+      ],
+      "gender": "87.5:12.5"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/816.png",
@@ -47310,9 +47370,12 @@
       ]
     },
     "profile": {
-      "height": "1 m",
-      "weight": "12 kg",
-      "gender": "87.5:12.5",
+      "height": "0.7 m",
+      "weight": "11.5 kg",
+      "egg": [
+        "Water 1",
+        "Field"
+      ],
       "ability": [
         [
           "Torrent",
@@ -47322,7 +47385,8 @@
           "Sniper",
           "true"
         ]
-      ]
+      ],
+      "gender": "87.5:12.5"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/817.png",
@@ -47362,9 +47426,12 @@
       ]
     },
     "profile": {
-      "height": "2 m",
-      "weight": "45 kg",
-      "gender": "87.5:12.5",
+      "height": "1.9 m",
+      "weight": "45.2 kg",
+      "egg": [
+        "Water 1",
+        "Field"
+      ],
       "ability": [
         [
           "Torrent",
@@ -47374,7 +47441,8 @@
           "Sniper",
           "true"
         ]
-      ]
+      ],
+      "gender": "87.5:12.5"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/818.png",
@@ -47416,19 +47484,22 @@
       ]
     },
     "profile": {
-      "height": "0 m",
-      "weight": "2 kg",
-      "gender": "50.0:50.0",
+      "height": "0.3 m",
+      "weight": "2.5 kg",
+      "egg": [
+        "Field"
+      ],
       "ability": [
         [
-          "Cheek-pouch",
+          "Cheek Pouch",
           "false"
         ],
         [
           "Gluttony",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/819.png",
@@ -47468,19 +47539,22 @@
       ]
     },
     "profile": {
-      "height": "1 m",
+      "height": "0.6 m",
       "weight": "6 kg",
-      "gender": "50.0:50.0",
+      "egg": [
+        "Field"
+      ],
       "ability": [
         [
-          "Cheek-pouch",
+          "Cheek Pouch",
           "false"
         ],
         [
           "Gluttony",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/820.png",
@@ -47522,12 +47596,14 @@
       ]
     },
     "profile": {
-      "height": "0 m",
-      "weight": "2 kg",
-      "gender": "50.0:50.0",
+      "height": "0.2 m",
+      "weight": "1.8 kg",
+      "egg": [
+        "Flying"
+      ],
       "ability": [
         [
-          "Keen-eye",
+          "Keen Eye",
           "false"
         ],
         [
@@ -47535,10 +47611,11 @@
           "false"
         ],
         [
-          "Big-pecks",
+          "Big Pecks",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/821.png",
@@ -47584,12 +47661,14 @@
       ]
     },
     "profile": {
-      "height": "1 m",
+      "height": "0.8 m",
       "weight": "16 kg",
-      "gender": "50.0:50.0",
+      "egg": [
+        "Flying"
+      ],
       "ability": [
         [
-          "Keen-eye",
+          "Keen Eye",
           "false"
         ],
         [
@@ -47597,10 +47676,11 @@
           "false"
         ],
         [
-          "Big-pecks",
+          "Big Pecks",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/822.png",
@@ -47641,9 +47721,11 @@
       ]
     },
     "profile": {
-      "height": "2 m",
+      "height": "2.2 m",
       "weight": "75 kg",
-      "gender": "50.0:50.0",
+      "egg": [
+        "Flying"
+      ],
       "ability": [
         [
           "Pressure",
@@ -47654,10 +47736,11 @@
           "false"
         ],
         [
-          "Mirror-armor",
+          "Mirror Armor",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/823.png",
@@ -47699,23 +47782,26 @@
       ]
     },
     "profile": {
-      "height": "0 m",
+      "height": "0.4 m",
       "weight": "8 kg",
-      "gender": "50.0:50.0",
+      "egg": [
+        "Bug"
+      ],
       "ability": [
         [
           "Swarm",
           "false"
         ],
         [
-          "Compound-eyes",
+          "Compound Eyes",
           "false"
         ],
         [
           "Telepathy",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/824.png",
@@ -47762,23 +47848,26 @@
       ]
     },
     "profile": {
-      "height": "0 m",
-      "weight": "20 kg",
-      "gender": "50.0:50.0",
+      "height": "0.4 m",
+      "weight": "19.5 kg",
+      "egg": [
+        "Bug"
+      ],
       "ability": [
         [
           "Swarm",
           "false"
         ],
         [
-          "Compound-eyes",
+          "Compound Eyes",
           "false"
         ],
         [
           "Telepathy",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/825.png",
@@ -47819,9 +47908,11 @@
       ]
     },
     "profile": {
-      "height": "0 m",
-      "weight": "41 kg",
-      "gender": "50.0:50.0",
+      "height": "0.4 m",
+      "weight": "40.8 kg",
+      "egg": [
+        "Bug"
+      ],
       "ability": [
         [
           "Swarm",
@@ -47835,7 +47926,8 @@
           "Telepathy",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/826.png",
@@ -47877,12 +47969,14 @@
       ]
     },
     "profile": {
-      "height": "1 m",
-      "weight": "9 kg",
-      "gender": "50.0:50.0",
+      "height": "0.6 m",
+      "weight": "8.9 kg",
+      "egg": [
+        "Field"
+      ],
       "ability": [
         [
-          "Run-away",
+          "Run Away",
           "false"
         ],
         [
@@ -47893,7 +47987,8 @@
           "Stakeout",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/827.png",
@@ -47933,12 +48028,14 @@
       ]
     },
     "profile": {
-      "height": "1 m",
-      "weight": "20 kg",
-      "gender": "50.0:50.0",
+      "height": "1.2 m",
+      "weight": "19.9 kg",
+      "egg": [
+        "Field"
+      ],
       "ability": [
         [
-          "Run-away",
+          "Run Away",
           "false"
         ],
         [
@@ -47949,7 +48046,8 @@
           "Stakeout",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/828.png",
@@ -47991,12 +48089,14 @@
       ]
     },
     "profile": {
-      "height": "0 m",
-      "weight": "2 kg",
-      "gender": "50.0:50.0",
+      "height": "0.4 m",
+      "weight": "2.2 kg",
+      "egg": [
+        "Grass"
+      ],
       "ability": [
         [
-          "Cotton-down",
+          "Cotton Down",
           "false"
         ],
         [
@@ -48004,10 +48104,11 @@
           "false"
         ],
         [
-          "Effect-spore",
+          "Effect Spore",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/829.png",
@@ -48047,12 +48148,14 @@
       ]
     },
     "profile": {
-      "height": "1 m",
-      "weight": "2 kg",
-      "gender": "50.0:50.0",
+      "height": "0.5 m",
+      "weight": "2.5 kg",
+      "egg": [
+        "Grass"
+      ],
       "ability": [
         [
-          "Cotton-down",
+          "Cotton Down",
           "false"
         ],
         [
@@ -48060,10 +48163,11 @@
           "false"
         ],
         [
-          "Effect-spore",
+          "Effect Spore",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/830.png",
@@ -48105,23 +48209,26 @@
       ]
     },
     "profile": {
-      "height": "1 m",
+      "height": "0.6 m",
       "weight": "6 kg",
-      "gender": "50.0:50.0",
+      "egg": [
+        "Field"
+      ],
       "ability": [
         [
           "Fluffy",
           "false"
         ],
         [
-          "Run-away",
+          "Run Away",
           "false"
         ],
         [
           "Bulletproof",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/831.png",
@@ -48161,23 +48268,26 @@
       ]
     },
     "profile": {
-      "height": "1 m",
+      "height": "1.3 m",
       "weight": "43 kg",
-      "gender": "50.0:50.0",
+      "egg": [
+        "Field"
+      ],
       "ability": [
         [
           "Fluffy",
           "false"
         ],
         [
-          "Run-away",
+          "Steadfast",
           "false"
         ],
         [
           "Bulletproof",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/832.png",
@@ -48219,23 +48329,27 @@
       ]
     },
     "profile": {
-      "height": "0 m",
-      "weight": "8 kg",
-      "gender": "50.0:50.0",
+      "height": "0.3 m",
+      "weight": "8.5 kg",
+      "egg": [
+        "Monster",
+        "Water 1"
+      ],
       "ability": [
         [
-          "Strong-jaw",
+          "Strong Jaw",
           "false"
         ],
         [
-          "Shell-armor",
+          "Shell Armor",
           "false"
         ],
         [
-          "Swift-swim",
+          "Swift Swim",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/833.png",
@@ -48277,22 +48391,26 @@
     },
     "profile": {
       "height": "1 m",
-      "weight": "116 kg",
-      "gender": "50.0:50.0",
+      "weight": "115.5 kg",
+      "egg": [
+        "Monster",
+        "Water 1"
+      ],
       "ability": [
         [
-          "Strong-jaw",
+          "Strong Jaw",
           "false"
         ],
         [
-          "Shell-armor",
+          "Shell Armor",
           "false"
         ],
         [
-          "Swift-swim",
+          "Swift Swim",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/834.png",
@@ -48334,19 +48452,22 @@
       ]
     },
     "profile": {
-      "height": "0 m",
-      "weight": "14 kg",
-      "gender": "50.0:50.0",
+      "height": "0.3 m",
+      "weight": "13.5 kg",
+      "egg": [
+        "Field"
+      ],
       "ability": [
         [
-          "Ball-fetch",
+          "Ball Fetch",
           "false"
         ],
         [
           "Rattled",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/835.png",
@@ -48388,17 +48509,20 @@
     "profile": {
       "height": "1 m",
       "weight": "34 kg",
-      "gender": "50.0:50.0",
+      "egg": [
+        "Field"
+      ],
       "ability": [
         [
-          "Strong-jaw",
+          "Strong Jaw",
           "false"
         ],
         [
           "Competitive",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/836.png",
@@ -48440,12 +48564,14 @@
       ]
     },
     "profile": {
-      "height": "0 m",
+      "height": "0.3 m",
       "weight": "12 kg",
-      "gender": "50.0:50.0",
+      "egg": [
+        "Mineral"
+      ],
       "ability": [
         [
-          "Steam-engine",
+          "Steam Engine",
           "false"
         ],
         [
@@ -48453,10 +48579,11 @@
           "false"
         ],
         [
-          "Flash-fire",
+          "Flash Fire",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/837.png",
@@ -48503,23 +48630,26 @@
       ]
     },
     "profile": {
-      "height": "1 m",
+      "height": "1.1 m",
       "weight": "78 kg",
-      "gender": "50.0:50.0",
+      "egg": [
+        "Mineral"
+      ],
       "ability": [
         [
-          "Steam-engine",
+          "Steam Engine",
           "false"
         ],
         [
-          "Flame-body",
+          "Flame Body",
           "false"
         ],
         [
-          "Flash-fire",
+          "Flash Fire",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/838.png",
@@ -48560,23 +48690,26 @@
       ]
     },
     "profile": {
-      "height": "3 m",
-      "weight": "310 kg",
-      "gender": "50.0:50.0",
+      "height": "2.8 m",
+      "weight": "310.5 kg",
+      "egg": [
+        "Mineral"
+      ],
       "ability": [
         [
-          "Steam-engine",
+          "Steam Engine",
           "false"
         ],
         [
-          "Flame-body",
+          "Flame Body",
           "false"
         ],
         [
-          "Flash-fire",
+          "Flash Fire",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/839.png",
@@ -48614,11 +48747,11 @@
       "next": [
         [
           "841",
-          "use "
+          "use Tart Apple"
         ],
         [
           "842",
-          "use "
+          "use Sweet Apple"
         ],
         [
           "1011",
@@ -48627,9 +48760,12 @@
       ]
     },
     "profile": {
-      "height": "0 m",
-      "weight": "0 kg",
-      "gender": "50.0:50.0",
+      "height": "0.2 m",
+      "weight": "0.5 kg",
+      "egg": [
+        "Grass",
+        "Dragon"
+      ],
       "ability": [
         [
           "Ripen",
@@ -48643,7 +48779,8 @@
           "Bulletproof",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/840.png",
@@ -48680,13 +48817,16 @@
     "evolution": {
       "prev": [
         "840",
-        "use "
+        "use Tart Apple"
       ]
     },
     "profile": {
-      "height": "0 m",
+      "height": "0.3 m",
       "weight": "1 kg",
-      "gender": "50.0:50.0",
+      "egg": [
+        "Grass",
+        "Dragon"
+      ],
       "ability": [
         [
           "Ripen",
@@ -48700,7 +48840,8 @@
           "Hustle",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/841.png",
@@ -48737,13 +48878,16 @@
     "evolution": {
       "prev": [
         "840",
-        "use "
+        "use Sweet Apple"
       ]
     },
     "profile": {
-      "height": "0 m",
+      "height": "0.4 m",
       "weight": "13 kg",
-      "gender": "50.0:50.0",
+      "egg": [
+        "Grass",
+        "Dragon"
+      ],
       "ability": [
         [
           "Ripen",
@@ -48754,10 +48898,11 @@
           "false"
         ],
         [
-          "Thick-fat",
+          "Thick Fat",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/842.png",
@@ -48799,23 +48944,27 @@
       ]
     },
     "profile": {
-      "height": "2 m",
-      "weight": "8 kg",
-      "gender": "50.0:50.0",
+      "height": "2.2 m",
+      "weight": "7.6 kg",
+      "egg": [
+        "Field",
+        "Dragon"
+      ],
       "ability": [
         [
-          "Sand-spit",
+          "Sand Spit",
           "false"
         ],
         [
-          "Shed-skin",
+          "Shed Skin",
           "false"
         ],
         [
-          "Sand-veil",
+          "Sand Veil",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/843.png",
@@ -48855,23 +49004,27 @@
       ]
     },
     "profile": {
-      "height": "4 m",
-      "weight": "66 kg",
-      "gender": "50.0:50.0",
+      "height": "3.8 m",
+      "weight": "65.5 kg",
+      "egg": [
+        "Field",
+        "Dragon"
+      ],
       "ability": [
         [
-          "Sand-spit",
+          "Sand Spit",
           "false"
         ],
         [
-          "Shed-skin",
+          "Shed Skin",
           "false"
         ],
         [
-          "Sand-veil",
+          "Sand Veil",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/844.png",
@@ -48907,15 +49060,19 @@
     "descriptionSpanish": "Traga Arrokuda enteros debido a su glotonería, tan notable que en ocasiones ingiere hasta otros Pokémon sin querer.",
     "evolution": {},
     "profile": {
-      "height": "1 m",
+      "height": "0.8 m",
       "weight": "18 kg",
-      "gender": "50.0:50.0",
+      "egg": [
+        "Water 1",
+        "Flying"
+      ],
       "ability": [
         [
-          "Gulp-missile",
+          "Gulp Missile",
           "false"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/845.png",
@@ -48957,19 +49114,22 @@
       ]
     },
     "profile": {
-      "height": "1 m",
+      "height": "0.5 m",
       "weight": "1 kg",
-      "gender": "50.0:50.0",
+      "egg": [
+        "Water 2"
+      ],
       "ability": [
         [
-          "Swift-swim",
+          "Swift Swim",
           "false"
         ],
         [
-          "Propeller-tail",
+          "Propeller Tail",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/846.png",
@@ -49009,19 +49169,22 @@
       ]
     },
     "profile": {
-      "height": "1 m",
+      "height": "1.3 m",
       "weight": "30 kg",
-      "gender": "50.0:50.0",
+      "egg": [
+        "Water 2"
+      ],
       "ability": [
         [
-          "Swift-swim",
+          "Swift Swim",
           "false"
         ],
         [
-          "Propeller-tail",
+          "Propeller Tail",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/847.png",
@@ -49059,14 +49222,16 @@
       "next": [
         [
           "849",
-          "Level 30, with a "
+          "Level 30, form based on Nature"
         ]
       ]
     },
     "profile": {
-      "height": "0 m",
+      "height": "0.4 m",
       "weight": "11 kg",
-      "gender": "50.0:50.0",
+      "egg": [
+        "Undiscovered"
+      ],
       "ability": [
         [
           "Rattled",
@@ -49080,7 +49245,8 @@
           "Klutz",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/848.png",
@@ -49115,20 +49281,20 @@
     "description": "This short-tempered and aggressive Pokémon chugs stagnant water to absorb any toxins it might contain.",
     "descriptionSpanish": "Posee un carácter belicoso e irascible. Bebe una gran cantidad de agua estancada para absorber sus toxinas.",
     "evolution": {
-      "next": [
-        [
-          "849",
-          "Level 30, with a "
-        ]
+      "prev": [
+        "848",
+        "Level 30, form based on Nature"
       ]
     },
     "profile": {
-      "height": "2 m",
+      "height": "1.6 m",
       "weight": "40 kg",
-      "gender": "50.0:50.0",
+      "egg": [
+        "Human-Like"
+      ],
       "ability": [
         [
-          "Punk-rock",
+          "Punk Rock",
           "false"
         ],
         [
@@ -49139,7 +49305,8 @@
           "Technician",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/849.png",
@@ -49182,23 +49349,26 @@
       ]
     },
     "profile": {
-      "height": "1 m",
+      "height": "0.7 m",
       "weight": "1 kg",
-      "gender": "50.0:50.0",
+      "egg": [
+        "Bug"
+      ],
       "ability": [
         [
-          "Flash-fire",
+          "Flash Fire",
           "false"
         ],
         [
-          "White-smoke",
+          "White Smoke",
           "false"
         ],
         [
-          "Flame-body",
+          "Flame Body",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/850.png",
@@ -49241,21 +49411,24 @@
     "profile": {
       "height": "3 m",
       "weight": "120 kg",
-      "gender": "50.0:50.0",
+      "egg": [
+        "Bug"
+      ],
       "ability": [
         [
-          "Flash-fire",
+          "Flash Fire",
           "false"
         ],
         [
-          "White-smoke",
+          "White Smoke",
           "false"
         ],
         [
-          "Flame-body",
+          "Flame Body",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/851.png",
@@ -49292,14 +49465,17 @@
       "next": [
         [
           "853",
-          "after "
+          "after Taunt learned"
         ]
       ]
     },
     "profile": {
-      "height": "1 m",
+      "height": "0.6 m",
       "weight": "4 kg",
-      "gender": "50.0:50.0",
+      "egg": [
+        "Water 1",
+        "Human-Like"
+      ],
       "ability": [
         [
           "Limber",
@@ -49309,7 +49485,8 @@
           "Technician",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/852.png",
@@ -49345,13 +49522,16 @@
     "evolution": {
       "prev": [
         "852",
-        "after "
+        "after Taunt learned"
       ]
     },
     "profile": {
-      "height": "2 m",
+      "height": "1.6 m",
       "weight": "39 kg",
-      "gender": "50.0:50.0",
+      "egg": [
+        "Water 1",
+        "Human-Like"
+      ],
       "ability": [
         [
           "Limber",
@@ -49361,7 +49541,8 @@
           "Technician",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/853.png",
@@ -49398,24 +49579,28 @@
       "next": [
         [
           "855",
-          "use "
+          "use Cracked Pot or Chipped Pot"
         ]
       ]
     },
     "profile": {
-      "height": "0 m",
-      "weight": "0 kg",
-      "gender": "Genderless",
+      "height": "0.1 m",
+      "weight": "0.2 kg",
+      "egg": [
+        "Mineral",
+        "Amorphous"
+      ],
       "ability": [
         [
-          "Weak-armor",
+          "Weak Armor",
           "false"
         ],
         [
-          "Cursed-body",
+          "Cursed Body",
           "true"
         ]
-      ]
+      ],
+      "gender": "Genderless"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/854.png",
@@ -49451,23 +49636,27 @@
     "evolution": {
       "prev": [
         "854",
-        "use "
+        "use Cracked Pot or Chipped Pot"
       ]
     },
     "profile": {
-      "height": "0 m",
-      "weight": "0 kg",
-      "gender": "Genderless",
+      "height": "0.2 m",
+      "weight": "0.4 kg",
+      "egg": [
+        "Mineral",
+        "Amorphous"
+      ],
       "ability": [
         [
-          "Weak-armor",
+          "Weak Armor",
           "false"
         ],
         [
-          "Cursed-body",
+          "Cursed Body",
           "true"
         ]
-      ]
+      ],
+      "gender": "Genderless"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/855.png",
@@ -49509,9 +49698,11 @@
       ]
     },
     "profile": {
-      "height": "0 m",
-      "weight": "3 kg",
-      "gender": "0.0:100.0",
+      "height": "0.4 m",
+      "weight": "3.4 kg",
+      "egg": [
+        "Fairy"
+      ],
       "ability": [
         [
           "Healer",
@@ -49522,10 +49713,11 @@
           "false"
         ],
         [
-          "Magic-bounce",
+          "Magic Bounce",
           "true"
         ]
-      ]
+      ],
+      "gender": "0:100"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/856.png",
@@ -49571,9 +49763,11 @@
       ]
     },
     "profile": {
-      "height": "1 m",
-      "weight": "5 kg",
-      "gender": "0.0:100.0",
+      "height": "0.6 m",
+      "weight": "4.8 kg",
+      "egg": [
+        "Fairy"
+      ],
       "ability": [
         [
           "Healer",
@@ -49584,10 +49778,11 @@
           "false"
         ],
         [
-          "Magic-bounce",
+          "Magic Bounce",
           "true"
         ]
-      ]
+      ],
+      "gender": "0:100"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/857.png",
@@ -49628,9 +49823,11 @@
       ]
     },
     "profile": {
-      "height": "2 m",
-      "weight": "5 kg",
-      "gender": "0.0:100.0",
+      "height": "2.1 m",
+      "weight": "5.1 kg",
+      "egg": [
+        "Fairy"
+      ],
       "ability": [
         [
           "Healer",
@@ -49641,10 +49838,11 @@
           "false"
         ],
         [
-          "Magic-bounce",
+          "Magic Bounce",
           "true"
         ]
-      ]
+      ],
+      "gender": "0:100"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/858.png",
@@ -49687,9 +49885,12 @@
       ]
     },
     "profile": {
-      "height": "0 m",
-      "weight": "6 kg",
-      "gender": "100.0:0.0",
+      "height": "0.4 m",
+      "weight": "5.5 kg",
+      "egg": [
+        "Fairy",
+        "Human-Like"
+      ],
       "ability": [
         [
           "Prankster",
@@ -49703,7 +49904,8 @@
           "Pickpocket",
           "true"
         ]
-      ]
+      ],
+      "gender": "100:0"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/859.png",
@@ -49750,9 +49952,12 @@
       ]
     },
     "profile": {
-      "height": "1 m",
-      "weight": "12 kg",
-      "gender": "100.0:0.0",
+      "height": "0.8 m",
+      "weight": "12.5 kg",
+      "egg": [
+        "Fairy",
+        "Human-Like"
+      ],
       "ability": [
         [
           "Prankster",
@@ -49766,7 +49971,8 @@
           "Pickpocket",
           "true"
         ]
-      ]
+      ],
+      "gender": "100:0"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/860.png",
@@ -49807,9 +50013,12 @@
       ]
     },
     "profile": {
-      "height": "1 m",
+      "height": "1.5 m",
       "weight": "61 kg",
-      "gender": "100.0:0.0",
+      "egg": [
+        "Fairy",
+        "Human-Like"
+      ],
       "ability": [
         [
           "Prankster",
@@ -49823,7 +50032,8 @@
           "Pickpocket",
           "true"
         ]
-      ]
+      ],
+      "gender": "100:0"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/861.png",
@@ -49864,9 +50074,11 @@
       ]
     },
     "profile": {
-      "height": "2 m",
+      "height": "1.6 m",
       "weight": "46 kg",
-      "gender": "50.0:50.0",
+      "egg": [
+        "Field"
+      ],
       "ability": [
         [
           "Reckless",
@@ -49880,7 +50092,8 @@
           "Defiant",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/862.png",
@@ -49920,23 +50133,26 @@
       ]
     },
     "profile": {
-      "height": "1 m",
+      "height": "0.8 m",
       "weight": "28 kg",
-      "gender": "50.0:50.0",
+      "egg": [
+        "Field"
+      ],
       "ability": [
         [
-          "Battle-armor",
+          "Battle Armor",
           "false"
         ],
         [
-          "Tough-claws",
+          "Tough Claws",
           "false"
         ],
         [
-          "Steely-spirit",
+          "Steely Spirit",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/863.png",
@@ -49977,18 +50193,22 @@
     },
     "profile": {
       "height": "1 m",
-      "weight": "0 kg",
-      "gender": "25.0:75.0",
+      "weight": "0.4 kg",
+      "egg": [
+        "Water 1",
+        "Water 3"
+      ],
       "ability": [
         [
-          "Weak-armor",
+          "Weak Armor",
           "false"
         ],
         [
-          "Perish-body",
+          "Perish Body",
           "true"
         ]
-      ]
+      ],
+      "gender": "25:75"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/864.png",
@@ -50028,9 +50248,12 @@
       ]
     },
     "profile": {
-      "height": "1 m",
+      "height": "0.8 m",
       "weight": "117 kg",
-      "gender": "50.0:50.0",
+      "egg": [
+        "Flying",
+        "Field"
+      ],
       "ability": [
         [
           "Steadfast",
@@ -50040,7 +50263,8 @@
           "Scrappy",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/865.png",
@@ -50081,23 +50305,26 @@
       ]
     },
     "profile": {
-      "height": "1 m",
-      "weight": "58 kg",
-      "gender": "50.0:50.0",
+      "height": "1.5 m",
+      "weight": "58.2 kg",
+      "egg": [
+        "Human-Like"
+      ],
       "ability": [
         [
-          "Tangled-feet",
+          "Tangled Feet",
           "false"
         ],
         [
-          "Screen-cleaner",
+          "Screen Cleaner",
           "false"
         ],
         [
-          "Ice-body",
+          "Ice Body",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/866.png",
@@ -50134,19 +50361,23 @@
     "evolution": {
       "prev": [
         "562",
-        "Level 34"
+        "near Dusty Bowl after taking 49 damage"
       ]
     },
     "profile": {
-      "height": "2 m",
-      "weight": "67 kg",
-      "gender": "50.0:50.0",
+      "height": "1.6 m",
+      "weight": "66.6 kg",
+      "egg": [
+        "Mineral",
+        "Amorphous"
+      ],
       "ability": [
         [
-          "Wandering-spirit",
+          "Wandering Spirit",
           "false"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/867.png",
@@ -50188,19 +50419,23 @@
       ]
     },
     "profile": {
-      "height": "0 m",
-      "weight": "0 kg",
-      "gender": "0.0:100.0",
+      "height": "0.2 m",
+      "weight": "0.3 kg",
+      "egg": [
+        "Fairy",
+        "Amorphous"
+      ],
       "ability": [
         [
-          "Sweet-veil",
+          "Sweet Veil",
           "false"
         ],
         [
-          "Aroma-veil",
+          "Aroma Veil",
           "true"
         ]
-      ]
+      ],
+      "gender": "0:100"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/868.png",
@@ -50240,19 +50475,23 @@
       ]
     },
     "profile": {
-      "height": "0 m",
-      "weight": "0 kg",
-      "gender": "0.0:100.0",
+      "height": "0.3 m",
+      "weight": "0.5 kg",
+      "egg": [
+        "Fairy",
+        "Amorphous"
+      ],
       "ability": [
         [
-          "Sweet-veil",
+          "Sweet Veil",
           "false"
         ],
         [
-          "Aroma-veil",
+          "Aroma Veil",
           "true"
         ]
-      ]
+      ],
+      "gender": "0:100"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/869.png",
@@ -50289,17 +50528,21 @@
     "profile": {
       "height": "3 m",
       "weight": "62 kg",
-      "gender": "Genderless",
+      "egg": [
+        "Fairy",
+        "Mineral"
+      ],
       "ability": [
         [
-          "Battle-armor",
+          "Battle Armor",
           "false"
         ],
         [
           "Defiant",
           "true"
         ]
-      ]
+      ],
+      "gender": "Genderless"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/870.png",
@@ -50334,19 +50577,23 @@
     "descriptionSpanish": "Acumula electricidad en cada una de sus púas. Aunque estas se rompan, son capaces de seguir descargando energía durante 3 h.",
     "evolution": {},
     "profile": {
-      "height": "0 m",
+      "height": "0.3 m",
       "weight": "1 kg",
-      "gender": "50.0:50.0",
+      "egg": [
+        "Water 1",
+        "Amorphous"
+      ],
       "ability": [
         [
-          "Lightning-rod",
+          "Lightning Rod",
           "false"
         ],
         [
-          "Electric-surge",
+          "Electric Surge",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/871.png",
@@ -50384,24 +50631,27 @@
       "next": [
         [
           "873",
-          "high "
+          "high Friendship, Nighttime"
         ]
       ]
     },
     "profile": {
-      "height": "0 m",
-      "weight": "4 kg",
-      "gender": "50.0:50.0",
+      "height": "0.3 m",
+      "weight": "3.8 kg",
+      "egg": [
+        "Bug"
+      ],
       "ability": [
         [
-          "Shield-dust",
+          "Shield Dust",
           "false"
         ],
         [
-          "Ice-scales",
+          "Ice Scales",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/872.png",
@@ -50438,23 +50688,26 @@
     "evolution": {
       "prev": [
         "872",
-        "high "
+        "high Friendship, Nighttime"
       ]
     },
     "profile": {
-      "height": "1 m",
+      "height": "1.3 m",
       "weight": "42 kg",
-      "gender": "50.0:50.0",
+      "egg": [
+        "Bug"
+      ],
       "ability": [
         [
-          "Shield-dust",
+          "Shield Dust",
           "false"
         ],
         [
-          "Ice-scales",
+          "Ice Scales",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/873.png",
@@ -50489,15 +50742,18 @@
     "descriptionSpanish": "Una vez al año y en una fecha concreta, tienen la costumbre de aparecer de la nada para reunirse y formar un círculo.",
     "evolution": {},
     "profile": {
-      "height": "2 m",
+      "height": "2.5 m",
       "weight": "520 kg",
-      "gender": "50.0:50.0",
+      "egg": [
+        "Mineral"
+      ],
       "ability": [
         [
-          "Power-spot",
+          "Power Spot",
           "false"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/874.png",
@@ -50532,15 +50788,19 @@
     "descriptionSpanish": "Se enfría constantemente la cara con hielo por su escasa resistencia al calor. Utiliza el pelo de la cabeza para pescar en el mar.",
     "evolution": {},
     "profile": {
-      "height": "1 m",
+      "height": "1.4 m",
       "weight": "89 kg",
-      "gender": "50.0:50.0",
+      "egg": [
+        "Water 1",
+        "Field"
+      ],
       "ability": [
         [
-          "Ice-face",
+          "Ice Face",
           "false"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/875.png",
@@ -50576,12 +50836,14 @@
     "descriptionSpanish": "Con sus cuernos percibe las emociones de los seres vivos que se hallen cerca. Los sentimientos positivos constituyen su fuente de energía.",
     "evolution": {},
     "profile": {
-      "height": "1 m",
+      "height": "0.9 m",
       "weight": "28 kg",
-      "gender": "50.0:50.0",
+      "egg": [
+        "Fairy"
+      ],
       "ability": [
         [
-          "Inner-focus",
+          "Inner Focus",
           "false"
         ],
         [
@@ -50589,10 +50851,11 @@
           "false"
         ],
         [
-          "Psychic-surge",
+          "Psychic Surge",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/876.png",
@@ -50628,15 +50891,19 @@
     "descriptionSpanish": "Siempre tiene apetito, sin importar lo mucho que coma. Lleva con sumo cuidado las semillas que ha tostado con su propia electricidad.",
     "evolution": {},
     "profile": {
-      "height": "0 m",
+      "height": "0.3 m",
       "weight": "3 kg",
-      "gender": "50.0:50.0",
+      "egg": [
+        "Field",
+        "Fairy"
+      ],
       "ability": [
         [
-          "Hunger-switch",
+          "Hunger Switch",
           "false"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/877.png",
@@ -50678,19 +50945,23 @@
       ]
     },
     "profile": {
-      "height": "1 m",
+      "height": "1.2 m",
       "weight": "100 kg",
-      "gender": "50.0:50.0",
+      "egg": [
+        "Field",
+        "Mineral"
+      ],
       "ability": [
         [
-          "Sheer-force",
+          "Sheer Force",
           "false"
         ],
         [
-          "Heavy-metal",
+          "Heavy Metal",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/878.png",
@@ -50732,17 +51003,21 @@
     "profile": {
       "height": "3 m",
       "weight": "650 kg",
-      "gender": "50.0:50.0",
+      "egg": [
+        "Field",
+        "Mineral"
+      ],
       "ability": [
         [
-          "Sheer-force",
+          "Sheer Force",
           "false"
         ],
         [
-          "Heavy-metal",
+          "Heavy Metal",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/879.png",
@@ -50778,12 +51053,14 @@
     "descriptionSpanish": "Produce electricidad con la robusta musculatura de la cola. El tamaño de la parte superior del cuerpo palidece en comparación con la inferior.",
     "evolution": {},
     "profile": {
-      "height": "2 m",
+      "height": "1.8 m",
       "weight": "190 kg",
-      "gender": "Genderless",
+      "egg": [
+        "Undiscovered"
+      ],
       "ability": [
         [
-          "Volt-absorb",
+          "Volt Absorb",
           "false"
         ],
         [
@@ -50791,10 +51068,11 @@
           "false"
         ],
         [
-          "Sand-rush",
+          "Sand Rush",
           "true"
         ]
-      ]
+      ],
+      "gender": "Genderless"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/880.png",
@@ -50830,12 +51108,14 @@
     "descriptionSpanish": "Antiguamente vivía en el mar y usaba el hielo del cuerpo para conservar los alimentos. Su extrema lentitud, sin embargo, lo condenó a la extinción.",
     "evolution": {},
     "profile": {
-      "height": "2 m",
+      "height": "2.3 m",
       "weight": "150 kg",
-      "gender": "Genderless",
+      "egg": [
+        "Undiscovered"
+      ],
       "ability": [
         [
-          "Volt-absorb",
+          "Volt Absorb",
           "false"
         ],
         [
@@ -50843,10 +51123,11 @@
           "false"
         ],
         [
-          "Slush-rush",
+          "Slush Rush",
           "true"
         ]
-      ]
+      ],
+      "gender": "Genderless"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/881.png",
@@ -50882,23 +51163,26 @@
     "descriptionSpanish": "Exhibe con orgullo su inmensa capacidad motriz, que le permite superar los 60 km/h, pero solo puede respirar bajo el agua.",
     "evolution": {},
     "profile": {
-      "height": "2 m",
+      "height": "2.3 m",
       "weight": "215 kg",
-      "gender": "Genderless",
+      "egg": [
+        "Undiscovered"
+      ],
       "ability": [
         [
-          "Water-absorb",
+          "Water Absorb",
           "false"
         ],
         [
-          "Strong-jaw",
+          "Strong Jaw",
           "false"
         ],
         [
-          "Sand-rush",
+          "Sand Rush",
           "true"
         ]
-      ]
+      ],
+      "gender": "Genderless"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/882.png",
@@ -50936,21 +51220,24 @@
     "profile": {
       "height": "2 m",
       "weight": "175 kg",
-      "gender": "Genderless",
+      "egg": [
+        "Undiscovered"
+      ],
       "ability": [
         [
-          "Water-absorb",
+          "Water Absorb",
           "false"
         ],
         [
-          "Ice-body",
+          "Ice Body",
           "false"
         ],
         [
-          "Slush-rush",
+          "Slush Rush",
           "true"
         ]
-      ]
+      ],
+      "gender": "Genderless"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/883.png",
@@ -50993,23 +51280,27 @@
       ]
     },
     "profile": {
-      "height": "2 m",
+      "height": "1.8 m",
       "weight": "40 kg",
-      "gender": "50.0:50.0",
+      "egg": [
+        "Mineral",
+        "Dragon"
+      ],
       "ability": [
         [
-          "Light-metal",
+          "Light Metal",
           "false"
         ],
         [
-          "Heavy-metal",
+          "Heavy Metal",
           "false"
         ],
         [
           "Stalwart",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/884.png",
@@ -51052,12 +51343,15 @@
       ]
     },
     "profile": {
-      "height": "1 m",
+      "height": "0.5 m",
       "weight": "2 kg",
-      "gender": "50.0:50.0",
+      "egg": [
+        "Amorphous",
+        "Dragon"
+      ],
       "ability": [
         [
-          "Clear-body",
+          "Clear Body",
           "false"
         ],
         [
@@ -51065,10 +51359,11 @@
           "false"
         ],
         [
-          "Cursed-body",
+          "Cursed Body",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/885.png",
@@ -51115,12 +51410,15 @@
       ]
     },
     "profile": {
-      "height": "1 m",
+      "height": "1.4 m",
       "weight": "11 kg",
-      "gender": "50.0:50.0",
+      "egg": [
+        "Amorphous",
+        "Dragon"
+      ],
       "ability": [
         [
-          "Clear-body",
+          "Clear Body",
           "false"
         ],
         [
@@ -51128,10 +51426,11 @@
           "false"
         ],
         [
-          "Cursed-body",
+          "Cursed Body",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/886.png",
@@ -51174,10 +51473,13 @@
     "profile": {
       "height": "3 m",
       "weight": "50 kg",
-      "gender": "50.0:50.0",
+      "egg": [
+        "Amorphous",
+        "Dragon"
+      ],
       "ability": [
         [
-          "Clear-body",
+          "Clear Body",
           "false"
         ],
         [
@@ -51185,10 +51487,11 @@
           "false"
         ],
         [
-          "Cursed-body",
+          "Cursed Body",
           "true"
         ]
-      ]
+      ],
+      "gender": "50:50"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/887.png",
@@ -51223,15 +51526,18 @@
     "descriptionSpanish": "Hay quien lo considera una suerte de figura fraterna a la par que rival de Zamazenta, un Pokémon sumido en un profundo letargo.",
     "evolution": {},
     "profile": {
-      "height": "3 m",
+      "height": "2.8 m",
       "weight": "110 kg",
-      "gender": "Genderless",
+      "egg": [
+        "Undiscovered"
+      ],
       "ability": [
         [
-          "Intrepid-sword",
+          "Intrepid Sword",
           "false"
         ]
-      ]
+      ],
+      "gender": "Genderless"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/888.png",
@@ -51266,15 +51572,18 @@
     "descriptionSpanish": "Con la apariencia de una estatua de piedra, este Pokémon se sumió en un letargo tan profundo que acabó cayendo en el olvido.",
     "evolution": {},
     "profile": {
-      "height": "3 m",
+      "height": "2.9 m",
       "weight": "210 kg",
-      "gender": "Genderless",
+      "egg": [
+        "Undiscovered"
+      ],
       "ability": [
         [
-          "Dauntless-shield",
+          "Dauntless Shield",
           "false"
         ]
-      ]
+      ],
+      "gender": "Genderless"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/889.png",
@@ -51312,13 +51621,16 @@
     "profile": {
       "height": "20 m",
       "weight": "950 kg",
-      "gender": "Genderless",
+      "egg": [
+        "Undiscovered"
+      ],
       "ability": [
         [
           "Pressure",
           "false"
         ]
-      ]
+      ],
+      "gender": "Genderless"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/890.png",
@@ -51355,24 +51667,23 @@
       "next": [
         [
           "892",
-          "Scroll of Darkness"
-        ],
-        [
-          "892",
-          "Scroll of Waters"
+          "use Scroll of Darkness or Scroll of Waters"
         ]
       ]
     },
     "profile": {
-      "height": "1 m",
+      "height": "0.6 m",
       "weight": "12 kg",
-      "gender": "87.5:12.5",
+      "egg": [
+        "Undiscovered"
+      ],
       "ability": [
         [
-          "Inner-focus",
+          "Inner Focus",
           "false"
         ]
-      ]
+      ],
+      "gender": "87.5:12.5"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/891.png",
@@ -51408,20 +51719,23 @@
     "descriptionSpanish": "Vive en zonas montañosas en áreas recónditas, donde entrena corriendo por escarpados riscos para fortalecer sus piernas y refinar su técnica.",
     "evolution": {
       "prev": [
-        "892",
-        "Scroll of Darkness"
+        "891",
+        "use Scroll of Darkness or Scroll of Waters"
       ]
     },
     "profile": {
-      "height": "2 m",
+      "height": "1.9 m",
       "weight": "105 kg",
-      "gender": "87.5:12.5",
+      "egg": [
+        "Undiscovered"
+      ],
       "ability": [
         [
-          "Unseen-fist",
+          "Unseen Fist",
           "false"
         ]
-      ]
+      ],
+      "gender": "87.5:12.5"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/892.png",
@@ -51457,15 +51771,18 @@
     "descriptionSpanish": "Las lianas que le brotan del cuerpo nutren y fertilizan el mantillo del bosque cuando se le desprenden.",
     "evolution": {},
     "profile": {
-      "height": "2 m",
+      "height": "1.8 m",
       "weight": "70 kg",
-      "gender": "Genderless",
+      "egg": [
+        "Undiscovered"
+      ],
       "ability": [
         [
-          "Leaf-guard",
+          "Leaf Guard",
           "false"
         ]
-      ]
+      ],
+      "gender": "Genderless"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/893.png",
@@ -51500,15 +51817,18 @@
     "descriptionSpanish": "Todo su cuerpo es un órgano electrógeno, cuya potencia sería suficiente para abastecer la región de Galar por completo.",
     "evolution": {},
     "profile": {
-      "height": "1 m",
+      "height": "1.2 m",
       "weight": "145 kg",
-      "gender": "Genderless",
+      "egg": [
+        "Undiscovered"
+      ],
       "ability": [
         [
           "Transistor",
           "false"
         ]
-      ]
+      ],
+      "gender": "Genderless"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/894.png",
@@ -51543,15 +51863,18 @@
     "descriptionSpanish": "Todo su cuerpo es una gema de energía dragón cristalizada. Se cree que posee los poderes de todos los Pokémon dragón.",
     "evolution": {},
     "profile": {
-      "height": "2 m",
+      "height": "2.1 m",
       "weight": "200 kg",
-      "gender": "Genderless",
+      "egg": [
+        "Undiscovered"
+      ],
       "ability": [
         [
-          "Dragons-maw",
+          "Dragon’s Maw",
           "false"
         ]
-      ]
+      ],
+      "gender": "Genderless"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/895.png",
@@ -51586,15 +51909,18 @@
     "descriptionSpanish": "Cuenta con una fuerza física sobrecogedora. La máscara de hielo que le cubre el rostro es cien veces más dura que el diamante.",
     "evolution": {},
     "profile": {
-      "height": "2 m",
+      "height": "2.2 m",
       "weight": "800 kg",
-      "gender": "Genderless",
+      "egg": [
+        "Undiscovered"
+      ],
       "ability": [
         [
-          "Chilling-neigh",
+          "Chilling Neigh",
           "false"
         ]
-      ]
+      ],
+      "gender": "Genderless"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/896.png",
@@ -51630,14 +51956,17 @@
     "evolution": {},
     "profile": {
       "height": "2 m",
-      "weight": "44 kg",
-      "gender": "Genderless",
+      "weight": "44.5 kg",
+      "egg": [
+        "Undiscovered"
+      ],
       "ability": [
         [
-          "Grim-neigh",
+          "Grim Neigh",
           "false"
         ]
-      ]
+      ],
+      "gender": "Genderless"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/897.png",
@@ -51673,15 +52002,18 @@
     "descriptionSpanish": "Legendario monarca del antiguo Galar. Posee el poder de sanar el espíritu y de hacer brotar la vegetación.",
     "evolution": {},
     "profile": {
-      "height": "1 m",
-      "weight": "8 kg",
-      "gender": "Genderless",
+      "height": "1.1 m",
+      "weight": "7.7 kg",
+      "egg": [
+        "Undiscovered"
+      ],
       "ability": [
         [
           "Unnerve",
           "false"
         ]
-      ]
+      ],
+      "gender": "Genderless"
     },
     "image": {
       "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/898.png",
