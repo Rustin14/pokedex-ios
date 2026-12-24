@@ -35,9 +35,10 @@ class PokemonDetailViewModel: ObservableObject {
     @Published var showError: Bool = false
     
     // MARK: Properties
-    private let context: NSManagedObjectContext
     private let logger = Logger(subsystem: "PokedexiOS", category: "Detail")
     private let mapLoader: ImageLoading
+    /// The region `map` belongs to.
+    private var mapRegion: PokemonRegion?
     private var cancellables: Set<AnyCancellable> = []
 
     var baseStatistics: [Statistic] {
@@ -58,7 +59,6 @@ class PokemonDetailViewModel: ObservableObject {
     init(pokemon: Pokemon, mapLoader: ImageLoading = ImageLoader()) {
         self.pokemon = pokemon
         self.mapLoader = mapLoader
-        self.context = CoreDataStack.shared.context
         observeDataImportCompletion()
         loadMap()
     }
@@ -73,14 +73,17 @@ class PokemonDetailViewModel: ObservableObject {
     }
 
     private func refreshPokemon() {
-        let objectID = pokemon.objectID
-
-        guard let refreshedPokemon = try? context.existingObject(with: objectID) as? Pokemon else {
+        guard let context = pokemon.managedObjectContext,
+              let refreshedPokemon = try? context.existingObject(with: pokemon.objectID) as? Pokemon else {
             return
         }
 
         context.refresh(refreshedPokemon, mergeChanges: true)
         pokemon = refreshedPokemon
+
+        if pokemon.homeRegion != mapRegion {
+            loadMap()
+        }
     }
     
     func toggleFavorite() {
@@ -94,7 +97,10 @@ class PokemonDetailViewModel: ObservableObject {
     
     /// Also used to try again after a failure.
     func loadMap() {
-        guard let url = pokemon.homeRegion?.mapURL else {
+        let region = pokemon.homeRegion
+        mapRegion = region
+
+        guard let url = region?.mapURL else {
             map = .unavailable
             return
         }
@@ -106,13 +112,19 @@ class PokemonDetailViewModel: ObservableObject {
 
         map = .loading
         Task { [weak self, mapLoader, logger] in
+            let result: RegionMap
             do {
-                let image = try await mapLoader.image(for: url)
-                self?.map = .loaded(image)
+                result = .loaded(try await mapLoader.image(for: url))
             } catch {
                 logger.error("Loading a map failed: \(error.localizedDescription)")
-                self?.map = .failed
+                result = .failed
             }
+
+            // An import can change the region while its map was loading.
+            guard let self, self.mapRegion == region else {
+                return
+            }
+            self.map = result
         }
     }
 }
