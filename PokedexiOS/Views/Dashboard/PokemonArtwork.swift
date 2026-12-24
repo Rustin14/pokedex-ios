@@ -3,12 +3,14 @@
 //  PokedexiOS
 //
 
+import Combine
 import SwiftUI
 
 /// Artwork of a Pokémon. A silhouette replaces it while it loads and when it can't be downloaded.
 struct PokemonArtwork: View {
     let pokemon: Pokemon
     var loader: ImageLoading = ImageLoader()
+    var retries: AnyPublisher<Void, Never> = ImageRetry.signals
     @State private var loadedImage: UIImage?
 
     private var url: URL? {
@@ -31,10 +33,11 @@ struct PokemonArtwork: View {
             }
         }
         .accessibilityHidden(true)
-        // Runs again when the view reappears, which retries the images that failed.
+        // An image that fails is retried after each signal, and also when the view reappears.
         .task(id: url) {
             loadedImage = url.flatMap(loader.cachedImage)
-            guard loadedImage == nil, let url, let image = try? await loader.image(for: url) else {
+            guard loadedImage == nil, let url,
+                  let image = await loader.image(for: url, retryingOn: retries) else {
                 return
             }
             withAnimation(.easeOut(duration: 0.2)) {
