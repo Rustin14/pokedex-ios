@@ -115,6 +115,31 @@ final class PokedexiOSUITests: XCTestCase {
     }
 
     @MainActor
+    func testRegionalFormsShowTheirOwnWeaknesses() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+
+        selectTab("Pokédex", in: app)
+        XCTAssertTrue(app.buttons["Bulbasaur, #1"].firstMatch.waitForExistence(timeout: 60))
+        let rattata = app.buttons["Rattata, #19"].firstMatch
+        for _ in 0..<5 where !rattata.exists || !rattata.isHittable {
+            app.swipeUp()
+        }
+        rattata.tap()
+        XCTAssertTrue(app.staticTexts["Weaknesses and Resistances"].firstMatch.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.staticTexts["Quadruple damage (×4)"].exists)
+
+        let form = app.buttons["Alolan Rattata, Dark, Normal"].firstMatch
+        for _ in 0..<8 where !form.isHittable {
+            app.swipeUp()
+        }
+        form.tap()
+
+        XCTAssertTrue(app.staticTexts["Quadruple damage (×4)"].firstMatch.waitForExistence(timeout: 10))
+    }
+
+    @MainActor
     func testSettingsFollowTheLanguage() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]

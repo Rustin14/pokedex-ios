@@ -78,6 +78,26 @@ struct PokemonEvolutionTests {
         #expect(viewModel.evolutions?.map(\.pokemon.id) == [1, 2, 3])
     }
 
+    // MARK: Regional forms
+
+    @Test func eachFormHasItsOwnTypesAndWeaknesses() throws {
+        try importPokedex(ids: [1, 52])
+        let meowth = try pokemon(52)
+        let forms = meowth.regionalForms
+
+        #expect(try pokemon(1).regionalForms.isEmpty)
+        #expect(forms.map { $0.localizedName(in: .spanish) } == ["Meowth de Alola", "Meowth de Galar"])
+        #expect(forms.map(\.types) == [[.dark], [.steel]])
+        let weaknesses = ([meowth.types] + forms.map(\.types)).map { types in
+            PokemonTypeEnum.defenseMatchups(of: types).first
+        }
+        #expect(weaknesses == [
+            TypeMatchup(multiplier: 2, types: [.fighting]),
+            TypeMatchup(multiplier: 2, types: [.bug, .fairy, .fighting]),
+            TypeMatchup(multiplier: 2, types: [.fighting, .fire, .ground])
+        ])
+    }
+
     // MARK: Texts
 
     @Test(arguments: ["en", "es"])

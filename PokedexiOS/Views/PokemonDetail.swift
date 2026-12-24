@@ -59,14 +59,14 @@ private struct PokemonDetailContent: View {
                     .font(.body)
                     .frame(maxWidth: 640, alignment: .leading)
 
-                section(Text("Profile")) {
+                DetailSection(Text("Profile")) {
                     PokemonProfileView(pokemon: pokemon)
                         .padding(16)
                 }
 
                 sectionsLayout {
                     if !baseStatistics.isEmpty {
-                        section(Text("Base Statistics")) {
+                        DetailSection(Text("Base Statistics")) {
                             BaseStatisticsView(
                                 statistics: baseStatistics,
                                 color: pokemon.types.first?.color ?? .accentColor
@@ -76,16 +76,24 @@ private struct PokemonDetailContent: View {
                     }
 
                     if let region = pokemon.homeRegion {
-                        section(Text("Region")) {
+                        DetailSection(Text("Region")) {
                             regionContent(region)
                         }
                     }
                 }
 
-                section(Text("Evolutions")) {
+                TypeDefenseSection(types: pokemon.types)
+
+                DetailSection(Text("Evolutions")) {
                     evolutionsContent
                 }
-                // The regional forms go here, in their own section.
+
+                let forms = pokemon.regionalForms
+                if !forms.isEmpty {
+                    DetailSection(Text("Regional Forms")) {
+                        RegionalFormsView(pokemon: pokemon, forms: forms)
+                    }
+                }
             }
             .scenePadding(.horizontal)
             .padding(.bottom, 24)
@@ -168,13 +176,24 @@ private struct PokemonDetailContent: View {
             .frame(maxWidth: .infinity, minHeight: 240)
         }
     }
+}
 
-    private func section(_ title: Text, @ViewBuilder content: () -> some View) -> some View {
+/// Part of a detail screen, with its title above a card.
+struct DetailSection<Content: View>: View {
+    let title: Text
+    let content: Content
+
+    init(_ title: Text, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.content = content()
+    }
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             title
                 .font(.title2.bold())
                 .accessibilityAddTraits(.isHeader)
-            content()
+            content
                 .background(.background.secondary)
                 .clipShape(.rect(cornerRadius: 20))
         }
