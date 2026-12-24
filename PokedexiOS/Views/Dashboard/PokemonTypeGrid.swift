@@ -9,7 +9,6 @@ import SwiftUI
 struct PokemonTypeGrid: View {
     let types: [PokemonGroup]
     @ScaledMetric(relativeTo: .body) private var minimumWidth: CGFloat = 156
-    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 32
 
     var body: some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: minimumWidth), spacing: 12)], spacing: 12) {
@@ -27,6 +26,23 @@ struct PokemonTypeGrid: View {
     }
 
     private func row(for type: PokemonTypeEnum, count: Int) -> some View {
+        PokemonTypeLabel(type: type, count: count)
+            .padding(12)
+            .background(.background.secondary, in: .rect(cornerRadius: 16))
+            .contentShape(.rect)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(type.title))
+            .accessibilityValue("\(count) Pokémon")
+    }
+}
+
+/// Symbol and name of a type, and optionally how many Pokémon have it.
+struct PokemonTypeLabel: View {
+    let type: PokemonTypeEnum
+    var count: Int?
+    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 32
+
+    var body: some View {
         HStack(spacing: 12) {
             Image(systemName: type.symbolName)
                 .font(.body.weight(.semibold))
@@ -36,17 +52,13 @@ struct PokemonTypeGrid: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text(type.title)
                     .font(.body.weight(.medium))
-                Text(count, format: .number)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                if let count {
+                    Text(count, format: .number)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
             }
             Spacer(minLength: 0)
         }
-        .padding(12)
-        .background(.background.secondary, in: .rect(cornerRadius: 16))
-        .contentShape(.rect)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(type.title))
-        .accessibilityValue("\(count) Pokémon")
     }
 }

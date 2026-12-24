@@ -6,6 +6,7 @@ A native SwiftUI app for iPhone and iPad to browse all 1025 Pokémon and keep yo
 
 - **Complete Pokédex**: Types, base statistics, category, description and region of all 1025 Pokémon
 - **Home**: Pokémon of the day, favorites, regions and types
+- **Type chart**: Strengths and weaknesses of each type, attacking and defending
 - **Search**: Find a Pokémon by its English or Spanish name, or browse by type
 - **Favorites**: Saved on the device and kept when the app is updated
 - **Appearance**: Follows the system theme, or a light or dark mode of your choice
