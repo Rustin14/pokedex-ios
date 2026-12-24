@@ -146,6 +146,37 @@ struct PokemonDashboardTests {
         #expect(dashboard.showError)
     }
 
+    // MARK: Search
+
+    @Test func searchOffersTheTypesUntilTheResultsAreReady() async throws {
+        _ = makePokemon(id: 1, types: ["Grass"])
+        let viewModel = PokemonSearchViewModel(pokedex: makePokedex(status: .completed))
+        viewModel.load()
+        let types = viewModel.state
+        #expect(types == .types(PokemonGroup.types(of: try context.fetch(Pokemon.fetchRequest()))))
+
+        viewModel.searchText = "zzz"
+        #expect(viewModel.state == types)
+
+        for _ in 0..<100 where viewModel.state == types {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        #expect(viewModel.state == .collection(.noResults(query: "zzz")))
+    }
+
+    @Test func searchTypesIncludeThePokemonImportedLater() {
+        let first = makePokemon(id: 1, types: ["Grass"])
+        let importer = DashboardImporterStub(status: .inProgress)
+        let viewModel = PokemonSearchViewModel(pokedex: PokedexListViewModel(importer: importer, store: context))
+        viewModel.load()
+        #expect(viewModel.state == .types([PokemonGroup(id: "Grass", pokemon: [first])]))
+
+        let second = makePokemon(id: 906, types: ["Grass"])
+        viewModel.load()
+
+        #expect(viewModel.state == .types([PokemonGroup(id: "Grass", pokemon: [first, second])]))
+    }
+
     // MARK: Helpers
 
     private func makePokedex(status: PokemonImportStatus) -> PokedexListViewModel {

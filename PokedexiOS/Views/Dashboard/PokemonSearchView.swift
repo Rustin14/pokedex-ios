@@ -7,15 +7,10 @@ import SwiftUI
 
 /// Search tab. Before typing, it offers the types to browse the Pokédex.
 struct PokemonSearchView: View {
-    @StateObject private var viewModel: PokedexListViewModel
-    @State private var types: [PokemonGroup] = []
+    @StateObject private var viewModel: PokemonSearchViewModel
 
-    init(viewModel: @autoclosure @escaping @MainActor () -> PokedexListViewModel) {
+    init(viewModel: @autoclosure @escaping @MainActor () -> PokemonSearchViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel())
-    }
-
-    private var isSearching: Bool {
-        !viewModel.searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     var body: some View {
@@ -24,31 +19,19 @@ struct PokemonSearchView: View {
                 .navigationTitle("Search")
                 .searchable(text: $viewModel.searchText, prompt: "Pokémon name")
         }
-        .onAppear(perform: viewModel.fetchAllPokemons)
-        .onReceive(viewModel.$state) { state in
-            guard types.isEmpty, case .content(let pokemon) = state else {
-                return
-            }
-            types = PokemonDashboard(pokemon: pokemon, date: .now)?.types ?? []
-        }
+        .onAppear(perform: viewModel.load)
     }
 
     @ViewBuilder
     private var content: some View {
         switch viewModel.state {
-        case .content(let pokemon):
+        case .types(let types):
             ScrollView {
-                Group {
-                    if isSearching {
-                        PokemonGrid(pokemon: pokemon)
-                    } else {
-                        PokemonTypeGrid(types: types)
-                    }
-                }
-                .scenePadding()
+                PokemonTypeGrid(types: types)
+                    .scenePadding()
             }
-        default:
-            PokemonCollectionView(state: viewModel.state, onRetry: viewModel.retry) {
+        case .collection(let collection):
+            PokemonCollectionView(state: collection, onRetry: viewModel.retry) {
                 ContentUnavailableView("No Pokémon available", systemImage: "rectangle.stack")
             }
         }

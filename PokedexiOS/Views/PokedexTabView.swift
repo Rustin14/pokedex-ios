@@ -35,7 +35,9 @@ struct PokedexTabView: View {
             }
 
             Tab(value: Section.search, role: .search) {
-                PokemonSearchView(viewModel: PokedexListViewModel(importer: importer))
+                PokemonSearchView(
+                    viewModel: PokemonSearchViewModel(pokedex: PokedexListViewModel(importer: importer))
+                )
             }
         }
         .tabViewStyle(.sidebarAdaptable)
