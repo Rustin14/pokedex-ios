@@ -54,3 +54,13 @@
 "Theme" = "Tema";
 "Loading map…" = "Cargando mapa…";
 "Couldn't load the map" = "No se ha podido cargar el mapa";
+"Level %lld" = "Nivel %lld";
+"Evolutions" = "Evoluciones";
+"This Pokémon doesn't evolve." = "Este Pokémon no evoluciona.";
+"Couldn't load the evolutions" = "No se han podido cargar las evoluciones";
+"%@ evolves from %@. %@" = "%1$@ evoluciona de %2$@. %3$@";
+"Profile" = "Datos";
+"Height" = "Altura";
+"Weight" = "Peso";
+"Abilities" = "Habilidades";
+"Hidden ability" = "Habilidad oculta";

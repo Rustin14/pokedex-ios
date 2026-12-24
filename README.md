@@ -4,7 +4,8 @@ A native SwiftUI app for iPhone and iPad to browse all 1025 Pokémon and keep yo
 
 ## 🚀 Features
 
-- **Complete Pokédex**: Types, base statistics, category, description and region of all 1025 Pokémon
+- **Complete Pokédex**: Types, base statistics, category, description, abilities, height, weight and region of all 1025 Pokémon
+- **Evolutions**: The whole evolution line of each Pokémon, with how each one evolves and a link to it
 - **Home**: Pokémon of the day, favorites, regions and types
 - **Search**: Find a Pokémon by its English or Spanish name, or browse by type
 - **Favorites**: Saved on the device and kept when the app is updated

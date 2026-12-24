@@ -96,6 +96,25 @@ final class PokedexiOSUITests: XCTestCase {
     }
 
     @MainActor
+    func testEvolutionsOpenTheirDetail() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+
+        selectTab("Pokédex", in: app)
+        openBulbasaur(in: app, timeout: 60)
+        XCTAssertTrue(app.staticTexts["Height, 0.7 m"].firstMatch.waitForExistence(timeout: 10))
+
+        let evolution = app.buttons["Venusaur evolves from Ivysaur. Level 32"].firstMatch
+        for _ in 0..<5 where !evolution.isHittable {
+            app.swipeUp()
+        }
+        evolution.tap()
+
+        XCTAssertTrue(app.staticTexts["Height, 2 m"].firstMatch.waitForExistence(timeout: 10))
+    }
+
+    @MainActor
     func testSettingsFollowTheLanguage() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
