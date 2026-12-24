@@ -60,7 +60,6 @@ struct RegionMapTests {
     // MARK: Loader
 
     @Test func theLoaderKeepsTheMap() async throws {
-        let png = UIGraphicsImageRenderer(size: CGSize(width: 2, height: 2)).pngData { $0.fill(CGRect(x: 0, y: 0, width: 2, height: 2)) }
         let url = try #require(URL(string: "https://maps.test/\(UUID().uuidString)"))
         let loader = makeLoader(status: 200, data: png)
         #expect(loader.cachedImage(for: url) == nil)
@@ -68,6 +67,31 @@ struct RegionMapTests {
         let image = try await loader.image(for: url)
 
         #expect(loader.cachedImage(for: url) === image)
+    }
+
+    @Test func aSavedImageIsUsedWithoutConnectionEvenIfItExpired() async throws {
+        let url = try #require(URL(string: "https://maps.test/\(UUID().uuidString)"))
+        let session = makeSession(status: 503, data: Data())
+        try save(png, expired: true, for: url, in: session)
+
+        _ = try await ImageLoader(session: session).image(for: url)
+    }
+
+    @Test func aDownloadedImageIsSaved() async throws {
+        let url = try #require(URL(string: "https://maps.test/\(UUID().uuidString)"))
+        let session = makeSession(status: 200, data: png)
+
+        _ = try await ImageLoader(session: session).image(for: url)
+
+        #expect(session.configuration.urlCache?.cachedResponse(for: URLRequest(url: url))?.data == png)
+    }
+
+    @Test func aSavedAnswerWithoutAnImageIsDownloadedAgain() async throws {
+        let url = try #require(URL(string: "https://maps.test/\(UUID().uuidString)"))
+        let session = makeSession(status: 200, data: png)
+        try save(Data("<html></html>".utf8), expired: false, for: url, in: session)
+
+        _ = try await ImageLoader(session: session).image(for: url)
     }
 
     @Test(arguments: [404, 403, 200])
@@ -95,11 +119,30 @@ struct RegionMapTests {
         }
     }
 
-    private func makeLoader(status: Int, data: Data) -> RegionMapLoader {
+    private var png: Data {
+        UIGraphicsImageRenderer(size: CGSize(width: 2, height: 2)).pngData {
+            $0.fill(CGRect(x: 0, y: 0, width: 2, height: 2))
+        }
+    }
+
+    private func save(_ data: Data, expired: Bool, for url: URL, in session: URLSession) throws {
+        let headers = ["Cache-Control": "max-age=\(expired ? 0 : 300)", "Date": "Mon, 01 Jan 2024 00:00:00 GMT"]
+        let response = try #require(
+            HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: headers)
+        )
+        let cache = try #require(session.configuration.urlCache)
+        cache.storeCachedResponse(CachedURLResponse(response: response, data: data), for: URLRequest(url: url))
+    }
+
+    private func makeLoader(status: Int, data: Data) -> ImageLoader {
+        ImageLoader(session: makeSession(status: status, data: data))
+    }
+
+    private func makeSession(status: Int, data: Data) -> URLSession {
         ServerStub.answer = (status, data)
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [ServerStub.self]
-        return RegionMapLoader(session: URLSession(configuration: configuration))
+        return URLSession(configuration: configuration)
     }
 }
 
@@ -118,7 +161,7 @@ private actor MapResults {
     }
 }
 
-private struct MapLoaderStub: RegionMapLoading {
+private struct MapLoaderStub: ImageLoading {
     private let cached: UIImage?
     private let results: MapResults
 

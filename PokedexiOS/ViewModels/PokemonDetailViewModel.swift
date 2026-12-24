@@ -37,7 +37,7 @@ class PokemonDetailViewModel: ObservableObject {
     // MARK: Properties
     private let context: NSManagedObjectContext
     private let logger = Logger(subsystem: "PokedexiOS", category: "Detail")
-    private let mapLoader: RegionMapLoading
+    private let mapLoader: ImageLoading
     private var cancellables: Set<AnyCancellable> = []
 
     var baseStatistics: [Statistic] {
@@ -55,7 +55,7 @@ class PokemonDetailViewModel: ObservableObject {
         ]
     }
     
-    init(pokemon: Pokemon, mapLoader: RegionMapLoading = RegionMapLoader()) {
+    init(pokemon: Pokemon, mapLoader: ImageLoading = ImageLoader()) {
         self.pokemon = pokemon
         self.mapLoader = mapLoader
         self.context = CoreDataStack.shared.context
