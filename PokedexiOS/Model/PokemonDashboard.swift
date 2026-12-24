@@ -10,6 +10,19 @@ struct PokemonGroup: Identifiable, Hashable {
     /// Name stored in the Pokédex data. It is also the localization key of the title.
     let id: String
     let pokemon: [Pokemon]
+
+    /// A Pokémon with two types appears in both groups.
+    static func types(of pokemon: [Pokemon]) -> [PokemonGroup] {
+        var byType: [PokemonTypeEnum: [Pokemon]] = [:]
+        for pokemon in pokemon {
+            for type in pokemon.types {
+                byType[type, default: []].append(pokemon)
+            }
+        }
+        return PokemonTypeEnum.allCases.compactMap { type in
+            byType[type].map { PokemonGroup(id: type.rawValue, pokemon: $0) }
+        }
+    }
 }
 
 /// What the home screen shows from the Pokédex.
@@ -34,15 +47,7 @@ struct PokemonDashboard: Equatable {
             .map { PokemonGroup(id: $0.key, pokemon: $0.value) }
             .sorted { ($0.pokemon.first?.id ?? .zero) < ($1.pokemon.first?.id ?? .zero) }
 
-        var byType: [PokemonTypeEnum: [Pokemon]] = [:]
-        for pokemon in pokemon {
-            for type in pokemon.types {
-                byType[type, default: []].append(pokemon)
-            }
-        }
-        types = PokemonTypeEnum.allCases.compactMap { type in
-            byType[type].map { PokemonGroup(id: type.rawValue, pokemon: $0) }
-        }
+        types = PokemonGroup.types(of: pokemon)
     }
 
     /// Changes every day and stays the same during the whole day.
