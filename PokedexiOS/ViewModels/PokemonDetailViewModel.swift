@@ -9,6 +9,7 @@ import Foundation
 import Combine
 import CoreData
 import UIKit
+import os
 
 
 // ViewModel
@@ -23,10 +24,12 @@ class PokemonDetailViewModel: ObservableObject {
     // MARK: Published Properties
     @Published var pokemon: Pokemon
     @Published var mapImage: UIImage? = nil
+    @Published var showError: Bool = false
     var regionMap: String = .empty
     
     // MARK: Properties
     private let context: NSManagedObjectContext
+    private let logger = Logger(subsystem: "PokedexiOS", category: "Detail")
     private static let imageCache = NSCache<NSString, UIImage>()
     private var cancellables: Set<AnyCancellable> = []
 
@@ -103,12 +106,11 @@ class PokemonDetailViewModel: ObservableObject {
     }
     
     func toggleFavorite() {
-        pokemon.isFavorite.toggle()
-        
         do {
-            try context.save()
+            try pokemon.toggleFavorite()
         } catch {
-            print("Error: \(error)")
+            logger.error("Saving a favorite failed: \(error.localizedDescription)")
+            showError = true
         }
     }
     

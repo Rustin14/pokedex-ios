@@ -18,6 +18,11 @@ struct PokemonDetail: View {
             mapImage: viewModel.mapImage,
             onToggleFavorite: viewModel.toggleFavorite
         )
+        .alert("Couldn't save the change", isPresented: $viewModel.showError) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Something went wrong. Please try again.")
+        }
     }
 }
 

@@ -108,6 +108,25 @@ struct PokemonDashboardTests {
         #expect(!viewModel.showError)
     }
 
+    // MARK: Failed saves
+
+    @Test func aFavoriteThatCannotBeSavedStaysAsItWas() {
+        let failingContext = FailingContext(concurrencyType: .mainQueueConcurrencyType)
+        failingContext.persistentStoreCoordinator = context.persistentStoreCoordinator
+        let pokemon = Pokemon(context: failingContext)
+        pokemon.region = .empty
+        let detail = PokemonDetailViewModel(pokemon: pokemon)
+        let dashboard = makeViewModel(status: .completed)
+
+        detail.toggleFavorite()
+        #expect(!pokemon.isFavorite)
+        #expect(detail.showError)
+
+        dashboard.toggleFavorite(pokemon)
+        #expect(!pokemon.isFavorite)
+        #expect(dashboard.showError)
+    }
+
     // MARK: Helpers
 
     private func makeViewModel(status: PokemonImportStatus) -> PokemonDashboardViewModel {
@@ -126,6 +145,12 @@ struct PokemonDashboardTests {
             return type
         })
         return pokemon
+    }
+}
+
+private final class FailingContext: NSManagedObjectContext, @unchecked Sendable {
+    override func save() throws {
+        throw CocoaError(.fileWriteOutOfSpace)
     }
 }
 
