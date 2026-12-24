@@ -7,6 +7,7 @@ import Combine
 import CoreData
 import Foundation
 import os
+import UIKit
 
 @MainActor
 final class PokemonDashboardViewModel: ObservableObject {
@@ -28,11 +29,25 @@ final class PokemonDashboardViewModel: ObservableObject {
     private var cancellables: Set<AnyCancellable> = []
 
     // MARK: Initializer
-    init(pokedex: PokedexListViewModel, now: @escaping () -> Date = Date.init) {
+    init(
+        pokedex: PokedexListViewModel,
+        now: @escaping () -> Date = Date.init,
+        notificationCenter: NotificationCenter = .default
+    ) {
         self.pokedex = pokedex
         self.now = now
         pokedex.$state
             .sink { [weak self] in self?.update(with: $0) }
+            .store(in: &cancellables)
+
+        // Sent at midnight, or on return to the app if it was suspended, to change the featured Pokémon.
+        notificationCenter.publisher(for: UIApplication.significantTimeChangeNotification)
+            .sink { [weak self] _ in
+                guard let self else {
+                    return
+                }
+                self.update(with: self.pokedex.state)
+            }
             .store(in: &cancellables)
     }
 

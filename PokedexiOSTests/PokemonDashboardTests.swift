@@ -7,6 +7,7 @@ import Combine
 import CoreData
 import Foundation
 import Testing
+import UIKit
 @testable import PokedexiOS
 
 @MainActor
@@ -108,6 +109,24 @@ struct PokemonDashboardTests {
         #expect(!viewModel.showError)
     }
 
+    @Test func featuredPokemonChangesAtMidnightWithTheAppOpen() throws {
+        (1...10).forEach { _ = makePokemon(id: $0) }
+        let notificationCenter = NotificationCenter()
+        var today = Date.now
+        let viewModel = PokemonDashboardViewModel(
+            pokedex: makePokedex(status: .completed),
+            now: { today },
+            notificationCenter: notificationCenter
+        )
+        viewModel.load()
+        let before = try #require(viewModel.state.dashboard).featured
+
+        today = try #require(Calendar.current.date(byAdding: .day, value: 1, to: today))
+        notificationCenter.post(name: UIApplication.significantTimeChangeNotification, object: nil)
+
+        #expect(viewModel.state.dashboard?.featured != before)
+    }
+
     // MARK: Failed saves
 
     @Test func aFavoriteThatCannotBeSavedStaysAsItWas() {
@@ -129,10 +148,12 @@ struct PokemonDashboardTests {
 
     // MARK: Helpers
 
+    private func makePokedex(status: PokemonImportStatus) -> PokedexListViewModel {
+        PokedexListViewModel(importer: DashboardImporterStub(status: status), store: context)
+    }
+
     private func makeViewModel(status: PokemonImportStatus) -> PokemonDashboardViewModel {
-        PokemonDashboardViewModel(
-            pokedex: PokedexListViewModel(importer: DashboardImporterStub(status: status), store: context)
-        )
+        PokemonDashboardViewModel(pokedex: makePokedex(status: status))
     }
 
     private func makePokemon(id: Int, region: String? = "Kanto", types: [String] = []) -> Pokemon {
@@ -145,6 +166,15 @@ struct PokemonDashboardTests {
             return type
         })
         return pokemon
+    }
+}
+
+private extension PokemonDashboardViewModel.State {
+    var dashboard: PokemonDashboard? {
+        guard case .content(let dashboard) = self else {
+            return nil
+        }
+        return dashboard
     }
 }
 
