@@ -57,6 +57,37 @@ struct RegionMapTests {
         #expect(makeViewModel(region: "Orre", loader: MapLoaderStub()).map == .unavailable)
     }
 
+    @Test func theMapIsLoadedWhenAnImportAddsTheRegion() async throws {
+        let image = UIImage()
+        let pokemon = try makeSavedPokemon(region: nil)
+        let viewModel = PokemonDetailViewModel(
+            pokemon: pokemon, mapLoader: MapLoaderStub(results: [.success(image)])
+        )
+        #expect(viewModel.map == .unavailable)
+
+        try finishImport(changing: pokemon, to: "Unova")
+        await waitUntil { viewModel.map == .loaded(image) }
+
+        #expect(viewModel.map == .loaded(image))
+    }
+
+    @Test func theMapOfThePreviousRegionIsIgnored() async throws {
+        // Empty images could be considered equal.
+        let previous = try #require(UIImage(systemName: "map"))
+        let current = try #require(UIImage(systemName: "star"))
+        let loader = HeldMapLoader(held: previous, following: current)
+        let pokemon = try makeSavedPokemon(region: "Kanto")
+        let viewModel = PokemonDetailViewModel(pokemon: pokemon, mapLoader: loader)
+        await waitUntil { await loader.isHolding }
+
+        try finishImport(changing: pokemon, to: "Unova")
+        await waitUntil { viewModel.map == .loaded(current) }
+        await loader.release()
+        try await Task.sleep(for: .milliseconds(50))
+
+        #expect(viewModel.map == .loaded(current))
+    }
+
     // MARK: Loader
 
     @Test func theLoaderKeepsTheMap() async throws {
@@ -111,6 +142,32 @@ struct RegionMapTests {
         let pokemon = Pokemon(context: context)
         pokemon.region = region
         return PokemonDetailViewModel(pokemon: pokemon, mapLoader: loader)
+    }
+
+    /// Only a saved Pokémon can be refreshed after an import.
+    private func makeSavedPokemon(region: String?) throws -> Pokemon {
+        _ = try context.persistentStoreCoordinator?.addPersistentStore(
+            ofType: NSInMemoryStoreType, configurationName: nil, at: nil
+        )
+        let pokemon = Pokemon(context: context)
+        pokemon.region = region
+        try context.save()
+        return pokemon
+    }
+
+    private func finishImport(changing pokemon: Pokemon, to region: String) throws {
+        pokemon.region = region
+        try context.save()
+        NotificationCenter.default.post(name: .pokemonDataImportDidFinish, object: nil)
+    }
+
+    private func waitUntil(_ condition: () async -> Bool) async {
+        for _ in 0..<200 {
+            if await condition() {
+                return
+            }
+            try? await Task.sleep(for: .milliseconds(10))
+        }
     }
 
     private func waitUntilLoaded(_ viewModel: PokemonDetailViewModel) async {
@@ -176,6 +233,41 @@ private struct MapLoaderStub: ImageLoading {
 
     func image(for url: URL) async throws -> UIImage {
         try await results.next()
+    }
+}
+
+/// Holds the first map until it is released. The following ones load right away.
+private actor HeldMapLoader: ImageLoading {
+    private let held: UIImage
+    private let following: UIImage
+    private var wasRequested = false
+    private var continuation: CheckedContinuation<Void, Never>?
+
+    var isHolding: Bool {
+        continuation != nil
+    }
+
+    init(held: UIImage, following: UIImage) {
+        self.held = held
+        self.following = following
+    }
+
+    nonisolated func cachedImage(for url: URL) -> UIImage? {
+        nil
+    }
+
+    func image(for url: URL) async throws -> UIImage {
+        guard !wasRequested else {
+            return following
+        }
+        wasRequested = true
+        await withCheckedContinuation { continuation = $0 }
+        return held
+    }
+
+    func release() {
+        continuation?.resume()
+        continuation = nil
     }
 }
 
