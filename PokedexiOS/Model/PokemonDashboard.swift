@@ -60,7 +60,27 @@ struct PokemonDashboard: Equatable {
 extension Pokemon {
     /// The main type goes first.
     var types: [PokemonTypeEnum] {
-        let names = (type?.array as? [PokemonType] ?? []).compactMap(\.typeName)
+        PokemonTypeEnum.types(in: type)
+    }
+}
+
+extension Pokemon {
+    /// In the order in which they were introduced.
+    var regionalForms: [PokemonForm] {
+        (forms as? Set<PokemonForm> ?? []).sorted { $0.id < $1.id }
+    }
+}
+
+extension PokemonForm {
+    /// The main type goes first.
+    var types: [PokemonTypeEnum] {
+        PokemonTypeEnum.types(in: type)
+    }
+}
+
+private extension PokemonTypeEnum {
+    static func types(in relationship: NSOrderedSet?) -> [PokemonTypeEnum] {
+        let names = (relationship?.array as? [PokemonType] ?? []).compactMap(\.typeName)
         return names.compactMap(PokemonTypeEnum.init(rawValue:))
     }
 }

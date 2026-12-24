@@ -69,7 +69,10 @@ final class PokedexiOSUITests: XCTestCase {
         // Returning from another tab makes sure that the splash screen is gone.
         selectTab("Pokédex", in: app)
         selectTab("Home", in: app)
-        app.buttons["Kanto, 151 Pokémon"].firstMatch.tap()
+        // The regions appear when the first launch finishes importing the Pokédex.
+        let kanto = app.buttons["Kanto, 151 Pokémon"].firstMatch
+        XCTAssertTrue(kanto.waitForExistence(timeout: 60))
+        kanto.tap()
         openBulbasaur(in: app, timeout: 60)
 
         let add = app.buttons["Add to Favorites"].firstMatch
@@ -93,6 +96,50 @@ final class PokedexiOSUITests: XCTestCase {
     }
 
     @MainActor
+    func testEvolutionsOpenTheirDetail() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+
+        selectTab("Pokédex", in: app)
+        openBulbasaur(in: app, timeout: 60)
+        XCTAssertTrue(app.staticTexts["Height, 0.7 m"].firstMatch.waitForExistence(timeout: 10))
+
+        let evolution = app.buttons["Venusaur evolves from Ivysaur. Level 32"].firstMatch
+        for _ in 0..<5 where !evolution.isHittable {
+            app.swipeUp()
+        }
+        evolution.tap()
+
+        XCTAssertTrue(app.staticTexts["Height, 2 m"].firstMatch.waitForExistence(timeout: 10))
+    }
+
+    @MainActor
+    func testRegionalFormsShowTheirOwnWeaknesses() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+
+        selectTab("Pokédex", in: app)
+        XCTAssertTrue(app.buttons["Bulbasaur, #1"].firstMatch.waitForExistence(timeout: 60))
+        let rattata = app.buttons["Rattata, #19"].firstMatch
+        for _ in 0..<5 where !rattata.exists || !rattata.isHittable {
+            app.swipeUp()
+        }
+        rattata.tap()
+        XCTAssertTrue(app.staticTexts["Weaknesses and Resistances"].firstMatch.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.staticTexts["Quadruple damage (×4)"].exists)
+
+        let form = app.buttons["Alolan Rattata, Dark, Normal"].firstMatch
+        for _ in 0..<8 where !form.isHittable {
+            app.swipeUp()
+        }
+        form.tap()
+
+        XCTAssertTrue(app.staticTexts["Quadruple damage (×4)"].firstMatch.waitForExistence(timeout: 10))
+    }
+
+    @MainActor
     func testSettingsFollowTheLanguage() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
@@ -107,6 +154,76 @@ final class PokedexiOSUITests: XCTestCase {
     }
 
     @MainActor
+    func testTypeChartShowsTheChosenType() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+
+        selectTab("Pokédex", in: app)
+        selectTab("Home", in: app)
+        let chart = app.buttons["Type Chart, Strengths and weaknesses of each type"].firstMatch
+        XCTAssertTrue(chart.waitForExistence(timeout: 60))
+        for _ in 0..<5 where !chart.isHittable {
+            app.swipeUp()
+        }
+        chart.tap()
+        XCTAssertTrue(app.navigationBars["Type Chart"].firstMatch.waitForExistence(timeout: 10))
+
+        app.buttons["Electric"].firstMatch.tap()
+
+        XCTAssertTrue(app.navigationBars["Electric"].firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Attack"].exists)
+        XCTAssertTrue(app.staticTexts["No damage (×0)"].exists)
+        XCTAssertTrue(app.staticTexts["Defense"].exists)
+    }
+
+    @MainActor
+    func testPokedexIsFilteredByGame() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+
+        selectTab("Pokédex", in: app)
+        XCTAssertTrue(app.buttons["Bulbasaur, #1"].firstMatch.waitForExistence(timeout: 60))
+
+        app.buttons["Filter"].firstMatch.tap()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Game'")).firstMatch.tap()
+        let arceus = app.buttons["Legends: Arceus"].firstMatch
+        XCTAssertTrue(app.buttons["Emerald"].firstMatch.waitForExistence(timeout: 10))
+        // The latest games may be further down in the menu, which only creates the visible ones.
+        let games = app.collectionViews.containing(.button, identifier: "Emerald").firstMatch
+        for _ in 0..<5 where !(arceus.exists && arceus.isHittable) {
+            games.swipeUp()
+        }
+        arceus.tap()
+        XCTAssertTrue(app.buttons["Rowlet, #1"].firstMatch.waitForExistence(timeout: 10))
+        // A previous interrupted run may have left it as caught.
+        let mark = app.buttons["Mark Rowlet as caught"].firstMatch
+        let unmark = app.buttons["Remove Rowlet from caught"].firstMatch
+        if unmark.exists {
+            unmark.tap()
+        }
+        XCTAssertTrue(app.staticTexts["0 of 242 caught"].firstMatch.waitForExistence(timeout: 5))
+        mark.tap()
+        XCTAssertTrue(app.staticTexts["1 of 242 caught"].firstMatch.waitForExistence(timeout: 5))
+        unmark.tap()
+        XCTAssertTrue(app.staticTexts["0 of 242 caught"].firstMatch.waitForExistence(timeout: 5))
+        // A form opens its own screen. The original Decidueye has no quadruple weakness.
+        app.buttons["Hisuian Decidueye, #3"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Quadruple damage (×4)"].firstMatch.waitForExistence(timeout: 10))
+        // The form leads to the original Pokémon, which has the evolutions.
+        app.buttons["Decidueye, Grass, Ghost"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Evolutions"].firstMatch.waitForExistence(timeout: 10))
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.staticTexts["Evolutions"].firstMatch.waitForNonExistence(timeout: 10))
+        goBack(to: "Pokédex", in: app)
+
+        app.buttons["Filter"].firstMatch.tap()
+        app.buttons["Clear Filters"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Bulbasaur, #1"].firstMatch.waitForExistence(timeout: 10))
+    }
+
+    @MainActor
     private func goBack(to title: String, in app: XCUIApplication) {
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.navigationBars[title].firstMatch.waitForExistence(timeout: 10))
@@ -115,8 +232,8 @@ final class PokedexiOSUITests: XCTestCase {
     /// Taps again if needed, because the splash screen swallows touches while it fades out.
     @MainActor
     private func selectTab(_ title: String, in app: XCUIApplication) {
-        // The glass tab bar can expose each button twice.
-        let tab = app.tabBars.buttons[title].firstMatch
+        // On iPad the tabs are not in a tab bar, and the glass one can expose each button twice.
+        let tab = app.buttons[title].firstMatch
         XCTAssertTrue(tab.waitForExistence(timeout: 60))
 
         let screen = app.navigationBars[title].firstMatch

@@ -47,3 +47,9 @@ extension Pokemon {
         }
     }
 }
+
+extension PokemonForm {
+    func localizedName(in language: PokemonLanguage = .app) -> String {
+        language.text(english: englishName, spanish: spanishName)
+    }
+}

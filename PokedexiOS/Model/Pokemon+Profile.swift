@@ -1,0 +1,55 @@
+//
+//  Pokemon+Profile.swift
+//  PokedexiOS
+//
+
+import Foundation
+
+struct PokemonAbility: Hashable {
+    let name: String
+    let isHidden: Bool
+}
+
+extension Pokemon {
+    /// The hidden ability goes last. The others have no stored order, so they are sorted by name.
+    func localizedAbilities(in bundle: Bundle = .main) -> [PokemonAbility] {
+        let abilities = ability as? Set<Ability> ?? []
+        return abilities
+            .map { ability in
+                PokemonAbility(
+                    name: bundle.localizedString(
+                        forKey: ability.abilityName ?? .empty, value: nil, table: "Abilities"
+                    ),
+                    isHidden: ability.isHidden == "true"
+                )
+            }
+            .sorted { first, second in
+                first.isHidden == second.isHidden
+                    ? first.name.localizedStandardCompare(second.name) == .orderedAscending
+                    : second.isHidden
+            }
+    }
+
+    func localizedHeight(locale: Locale = .autoupdatingCurrent) -> String? {
+        height.map { Self.measure($0, unit: UnitLength.meters, locale: locale) }
+    }
+
+    func localizedWeight(locale: Locale = .autoupdatingCurrent) -> String? {
+        weight.map { Self.measure($0, unit: UnitMass.kilograms, locale: locale) }
+    }
+
+    /// The measures are stored as text with a decimal point, like "0.7 m".
+    private static func measure<U: Dimension>(_ text: String, unit: U, locale: Locale) -> String {
+        guard let value = text.split(separator: " ").first.flatMap({ Double($0) }) else {
+            return text
+        }
+        return Measurement(value: value, unit: unit).formatted(
+            .measurement(
+                width: .abbreviated,
+                usage: .asProvided,
+                numberFormatStyle: .number.precision(.fractionLength(0...2))
+            )
+            .locale(locale)
+        )
+    }
+}

@@ -16,6 +16,17 @@ class PokedexListViewModel: ObservableObject {
     @Published private(set) var state: PokemonCollectionState = .loading
     @Published var searchText: String = .empty
     @Published var showError: Bool = false
+    /// What to show instead of the content of `state` while a filter is active. Empty if nothing matches.
+    @Published private(set) var filteredSections: [PokedexSection]?
+    /// National numbers of the Pokémon caught in the chosen game. `nil` without a game or if they couldn't be read.
+    @Published private(set) var caught: Set<Int16>?
+    @Published var showSaveError: Bool = false
+    @Published var filter = PokedexFilter() {
+        didSet {
+            // Reading again prefetches what the filter needs.
+            fetchAllPokemons()
+        }
+    }
 
     // MARK: Properties
     private var pokemon: [Pokemon]?
@@ -31,6 +42,7 @@ class PokedexListViewModel: ObservableObject {
 
     // MARK: Dependencies
     private let store: PokemonFetching
+    private let caughtStore: CaughtPokemonStoring
     private let importer: PokemonImporting
     private var cancellables: Set<AnyCancellable> = Set<AnyCancellable>()
 
@@ -38,10 +50,12 @@ class PokedexListViewModel: ObservableObject {
     init(
         importer: PokemonImporting,
         store: PokemonFetching = CoreDataStack.shared.context,
+        caughtStore: CaughtPokemonStoring = CoreDataStack.shared.context,
         searchDebounce: DispatchQueue.SchedulerTimeType.Stride = .milliseconds(300)
     ) {
         self.importer = importer
         self.store = store
+        self.caughtStore = caughtStore
         importStatus = importer.status
         observeSearch(debounce: searchDebounce)
         observeImport()
@@ -83,6 +97,9 @@ class PokedexListViewModel: ObservableObject {
         let request: NSFetchRequest<Pokemon> = Pokemon.fetchRequest()
         request.sortDescriptors = [NSSortDescriptor(key: "id", ascending: true)]
         request.relationshipKeyPathsForPrefetching = ["name", "type", "images"]
+        if filter.game != nil {
+            request.relationshipKeyPathsForPrefetching? += ["pokedexEntries", "forms.images"]
+        }
 
         do {
             pokemon = try store.fetchPokemon(request)
@@ -96,7 +113,33 @@ class PokedexListViewModel: ObservableObject {
                 showError = true
             }
         }
+        fetchCaught()
         updateState()
+    }
+
+    private func fetchCaught() {
+        do {
+            caught = try filter.game.map(caughtStore.caughtPokemon)
+        } catch {
+            logger.error("Reading the caught Pokémon failed: \(error.localizedDescription)")
+            caught = nil
+            showError = true
+        }
+    }
+
+    /// Marks a Pokémon as caught in the chosen game, or removes the mark.
+    func toggleCaught(_ pokemonID: Int16) {
+        guard let game = filter.game, let caught else {
+            return
+        }
+
+        do {
+            try caughtStore.setCaught(!caught.contains(pokemonID), pokemonID: pokemonID, in: game)
+            self.caught = caught.symmetricDifference([pokemonID])
+        } catch {
+            logger.error("Saving a caught Pokémon failed: \(error.localizedDescription)")
+            showSaveError = true
+        }
     }
 
     /// Repeats whatever prevented the Pokédex from loading.
@@ -136,5 +179,11 @@ class PokedexListViewModel: ObservableObject {
 
     private func updateState() {
         state = PokemonCollectionState(source: source, query: searchQuery)
+
+        if filter.isActive, let pokemon, !pokemon.isEmpty {
+            filteredSections = filter.sections(of: pokemon, query: searchQuery)
+        } else {
+            filteredSections = nil
+        }
     }
 }

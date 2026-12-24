@@ -11,5 +11,5 @@ Las pantallas leen siempre de Core Data, que se rellena con el JSON incluido en 
 ## Consecuencias
 
 - Los datos nuevos solo llegan al publicar una versión de la aplicación.
-- Una importación actualiza los datos de los Pokémon existentes, pero nunca modifica cuáles son favoritos.
+- Una importación actualiza los datos de los Pokémon existentes, pero nunca modifica cuáles son favoritos ni el registro de Pokémon capturados en cada juego.
 - Las imágenes y los mapas siguen descargándose, por lo que necesitan conexión la primera vez.

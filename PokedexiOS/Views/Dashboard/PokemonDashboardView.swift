@@ -81,6 +81,8 @@ struct PokemonDashboardView: View {
                 regions(dashboard.regions)
 
                 section("Types") {
+                    typeChartLink
+                        .scenePadding(.horizontal)
                     PokemonTypeGrid(types: dashboard.types)
                         .scenePadding(.horizontal)
                 }
@@ -90,6 +92,31 @@ struct PokemonDashboardView: View {
                 PokemonBackdrop(pokemon: dashboard.featured)
             }
         }
+    }
+
+    private var typeChartLink: some View {
+        NavigationLink {
+            TypeChartView()
+        } label: {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Type Chart")
+                        .font(.headline)
+                    Text("Strengths and weaknesses of each type")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.forward")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+            }
+            .padding(16)
+            .background(.background.secondary, in: .rect(cornerRadius: 16))
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
     }
 
     private func favorites(_ pokemon: [Pokemon]) -> some View {

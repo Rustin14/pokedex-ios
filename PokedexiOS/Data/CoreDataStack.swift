@@ -98,7 +98,7 @@ class PokemonDataImporter {
         let request: NSFetchRequest<Pokemon> = Pokemon.fetchRequest()
         request.relationshipKeyPathsForPrefetching = [
             "name", "baseStats", "ability", "type", "images", "eggGroup",
-            "evolution.nextEvolution", "evolution.previousEvolution"
+            "evolution.nextEvolution", "evolution.previousEvolution", "forms", "pokedexEntries"
         ]
         return Dictionary(
             try context.fetch(request).map { (Int($0.id), $0) },
@@ -114,12 +114,21 @@ class PokemonDataImporter {
     
     private func update(_ pokemon: Pokemon, from pokemonModel: PokemonModel) throws {
         updateProfile(from: pokemonModel, for: pokemon)
-        updateBaseStats(from: pokemonModel.base, for: pokemon)
-        try updateAbilities(from: pokemonModel, for: pokemon)
-        updateTypes(from: pokemonModel.type, for: pokemon)
-        updateImages(from: pokemonModel.image, for: pokemon)
+        if let basePoints = pokemonModel.base {
+            pokemon.baseStats = updated(pokemon.baseStats, from: basePoints)
+        }
+        // Stores migrated from older models have this side empty.
+        pokemon.baseStats?.pokemon = pokemon
+        deleteObjects(in: pokemon.ability)
+        pokemon.ability = try makeAbilities(from: pokemonModel.profile.ability, pokemonID: pokemonModel.id)
+        deleteObjects(in: pokemon.type?.set as NSSet?)
+        pokemon.type = makeTypes(from: pokemonModel.type)
+        pokemon.images = updated(pokemon.images, from: pokemonModel.image)
+        pokemon.images?.pokemon = pokemon
         try updateEvolutions(from: pokemonModel, for: pokemon)
         updateEggGroups(from: pokemonModel.profile.egg ?? [], for: pokemon)
+        try updateForms(from: pokemonModel.forms ?? [], for: pokemon)
+        updatePokedexEntries(from: pokemonModel.pokedexNumbers ?? [:], for: pokemon)
     }
 
     private func updateProfile(from pokemonModel: PokemonModel, for pokemon: Pokemon) {
@@ -129,6 +138,8 @@ class PokemonDataImporter {
         name.french = pokemonModel.name.french
         name.japanese = pokemonModel.name.japanese
         name.spanish = pokemonModel.name.spanish
+        // Stores migrated from older models have this side empty.
+        name.pokemon = pokemon
         pokemon.name = name
 
         pokemon.id = Int16(pokemonModel.id)
@@ -142,55 +153,45 @@ class PokemonDataImporter {
         pokemon.region = pokemonModel.region.rawValue
     }
 
-    private func updateBaseStats(from basePoints: BasePoints?, for pokemon: Pokemon) {
-        guard let basePoints else {
-            return
-        }
-
-        let baseStats = pokemon.baseStats ?? BaseStats(context: context)
+    private func updated(_ current: BaseStats?, from basePoints: BasePoints) -> BaseStats {
+        let baseStats = current ?? BaseStats(context: context)
         baseStats.hp = Int16(basePoints.hp)
         baseStats.attack = Int16(basePoints.attack)
         baseStats.defense = Int16(basePoints.defense)
         baseStats.spAttack = Int16(basePoints.spAttack)
         baseStats.spDefense = Int16(basePoints.spDefense)
         baseStats.speed = Int16(basePoints.speed)
-        baseStats.pokemon = pokemon
-        pokemon.baseStats = baseStats
+        return baseStats
     }
     
-    private func updateAbilities(from pokemonModel: PokemonModel, for pokemon: Pokemon) throws {
-        deleteObjects(in: pokemon.ability)
-
-        let abilities: [Ability] = try pokemonModel.profile.ability.map { abilityData in
+    private func makeAbilities(from data: [[String]], pokemonID: Int) throws -> NSSet {
+        let abilities: [Ability] = try data.map { abilityData in
             guard abilityData.count == 2 else {
-                throw PokemonImportError.invalidAbility(pokemonID: pokemonModel.id)
+                throw PokemonImportError.invalidAbility(pokemonID: pokemonID)
             }
             let ability = Ability(context: context)
             ability.abilityName = abilityData[.zero]
             ability.isHidden = abilityData[.one]
-            ability.pokemon = pokemon
             return ability
         }
-        pokemon.ability = NSSet(array: abilities)
+        return NSSet(array: abilities)
     }
     
-    private func updateTypes(from types: [PokemonTypeEnum], for pokemon: Pokemon) {
-        deleteObjects(in: pokemon.type?.set as NSSet?)
-
+    private func makeTypes(from types: [PokemonTypeEnum]) -> NSOrderedSet {
         let pokemonTypes: [PokemonType] = types.map { type in
             let pokemonType = PokemonType(context: context)
             pokemonType.typeName = type.rawValue
             return pokemonType
         }
-        pokemon.type = NSOrderedSet(array: pokemonTypes)
+        return NSOrderedSet(array: pokemonTypes)
     }
     
-    private func updateImages(from image: ImageModel, for pokemon: Pokemon) {
-        let images = pokemon.images ?? Images(context: context)
+    private func updated(_ current: Images?, from image: ImageModel) -> Images {
+        let images = current ?? Images(context: context)
         images.spriteURL = image.sprite
         images.thumbnailURL = image.thumbnail
         images.hiresURL = image.hires
-        pokemon.images = images
+        return images
     }
     
     private func updateEvolutions(from pokemonModel: PokemonModel, for pokemon: Pokemon) throws {
@@ -239,7 +240,41 @@ class PokemonDataImporter {
         pokemon.eggGroup = NSSet(array: eggGroupEntities)
     }
 
-    /// The model doesn't cascade deletions, so replaced objects would stay in the store.
+    /// The new forms replace the previous ones, so nothing chosen by the user can be kept in them.
+    private func updateForms(from formModels: [PokemonFormModel], for pokemon: Pokemon) throws {
+        deleteObjects(in: pokemon.forms)
+
+        let forms: [PokemonForm] = try formModels.map { formModel in
+            let form = PokemonForm(context: context)
+            form.id = Int16(formModel.id)
+            form.region = formModel.region.rawValue
+            form.englishName = formModel.name.english
+            form.spanishName = formModel.name.spanish
+            form.height = formModel.height
+            form.weight = formModel.weight
+            form.type = makeTypes(from: formModel.type)
+            form.baseStats = updated(nil, from: formModel.base)
+            form.ability = try makeAbilities(from: formModel.ability, pokemonID: formModel.id)
+            form.images = updated(nil, from: formModel.image)
+            return form
+        }
+        pokemon.forms = NSSet(array: forms)
+    }
+
+    /// As with the forms, nothing chosen by the user can be kept in the entries.
+    private func updatePokedexEntries(from numbers: [String: Int], for pokemon: Pokemon) {
+        deleteObjects(in: pokemon.pokedexEntries)
+
+        let entries: [PokedexEntry] = numbers.map { pokedex, number in
+            let entry = PokedexEntry(context: context)
+            entry.pokedex = pokedex
+            entry.number = Int16(number)
+            return entry
+        }
+        pokemon.pokedexEntries = NSSet(array: entries)
+    }
+
+    /// Replacing a relationship doesn't delete its previous objects, so they would stay in the store.
     private func deleteObjects(in relationship: NSSet?) {
         for case let object as NSManagedObject in relationship ?? [] {
             context.delete(object)

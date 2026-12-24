@@ -32,11 +32,14 @@ class PokemonDetailViewModel: ObservableObject {
     // MARK: Published Properties
     @Published var pokemon: Pokemon
     @Published private(set) var map: RegionMap = .unavailable
+    /// The whole evolution line, or `nil` if it couldn't be read.
+    @Published private(set) var evolutions: [EvolutionStage]? = []
     @Published var showError: Bool = false
     
     // MARK: Properties
     private let logger = Logger(subsystem: "PokedexiOS", category: "Detail")
     private let mapLoader: ImageLoading
+    private let store: PokemonFetching?
     /// The region `map` belongs to.
     private var mapRegion: PokemonRegion?
     private var cancellables: Set<AnyCancellable> = []
@@ -56,11 +59,14 @@ class PokemonDetailViewModel: ObservableObject {
         ]
     }
     
-    init(pokemon: Pokemon, mapLoader: ImageLoading = ImageLoader()) {
+    /// The evolutions are read from the context of the Pokémon unless there is another `store`.
+    init(pokemon: Pokemon, mapLoader: ImageLoading = ImageLoader(), store: PokemonFetching? = nil) {
         self.pokemon = pokemon
         self.mapLoader = mapLoader
+        self.store = store ?? pokemon.managedObjectContext
         observeDataImportCompletion()
         loadMap()
+        loadEvolutions()
     }
     
     private func observeDataImportCompletion() {
@@ -80,6 +86,7 @@ class PokemonDetailViewModel: ObservableObject {
 
         context.refresh(refreshedPokemon, mergeChanges: true)
         pokemon = refreshedPokemon
+        loadEvolutions()
 
         if pokemon.homeRegion != mapRegion {
             loadMap()
@@ -95,6 +102,16 @@ class PokemonDetailViewModel: ObservableObject {
         }
     }
     
+    /// Also used to try again after a failure.
+    func loadEvolutions() {
+        do {
+            evolutions = try store.map(pokemon.evolutionLine)
+        } catch {
+            logger.error("Reading the evolutions failed: \(error.localizedDescription)")
+            evolutions = nil
+        }
+    }
+
     /// Also used to try again after a failure.
     func loadMap() {
         let region = pokemon.homeRegion

@@ -11,7 +11,7 @@ import Testing
 @Suite(.serialized)
 @MainActor
 struct PokemonDataModelMigrationTests {
-    @Test(arguments: ["PokemonDataModel", "PokemonDataModel 2"])
+    @Test(arguments: ["PokemonDataModel", "PokemonDataModel 2", "PokemonDataModel 3", "PokemonDataModel 4", "PokemonDataModel 5"])
     func storeFromAnOlderModelKeepsFavoritesAndData(modelName: String) throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -41,15 +41,62 @@ struct PokemonDataModelMigrationTests {
         let favorite = try #require(all.first)
         #expect(favorite.pokemonDescription == "A seed grows on its back.")
         #expect(favorite.name?.english == "Bulbasaur")
-        // The order is unknown until the import renews the data.
         #expect(Set(favorite.types) == [.grass, .poison])
+        if ["PokemonDataModel 3", "PokemonDataModel 4", "PokemonDataModel 5"].contains(modelName) {
+            // Older models didn't keep the order.
+            #expect(favorite.types == [.grass, .poison])
+        }
         #expect(favorite.name?.spanish == nil)
         #expect(favorite.speciesSpanish == nil)
         #expect(favorite.pokemonDescriptionSpanish == nil)
+
+        #expect(favorite.baseStats?.attack == 49)
+        #expect(favorite.images?.spriteURL == "sprite.png")
+        #expect((favorite.ability as? Set<Ability>)?.map(\.abilityName) == ["Overgrow"])
+        #expect((favorite.eggGroup as? Set<EggGroup>)?.map(\.groupName) == ["Monster"])
+        #expect((favorite.evolution?.nextEvolution as? Set<NextEvolution>)?.map(\.pokemonId) == [2])
+        #expect((favorite.evolution?.previousEvolution as? Set<PreviousEvolution>)?.map(\.pokemonId) == [172])
+
+        #expect(try stack.context.caughtPokemon(in: .emerald).isEmpty)
+        try stack.context.setCaught(true, pokemonID: 1, in: .emerald)
+
+        // The import completes the inverse relationships that the older models left empty.
+        let models: [PokemonModel] = try load("pokedex.json", in: .main)
+        try PokemonDataImporter(context: stack.context).importPokemonData(models)
+        stack.context.reset()
+
+        let renewed = try stack.context.fetch(request)
+        #expect(renewed.count == models.count)
+        #expect(renewed.filter(\.isFavorite).map(\.id) == [1])
+        #expect(try stack.context.caughtPokemon(in: .emerald) == [1])
+        for entity in ["Name", "EggGroup", "Evolution", "PokemonForm", "PokedexEntry"] {
+            let children = try stack.context.fetch(NSFetchRequest<NSManagedObject>(entityName: entity))
+            #expect(!children.isEmpty)
+            #expect(children.allSatisfy { $0.value(forKey: "pokemon") != nil }, "\(entity)")
+        }
+        // These belong to a Pokémon or to one of its forms.
+        for entity in ["PokemonType", "BaseStats", "Images", "Ability"] {
+            let children = try stack.context.fetch(NSFetchRequest<NSManagedObject>(entityName: entity))
+            #expect(!children.isEmpty)
+            #expect(children.allSatisfy { child in
+                (child.value(forKey: "pokemon") != nil) != (child.value(forKey: "form") != nil)
+            }, "\(entity)")
+        }
+        #expect(try stack.context.count(for: Name.fetchRequest()) == models.count)
+    }
+
+    @Test func everyRelationshipHasAnInverse() {
+        let model = CoreDataStack.shared.persistentContainer.managedObjectModel
+        for entity in model.entities {
+            for (name, relationship) in entity.relationshipsByName {
+                #expect(relationship.inverseRelationship != nil, "\(entity.name ?? "").\(name)")
+            }
+        }
     }
 
     // MARK: Helpers
 
+    /// Fills the same relationships as the importer did, which left some of the inverse ones empty.
     private func createStore(at url: URL, modelName: String) throws {
         let modelURL = try #require(
             Bundle.main.url(
@@ -71,21 +118,36 @@ struct PokemonDataModelMigrationTests {
         let context = NSManagedObjectContext(concurrencyType: .mainQueueConcurrencyType)
         context.persistentStoreCoordinator = coordinator
 
-        let name = NSEntityDescription.insertNewObject(forEntityName: "Name", into: context)
-        name.setValue("Bulbasaur", forKey: "english")
-        let type = NSEntityDescription.insertNewObject(forEntityName: "PokemonType", into: context)
-        type.setValue("Grass", forKey: "typeName")
-        let secondType = NSEntityDescription.insertNewObject(forEntityName: "PokemonType", into: context)
-        secondType.setValue("Poison", forKey: "typeName")
+        func insert(_ entity: String, _ values: [String: Any]) -> NSManagedObject {
+            let object = NSEntityDescription.insertNewObject(forEntityName: entity, into: context)
+            object.setValuesForKeys(values)
+            return object
+        }
 
-        let favorite = NSEntityDescription.insertNewObject(forEntityName: "Pokemon", into: context)
-        favorite.setValuesForKeys([
+        let types = [insert("PokemonType", ["typeName": "Grass"]), insert("PokemonType", ["typeName": "Poison"])]
+        let hasOrderedTypes = model.entitiesByName["Pokemon"]?.relationshipsByName["type"]?.isOrdered == true
+        let stats = insert("BaseStats", ["attack": 49])
+        let ability = insert("Ability", ["abilityName": "Overgrow"])
+        let eggGroup = insert("EggGroup", ["groupName": "Monster"])
+        let evolution = insert("Evolution", [
+            "nextEvolution": NSSet(object: insert("NextEvolution", ["pokemonId": 2])),
+            "previousEvolution": NSSet(object: insert("PreviousEvolution", ["pokemonId": 172]))
+        ])
+        let favorite = insert("Pokemon", [
             "id": 1,
             "isFavorite": true,
             "pokemonDescription": "A seed grows on its back.",
-            "name": name,
-            "type": NSSet(array: [type, secondType])
+            "name": insert("Name", ["english": "Bulbasaur"]),
+            "type": hasOrderedTypes ? NSOrderedSet(array: types) : NSSet(array: types),
+            "images": insert("Images", ["spriteURL": "sprite.png"]),
+            "baseStats": stats,
+            "ability": NSSet(object: ability),
+            "eggGroup": NSSet(object: eggGroup),
+            "evolution": evolution
         ])
+        for child in [stats, ability, eggGroup, evolution] {
+            child.setValue(favorite, forKey: "pokemon")
+        }
         let other = NSEntityDescription.insertNewObject(forEntityName: "Pokemon", into: context)
         other.setValuesForKeys(["id": 2, "isFavorite": false])
 

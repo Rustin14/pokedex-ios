@@ -19,6 +19,26 @@ struct PokemonModel: Decodable, Identifiable {
     let profile: PokemonProfile
     let image: ImageModel
     let region: PokemonRegion
+    let forms: [PokemonFormModel]?
+    /// Its number by the PokéAPI identifier of each Pokédex. See `PokemonGame`.
+    let pokedexNumbers: [String: Int]?
+}
+
+// MARK: - PokemonFormModel struct
+/// Regional form of a Pokémon, with the `id` that PokéAPI gives it.
+struct PokemonFormModel: Decodable, Identifiable {
+    let id: Int
+    let region: PokemonRegion
+    let name: PokemonFormName
+    let type: [PokemonTypeEnum]
+    let base: BasePoints
+    let height, weight: String
+    let ability: [[String]]
+    let image: ImageModel
+}
+
+struct PokemonFormName: Decodable {
+    let english, spanish: String
 }
 
 // MARK: - BasePoints struct

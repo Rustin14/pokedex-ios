@@ -12,6 +12,8 @@ The file is only replaced if the result is valid. After changing the data, incre
 - The profile (measures, egg groups, abilities and gender) of those after LAST_CURATED_PROFILE_ID
   also comes from PokéAPI.
 - Newer Pokémon are built from PokéAPI.
+- Regional forms, and the number of each Pokémon in the Pokédex of each game, always come from
+  PokéAPI. Forms go inside their Pokémon with the id that PokéAPI gives them, which is above 10000.
 
 See docs/adr/0001-core-data-como-fuente-local-pokeapi-como-complemento.md
 """
@@ -32,6 +34,13 @@ LAST_CURATED_PROFILE_ID = 809
 # PokéAPI includes the Hisui Pokémon in the generation of Galar.
 HISUI_IDS = range(899, 906)
 REGIONS = {9: "Paldea"}
+FORM_REGIONS = {"alola": "Alola", "galar": "Galar", "hisui": "Hisui", "paldea": "Paldea"}
+# PokéAPI doesn't have the Spanish names of the forms.
+TAUROS_BREEDS = {
+    10250: "variedad combatiente",
+    10251: "variedad ardiente",
+    10252: "variedad acuática",
+}
 
 STATS = {
     "HP": "hp",
@@ -46,6 +55,8 @@ GENDERS = {
     -1: "Genderless", 0: "100:0", 1: "87.5:12.5", 2: "75:25", 4: "50:50", 6: "25:75", 7: "12.5:87.5", 8: "0:100",
 }
 
+# Totem and battle-only forms, like Zen Mode, aren't regional forms. The Pokédex of each island is part of
+# the Alola one.
 QUERY = """
 {
   species: pokemonspecies(order_by: {id: asc}) {
@@ -66,16 +77,37 @@ QUERY = """
       min_level
       item { itemnames(where: {language: {name: {_eq: "en"}}}) { name } }
     }
-    pokemons(where: {is_default: {_eq: true}}) {
-      height
-      weight
-      pokemonstats { base_stat stat { name } }
-      pokemontypes(order_by: {slot: asc}) { type { name } }
-      pokemonabilities(order_by: {slot: asc}) {
-        is_hidden
-        ability { abilitynames(where: {language: {name: {_eq: "en"}}}) { name } }
-      }
+    dex_numbers: pokemondexnumbers(
+      where: {pokedex: {is_main_series: {_eq: true}, name: {_nregex: "^national$|-(melemele|akala|ulaula|poni)$"}}}
+      order_by: {pokedex_id: asc}
+    ) {
+      pokedex_number
+      pokedex { name }
     }
+    forms: pokemons(
+      where: {
+        is_default: {_eq: false}
+        name: {_regex: "-(alola|galar|hisui|paldea)(-standard|-[a-z]+-breed)?$", _nregex: "-totem-"}
+      }
+      order_by: {id: asc}
+    ) {
+      id
+      name
+      ...details
+      pokemonforms { pokemonformnames(where: {language: {name: {_eq: "en"}}}) { pokemon_name } }
+    }
+    pokemons(where: {is_default: {_eq: true}}) { ...details }
+  }
+}
+
+fragment details on pokemon {
+  height
+  weight
+  pokemonstats { base_stat stat { name } }
+  pokemontypes(order_by: {slot: asc}) { type { name } }
+  pokemonabilities(order_by: {slot: asc}) {
+    is_hidden
+    ability { abilitynames(where: {language: {name: {_eq: "en"}}}) { name } }
   }
 }
 """
@@ -125,9 +157,13 @@ def english_name(item, field):
     return item[field][0]["name"]
 
 
-def base_stats(species):
-    values = {stat["stat"]["name"]: stat["base_stat"] for stat in species["pokemons"][0]["pokemonstats"]}
+def base_stats(pokemon):
+    values = {stat["stat"]["name"]: stat["base_stat"] for stat in pokemon["pokemonstats"]}
     return {key: values[name] for key, name in STATS.items()}
+
+
+def types(pokemon):
+    return [slot["type"]["name"].capitalize() for slot in pokemon["pokemontypes"]]
 
 
 def images(pokemon_id):
@@ -161,17 +197,50 @@ def measure(value, unit):
     return f"{value / 10:g} {unit}"
 
 
+def abilities(pokemon):
+    return [
+        [english_name(slot["ability"], "abilitynames"), str(slot["is_hidden"]).lower()]
+        for slot in pokemon["pokemonabilities"]
+    ]
+
+
 def profile(species):
     pokemon = species["pokemons"][0]
     return {
         "height": measure(pokemon["height"], "m"),
         "weight": measure(pokemon["weight"], "kg"),
         "egg": [english_name(egg["egggroup"], "egggroupnames") for egg in species["eggs"]],
-        "ability": [
-            [english_name(slot["ability"], "abilitynames"), str(slot["is_hidden"]).lower()]
-            for slot in pokemon["pokemonabilities"]
-        ],
+        "ability": abilities(pokemon),
         "gender": GENDERS[species["gender_rate"]],
+    }
+
+
+def regional_form(form, species):
+    region = next(name for key, name in FORM_REGIONS.items() if f"-{key}" in form["name"])
+    spanish = f"{names(species)['es']} de {region}"
+    if form["name"].endswith("-breed"):
+        spanish += f" ({TAUROS_BREEDS[form['id']]})"
+    return {
+        "id": form["id"],
+        "region": region,
+        "name": {
+            # Darmanitan is "Standard Galarian Darmanitan".
+            "english": form["pokemonforms"][0]["pokemonformnames"][0]["pokemon_name"].removeprefix("Standard "),
+            "spanish": spanish,
+        },
+        "type": types(form),
+        "base": base_stats(form),
+        "height": measure(form["height"], "m"),
+        "weight": measure(form["weight"], "kg"),
+        "ability": abilities(form),
+        "image": images(form["id"]),
+    }
+
+
+def forms_and_numbers(species):
+    return {
+        "forms": [regional_form(form, species) for form in species["forms"]],
+        "pokedexNumbers": {entry["pokedex"]["name"]: entry["pokedex_number"] for entry in species["dex_numbers"]},
     }
 
 
@@ -182,7 +251,7 @@ def update_curated(pokemon, species):
         "id": pokemon["id"],
         "name": {**pokemon["name"], "spanish": names(species)["es"]},
         "type": pokemon["type"],
-        "base": base_stats(species),
+        "base": base_stats(species["pokemons"][0]),
         "species": pokemon["species"],
         "speciesSpanish": names(species, "genus")["es"],
         "description": pokemon["description"],
@@ -191,6 +260,7 @@ def update_curated(pokemon, species):
         "profile": pokemon["profile"] if pokemon["id"] <= LAST_CURATED_PROFILE_ID else profile(species),
         "image": images(pokemon["id"]),
         "region": pokemon["region"],
+        **forms_and_numbers(species),
     }
 
 
@@ -210,8 +280,8 @@ def build_new(species):
             "french": name["fr"],
             "spanish": name["es"],
         },
-        "type": [slot["type"]["name"].capitalize() for slot in pokemon["pokemontypes"]],
-        "base": base_stats(species),
+        "type": types(pokemon),
+        "base": base_stats(species["pokemons"][0]),
         "species": genus["en"],
         "speciesSpanish": genus["es"],
         "description": english[version],
@@ -220,6 +290,7 @@ def build_new(species):
         "profile": profile(species),
         "image": images(species["id"]),
         "region": region(species),
+        **forms_and_numbers(species),
     }
 
 
@@ -248,17 +319,41 @@ def validate(pokedex, current):
 
     for pokemon in pokedex:
         required = [
-            *pokemon["name"].values(), pokemon["species"], pokemon["speciesSpanish"], pokemon["description"],
-            pokemon["descriptionSpanish"], pokemon["region"], *pokemon["image"].values(), *pokemon["type"],
-            *(name for name, _ in pokemon["profile"]["ability"]), *pokemon["evolution"].get("prev", []),
+            pokemon["species"], pokemon["speciesSpanish"], pokemon["description"], pokemon["descriptionSpanish"],
+            *pokemon["evolution"].get("prev", []),
         ]
-        lists = [pokemon["type"], pokemon["profile"]["ability"], pokemon["profile"]["egg"]]
-        if not all(required) or not all(lists):
+        if not all(required) or not pokemon["profile"]["egg"]:
             raise ValueError(f"Pokémon {pokemon['id']} has missing data")
-        if not all(float(pokemon["profile"][key].split()[0]) > 0 for key in ("height", "weight")):
-            raise ValueError(f"Pokémon {pokemon['id']} has invalid measures")
-        if not all(1 <= value <= 255 for value in pokemon["base"].values()):
-            raise ValueError(f"Pokémon {pokemon['id']} has invalid statistics")
+        validate_details(pokemon, pokemon["profile"])
+        for form in pokemon["forms"]:
+            validate_details(form, form)
+
+    form_ids = [form["id"] for pokemon in pokedex for form in pokemon["forms"]]
+    current_forms = [form for pokemon in current for form in pokemon.get("forms", [])]
+    if len(set(form_ids)) != len(form_ids) or len(form_ids) < len(current_forms) or min(form_ids) <= len(ids):
+        raise ValueError("There are missing or repeated regional forms")
+
+    numbers = {}
+    for pokemon in pokedex:
+        for name, number in pokemon["pokedexNumbers"].items():
+            numbers.setdefault(name, []).append(number)
+    for name, values in numbers.items():
+        # The Unova ones start at 0.
+        if sorted(values) != list(range(min(values), min(values) + len(values))) or min(values) > 1:
+            raise ValueError(f"The Pokédex {name} has missing or repeated numbers")
+
+
+def validate_details(pokemon, profile):
+    required = [
+        *pokemon["name"].values(), pokemon["region"], *pokemon["image"].values(), *pokemon["type"],
+        *(name for name, _ in profile["ability"]),
+    ]
+    if not all(required) or not pokemon["type"] or not profile["ability"]:
+        raise ValueError(f"Pokémon {pokemon['id']} has missing data")
+    if not all(float(profile[key].split()[0]) > 0 for key in ("height", "weight")):
+        raise ValueError(f"Pokémon {pokemon['id']} has invalid measures")
+    if not all(1 <= value <= 255 for value in pokemon["base"].values()):
+        raise ValueError(f"Pokémon {pokemon['id']} has invalid statistics")
 
 
 def main():

@@ -13,7 +13,7 @@ La colección de los Pokémon que el usuario ha marcado como favoritos.
 _Evitar_: Guardados, lista de favoritos
 
 **Importación**:
-La incorporación a la Pokédex de los Pokémon incluidos con la aplicación y la renovación de los datos de los que ya estaban. No cambia cuáles son favoritos.
+La incorporación a la Pokédex de los Pokémon incluidos con la aplicación y la renovación de los datos de los que ya estaban. No cambia cuáles son favoritos ni el registro de cada juego.
 _Evitar_: Descarga, sincronización
 
 ## Datos de un Pokémon
@@ -26,6 +26,18 @@ _Evitar_: Especie, tipo
 El territorio en el que se dio a conocer un Pokémon, como Kanto o Hisui. No equivale a la generación.
 _Evitar_: Generación
 
+**Forma regional**:
+La variante de un Pokémon propia de Alola, Galar, Hisui o Paldea, con sus tipos, estadísticas y habilidades, como Growlithe de Hisui. Pertenece a su Pokémon: no cuenta como otro en la Pokédex ni en Favoritos.
+_Evitar_: Variante, forma alternativa
+
+**Pokédex de un juego**:
+La lista numerada de los Pokémon que incluye un juego, como los 202 de Esmeralda. Un juego puede tener varias, y un Pokémon tiene un número distinto en cada una.
+_Evitar_: Pokédex regional
+
+**Registro de un juego**:
+Los Pokémon que el usuario ha marcado como capturados en un juego. Cada Pokémon cuenta una vez por juego, aunque aparezca en varias de sus Pokédex o en una forma regional.
+_Evitar_: Colección, progreso
+
 ## Estados de una colección
 
 **Carga**:
@@ -37,7 +49,7 @@ Colección cuyo contenido se conoce y no incluye ningún Pokémon, haya o no una
 _Evitar_: Sin resultados
 
 **Sin resultados**:
-Situación en la que una colección tiene Pokémon, pero ninguno coincide con la búsqueda.
+Situación en la que una colección tiene Pokémon, pero ninguno coincide con la búsqueda o con los filtros de región y de juego.
 _Evitar_: Vacía, no disponible
 
 **Fallo de carga**:
