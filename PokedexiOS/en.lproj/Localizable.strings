@@ -44,7 +44,6 @@
 "Add to Favorites" = "Add to Favorites";
 "Remove from Favorites" = "Remove from Favorites";
 "Tap the star on a Pokémon to keep it here." = "Tap the star on a Pokémon to keep it here.";
-"Pokémon name" = "Pokémon name";
 "Couldn't save the change" = "Couldn't save the change";
 "%lld Pokémon" = "%lld Pokémon";
 "Unova" = "Unova";
@@ -119,3 +118,4 @@
 "%lld of %lld caught" = "%lld of %lld caught";
 "Mark %@ as caught" = "Mark %@ as caught";
 "Remove %@ from caught" = "Remove %@ from caught";
+"Removes the filter" = "Removes the filter";

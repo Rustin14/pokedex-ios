@@ -9,6 +9,7 @@ import SwiftUI
 
 struct PokedexList: View {
     @StateObject private var viewModel: PokedexListViewModel
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     init(viewModel: @autoclosure @escaping @MainActor () -> PokedexListViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel())
@@ -32,6 +33,13 @@ struct PokedexList: View {
                 }
             }
             .toolbar {
+                if viewModel.filter.isActive {
+                    activeFiltersItem
+                    // Leaves the room of the small title, shown while scrolling, to the filters.
+                    ToolbarItem(placement: .principal) {
+                        Color.clear.frame(width: 0, height: 0).accessibilityHidden(true)
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     filterMenu
                 }
@@ -48,6 +56,53 @@ struct PokedexList: View {
             .navigationTitle("Pokédex")
             .searchable(text: $viewModel.searchText, prompt: "Search")
         }
+    }
+
+    /// Right above the large title.
+    @ToolbarContentBuilder
+    private var activeFiltersItem: some ToolbarContent {
+        if #available(iOS 26.0, *) {
+            ToolbarItem(placement: .topBarLeading) {
+                activeFilters
+            }
+            // Each button already has its own glass.
+            .sharedBackgroundVisibility(.hidden)
+        } else {
+            ToolbarItem(placement: .topBarLeading) {
+                activeFilters
+            }
+        }
+    }
+
+    private var activeFilters: some View {
+        HStack(spacing: 8) {
+            if let game = viewModel.filter.game {
+                activeFilterButton(game.rawValue) { viewModel.filter.game = nil }
+            }
+            if let region = viewModel.filter.region {
+                activeFilterButton(region.rawValue) { viewModel.filter.region = nil }
+                    // The longest names are those of the games, so they are the ones shortened.
+                    .layoutPriority(1)
+            }
+        }
+        // The toolbar hides the names if the width is flexible, and moves every button to a menu if it doesn't fit.
+        // On iPad, the tab bar takes the center of the same row.
+        .frame(width: sizeClass == .regular ? 170 : 270, alignment: .leading)
+    }
+
+    private func activeFilterButton(_ title: String, onRemove: @escaping () -> Void) -> some View {
+        Button(action: onRemove) {
+            HStack(spacing: 4) {
+                Text(LocalizedStringKey(title))
+                    .lineLimit(1)
+                Image(systemName: "xmark")
+                    .imageScale(.small)
+            }
+            .font(.subheadline.weight(.medium))
+        }
+        .glassButtonStyle()
+        .accessibilityLabel(Text(LocalizedStringKey(title)))
+        .accessibilityHint("Removes the filter")
     }
 
     private var filterMenu: some View {
@@ -111,10 +166,6 @@ struct PokedexList: View {
         } else {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
-                    filterSummary
-                        .font(.headline)
-                        .foregroundStyle(.secondary)
-
                     ForEach(sections) { section in
                         VStack(alignment: .leading, spacing: 12) {
                             if let title = section.title {

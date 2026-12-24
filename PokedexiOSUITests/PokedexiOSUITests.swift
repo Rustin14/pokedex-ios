@@ -218,9 +218,18 @@ final class PokedexiOSUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Evolutions"].firstMatch.waitForNonExistence(timeout: 10))
         goBack(to: "Pokédex", in: app)
 
+        // Each active filter has its own button, which removes only that filter.
         app.buttons["Filter"].firstMatch.tap()
-        app.buttons["Clear Filters"].firstMatch.tap()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Region'")).firstMatch.tap()
+        app.buttons["Hisui"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Rowlet, #1"].firstMatch.waitForNonExistence(timeout: 10))
+        XCTAssertTrue(arceus.exists)
+        app.buttons["Hisui"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Rowlet, #1"].firstMatch.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["Hisui"].exists)
+        arceus.tap()
         XCTAssertTrue(app.buttons["Bulbasaur, #1"].firstMatch.waitForExistence(timeout: 10))
+        XCTAssertFalse(arceus.exists)
     }
 
     @MainActor

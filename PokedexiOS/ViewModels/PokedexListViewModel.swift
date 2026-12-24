@@ -35,11 +35,6 @@ class PokedexListViewModel: ObservableObject {
     private var importStatus: PokemonImportStatus
     private let logger = Logger(subsystem: "PokedexiOS", category: "Pokedex")
 
-    /// Whether `state` already reflects a search. The text changes a moment earlier.
-    var isSearching: Bool {
-        !searchQuery.isEmpty
-    }
-
     // MARK: Dependencies
     private let store: PokemonFetching
     private let caughtStore: CaughtPokemonStoring
