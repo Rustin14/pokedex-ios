@@ -13,6 +13,7 @@ struct PokemonDashboardView: View {
     /// The featured Pokémon can also be a favorite, and each one has to open from its own place.
     @Namespace private var favoritesTransition
     @ScaledMetric(relativeTo: .subheadline) private var cardWidth: CGFloat = 132
+    @State private var showsTypes = false
 
     init(
         viewModel: @autoclosure @escaping @MainActor () -> PokemonDashboardViewModel,
@@ -80,17 +81,37 @@ struct PokemonDashboardView: View {
                 favorites(dashboard.favorites)
                 regions(dashboard.regions)
 
-                section("Types") {
-                    typeChartLink
-                        .scenePadding(.horizontal)
-                    PokemonTypeGrid(types: dashboard.types)
-                        .scenePadding(.horizontal)
-                }
+                types(dashboard.types)
+                    .scenePadding(.horizontal)
             }
             .padding(.bottom, 24)
             .background(alignment: .top) {
                 PokemonBackdrop(pokemon: dashboard.featured)
             }
+        }
+    }
+
+    private func types(_ types: [PokemonGroup]) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            DisclosureGroup(isExpanded: $showsTypes) {
+                PokemonTypeGrid(types: types)
+                    .padding(.top, 12)
+            } label: {
+                HStack(spacing: 12) {
+                    Text("Types")
+                        .font(.title2.bold())
+                        .foregroundStyle(Color.primary)
+                        .accessibilityAddTraits(.isHeader)
+                        .layoutPriority(1)
+                    Spacer(minLength: 0)
+                    if !showsTypes {
+                        PokemonTypeStack(types: types)
+                    }
+                }
+                .frame(minHeight: 44)
+                .contentShape(.rect)
+            }
+            typeChartLink
         }
     }
 

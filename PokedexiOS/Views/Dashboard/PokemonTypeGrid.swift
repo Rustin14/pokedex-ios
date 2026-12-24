@@ -36,6 +36,32 @@ struct PokemonTypeGrid: View {
     }
 }
 
+/// Small overlapping symbols of the types, as a decorative preview of the grid.
+struct PokemonTypeStack: View {
+    let types: [PokemonGroup]
+    private let iconSize: CGFloat = 24
+    private let visibleWidth: CGFloat = 14
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(types) { group in
+                if let type = PokemonTypeEnum(rawValue: group.id) {
+                    Image(systemName: type.symbolName)
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .frame(width: iconSize, height: iconSize)
+                        .background(type.color, in: .circle)
+                        .overlay(Circle().stroke(.background, lineWidth: 1.5))
+                        // Narrower than the icon, so the next one overlaps it, and more so when there is little room.
+                        .frame(minWidth: 0, maxWidth: visibleWidth, alignment: .leading)
+                }
+            }
+        }
+        .padding(.trailing, iconSize - visibleWidth)
+        .accessibilityHidden(true)
+    }
+}
+
 /// Symbol and name of a type, and optionally how many Pokémon have it.
 struct PokemonTypeLabel: View {
     let type: PokemonTypeEnum
