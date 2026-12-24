@@ -21,16 +21,23 @@ class PokemonDetailViewModel: ObservableObject {
         let value: Int16
     }
 
+    enum RegionMap: Equatable {
+        /// The region has no map.
+        case unavailable
+        case loading
+        case loaded(UIImage)
+        case failed
+    }
+
     // MARK: Published Properties
     @Published var pokemon: Pokemon
-    @Published var mapImage: UIImage? = nil
+    @Published private(set) var map: RegionMap = .unavailable
     @Published var showError: Bool = false
-    var regionMap: String = .empty
     
     // MARK: Properties
     private let context: NSManagedObjectContext
     private let logger = Logger(subsystem: "PokedexiOS", category: "Detail")
-    private static let imageCache = NSCache<NSString, UIImage>()
+    private let mapLoader: RegionMapLoading
     private var cancellables: Set<AnyCancellable> = []
 
     var baseStatistics: [Statistic] {
@@ -48,12 +55,12 @@ class PokemonDetailViewModel: ObservableObject {
         ]
     }
     
-    init(pokemon: Pokemon) {
+    init(pokemon: Pokemon, mapLoader: RegionMapLoading = RegionMapLoader()) {
         self.pokemon = pokemon
+        self.mapLoader = mapLoader
         self.context = CoreDataStack.shared.context
         observeDataImportCompletion()
-        regionMap = Self.mapUrl(forRegion: pokemon.region)
-        loadImageAndCacheIt(urlString: regionMap)
+        loadMap()
     }
     
     static func mapUrl(forRegion region: String?) -> String {
@@ -114,31 +121,27 @@ class PokemonDetailViewModel: ObservableObject {
         }
     }
     
-    private func loadImageAndCacheIt(urlString: String) {
-        guard let url: URL = URL(string: urlString) else {
-            return
-        }
-        
-        let cacheKey = urlString as NSString
-
-        // Primero revisa si ya está en cache
-        if let cachedImage = Self.imageCache.object(forKey: cacheKey) {
-            mapImage = cachedImage
+    /// Also used to try again after a failure.
+    func loadMap() {
+        guard let url = URL(string: Self.mapUrl(forRegion: pokemon.region)) else {
+            map = .unavailable
             return
         }
 
-        URLSession.shared.dataTask(with: url) { [weak self] data, _, _ in
-            guard let data, let image = UIImage(data: data) else {
-                return
-            }
+        if let image = mapLoader.cachedImage(for: url) {
+            map = .loaded(image)
+            return
+        }
 
-            DispatchQueue.main.async {
-                guard let self else {
-                    return
-                }
-                Self.imageCache.setObject(image, forKey: urlString as NSString)
-                self.mapImage = image
+        map = .loading
+        Task { [weak self, mapLoader, logger] in
+            do {
+                let image = try await mapLoader.image(for: url)
+                self?.map = .loaded(image)
+            } catch {
+                logger.error("Loading a map failed: \(error.localizedDescription)")
+                self?.map = .failed
             }
-        }.resume()
+        }
     }
 }

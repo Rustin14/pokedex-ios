@@ -53,3 +53,5 @@
 "Use System Theme" = "Usar el tema del sistema";
 "Dark Mode" = "Modo oscuro";
 "Theme" = "Tema";
+"Loading map…" = "Cargando mapa…";
+"Couldn't load the map" = "No se ha podido cargar el mapa";

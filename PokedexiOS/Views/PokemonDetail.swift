@@ -15,8 +15,9 @@ struct PokemonDetail: View {
         PokemonDetailContent(
             pokemon: viewModel.pokemon,
             baseStatistics: viewModel.baseStatistics,
-            mapImage: viewModel.mapImage,
-            onToggleFavorite: viewModel.toggleFavorite
+            map: viewModel.map,
+            onToggleFavorite: viewModel.toggleFavorite,
+            onRetryMap: viewModel.loadMap
         )
         .alert("Couldn't save the change", isPresented: $viewModel.showError) {
             Button("OK", role: .cancel) {}
@@ -30,8 +31,9 @@ private struct PokemonDetailContent: View {
     // MARK: Properties
     @ObservedObject var pokemon: Pokemon
     let baseStatistics: [PokemonDetailViewModel.Statistic]
-    let mapImage: UIImage?
+    let map: PokemonDetailViewModel.RegionMap
     let onToggleFavorite: () -> Void
+    let onRetryMap: () -> Void
 
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -94,17 +96,39 @@ private struct PokemonDetailContent: View {
     /// The map needs a connection the first time, so the name has to stand on its own.
     private func regionContent(_ region: String) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            if let mapImage {
-                Image(uiImage: mapImage)
-                    .resizable()
-                    .scaledToFit()
-                    .accessibilityHidden(true)
-            }
+            mapContent
             Text(LocalizedStringKey(region))
                 .font(.headline)
                 .padding(16)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private var mapContent: some View {
+        switch map {
+        case .unavailable:
+            EmptyView()
+        case .loading:
+            ProgressView()
+                .frame(maxWidth: .infinity, minHeight: 240)
+                .accessibilityLabel("Loading map…")
+        case .loaded(let image):
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFit()
+                .accessibilityHidden(true)
+        case .failed:
+            VStack(spacing: 12) {
+                Label("Couldn't load the map", systemImage: "map")
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                Button("Retry", action: onRetryMap)
+                    .buttonStyle(.bordered)
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, minHeight: 240)
+        }
     }
 
     private func section(_ title: Text, @ViewBuilder content: () -> some View) -> some View {
