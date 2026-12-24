@@ -95,3 +95,8 @@
 "Weight" = "Peso";
 "Abilities" = "Habilidades";
 "Hidden ability" = "Habilidad oculta";
+"Weaknesses and Resistances" = "Debilidades y resistencias";
+"Damage taken because of its types, without counting abilities" = "Daño que recibe por sus tipos, sin contar las habilidades";
+"Quadruple damage (×4)" = "Daño cuádruple (×4)";
+"Quarter damage (×¼)" = "Cuarta parte del daño (×¼)";
+"Regional Forms" = "Formas regionales";

@@ -64,6 +64,13 @@ extension Pokemon {
     }
 }
 
+extension Pokemon {
+    /// In the order in which they were introduced.
+    var regionalForms: [PokemonForm] {
+        (forms as? Set<PokemonForm> ?? []).sorted { $0.id < $1.id }
+    }
+}
+
 extension PokemonForm {
     /// The main type goes first.
     var types: [PokemonTypeEnum] {

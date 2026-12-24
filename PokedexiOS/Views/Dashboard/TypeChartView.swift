@@ -38,7 +38,6 @@ struct TypeChartView: View {
 /// Strengths and weaknesses of a type, both attacking and defending.
 private struct TypeMatchupsView: View {
     let type: PokemonTypeEnum
-    @ScaledMetric(relativeTo: .body) private var minimumTypeWidth: CGFloat = 124
 
     var body: some View {
         ScrollView {
@@ -85,12 +84,20 @@ private struct TypeMatchupsView: View {
                     .foregroundStyle(.secondary)
             }
             ForEach(matchups, id: \.multiplier) { matchup in
-                card(for: matchup)
+                TypeMatchupView(matchup: matchup)
+                    .padding(16)
+                    .background(.background.secondary, in: .rect(cornerRadius: 16))
             }
         }
     }
+}
 
-    private func card(for matchup: TypeMatchup) -> some View {
+/// Types that deal or take the same damage, below that damage.
+struct TypeMatchupView: View {
+    let matchup: TypeMatchup
+    @ScaledMetric(relativeTo: .body) private var minimumTypeWidth: CGFloat = 124
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             title(for: matchup.multiplier)
                 .font(.headline)
@@ -101,14 +108,14 @@ private struct TypeMatchupsView: View {
                 }
             }
         }
-        .padding(16)
-        .background(.background.secondary, in: .rect(cornerRadius: 16))
     }
 
     private func title(for multiplier: Double) -> Text {
         switch multiplier {
+        case 4: Text("Quadruple damage (×4)")
         case 2: Text("Double damage (×2)")
         case 0.5: Text("Half damage (×½)")
+        case 0.25: Text("Quarter damage (×¼)")
         case 0: Text("No damage (×0)")
         default: Text(verbatim: "×\(multiplier.formatted())")
         }
