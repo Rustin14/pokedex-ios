@@ -178,6 +178,37 @@ final class PokedexiOSUITests: XCTestCase {
     }
 
     @MainActor
+    func testHomeTypesOpenAndClose() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+
+        selectTab("Pokédex", in: app)
+        selectTab("Home", in: app)
+        let types = app.buttons["Types"].firstMatch
+        XCTAssertTrue(types.waitForExistence(timeout: 60))
+        for _ in 0..<5 where !types.isHittable {
+            app.swipeUp()
+        }
+        // The grid only creates the visible types, and this is the first one.
+        let bug = app.buttons["Bug"].firstMatch
+        XCTAssertFalse(bug.exists)
+
+        types.tap()
+        XCTAssertTrue(bug.waitForExistence(timeout: 5))
+        types.tap()
+        XCTAssertTrue(bug.waitForNonExistence(timeout: 5))
+
+        types.tap()
+        XCTAssertTrue(bug.waitForExistence(timeout: 5))
+        for _ in 0..<5 where !bug.isHittable {
+            app.swipeUp()
+        }
+        bug.tap()
+        XCTAssertTrue(app.navigationBars["Bug"].firstMatch.waitForExistence(timeout: 10))
+    }
+
+    @MainActor
     func testPokedexIsFilteredByGame() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
