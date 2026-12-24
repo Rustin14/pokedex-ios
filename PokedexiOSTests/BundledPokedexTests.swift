@@ -42,10 +42,9 @@ struct BundledPokedexTests {
         #expect(incomplete.map(\.id) == [])
     }
 
-    @Test func everyPokemonHasTypesRegionAndImages() {
+    @Test func everyPokemonHasTypesAndImages() {
         let incomplete = pokedex.filter { pokemon in
             pokemon.type.isEmpty
-                || pokemon.region.isEmpty
                 || URL(string: pokemon.image.sprite)?.scheme != "https"
                 || pokemon.image.hires.flatMap(URL.init(string:))?.scheme != "https"
         }
@@ -53,16 +52,24 @@ struct BundledPokedexTests {
     }
 
     @Test func everyRegionHasItsOwnMap() {
-        let regions = Set(pokedex.map(\.region))
-        let maps = regions.map { PokemonDetailViewModel.mapUrl(forRegion: $0) }
+        let maps = PokemonRegion.allCases.compactMap(\.mapURL)
 
-        #expect(maps.allSatisfy { URL(string: $0)?.scheme == "https" })
-        #expect(Set(maps).count == regions.count)
+        #expect(maps.allSatisfy { $0.scheme == "https" })
+        #expect(Set(maps).count == PokemonRegion.allCases.count)
+    }
+
+    @Test func regionsAreInPokedexOrder() {
+        var regions: [PokemonRegion] = []
+        for pokemon in pokedex where regions.last != pokemon.region {
+            regions.append(pokemon.region)
+        }
+
+        #expect(regions == PokemonRegion.allCases)
     }
 
     @Test func newPokemonBelongToTheirRegion() {
-        #expect(Set(pokedex.filter { $0.region == "Hisui" }.map(\.id)) == Set(899...905))
-        #expect(Set(pokedex.filter { $0.region == "Paldea" }.map(\.id)) == Set(906...1025))
+        #expect(Set(pokedex.filter { $0.region == .hisui }.map(\.id)) == Set(899...905))
+        #expect(Set(pokedex.filter { $0.region == .paldea }.map(\.id)) == Set(906...1025))
     }
 
     @Test func evolutionsMatchInBothDirections() throws {

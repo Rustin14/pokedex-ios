@@ -41,11 +41,10 @@ struct PokemonDashboard: Equatable {
         featured = pokemon[Self.featuredIndex(on: date, count: pokemon.count, calendar: calendar)]
         favorites = pokemon.filter(\.isFavorite)
 
-        let byRegion = Dictionary(grouping: pokemon) { $0.region ?? .empty }
-        regions = byRegion
-            .filter { !$0.key.isEmpty }
-            .map { PokemonGroup(id: $0.key, pokemon: $0.value) }
-            .sorted { ($0.pokemon.first?.id ?? .zero) < ($1.pokemon.first?.id ?? .zero) }
+        let byRegion = Dictionary(grouping: pokemon, by: \.homeRegion)
+        regions = PokemonRegion.allCases.compactMap { region in
+            byRegion[region].map { PokemonGroup(id: region.rawValue, pokemon: $0) }
+        }
 
         types = PokemonGroup.types(of: pokemon)
     }

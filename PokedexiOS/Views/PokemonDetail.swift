@@ -66,7 +66,7 @@ private struct PokemonDetailContent: View {
                         }
                     }
 
-                    if let region = pokemon.region {
+                    if let region = pokemon.homeRegion {
                         section(Text("Region")) {
                             regionContent(region)
                         }
@@ -94,10 +94,10 @@ private struct PokemonDetailContent: View {
     }
 
     /// The map needs a connection the first time, so the name has to stand on its own.
-    private func regionContent(_ region: String) -> some View {
+    private func regionContent(_ region: PokemonRegion) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             mapContent
-            Text(LocalizedStringKey(region))
+            Text(LocalizedStringKey(region.rawValue))
                 .font(.headline)
                 .padding(16)
         }

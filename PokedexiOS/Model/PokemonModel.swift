@@ -18,7 +18,7 @@ struct PokemonModel: Decodable, Identifiable {
     let evolution: PokemonEvolution
     let profile: PokemonProfile
     let image: ImageModel
-    let region: String
+    let region: PokemonRegion
 }
 
 // MARK: - BasePoints struct

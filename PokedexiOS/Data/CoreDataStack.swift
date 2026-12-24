@@ -139,7 +139,7 @@ class PokemonDataImporter {
         pokemon.weight = pokemonModel.profile.weight
         pokemon.height = pokemonModel.profile.height
         pokemon.gender = pokemonModel.profile.gender.rawValue
-        pokemon.region = pokemonModel.region
+        pokemon.region = pokemonModel.region.rawValue
     }
 
     private func updateBaseStats(from basePoints: BasePoints?, for pokemon: Pokemon) {

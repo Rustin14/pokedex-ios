@@ -63,35 +63,6 @@ class PokemonDetailViewModel: ObservableObject {
         loadMap()
     }
     
-    static func mapUrl(forRegion region: String?) -> String {
-        switch region {
-        case "Kanto":
-            return .kantoMapUrl
-        case "Johto":
-            return .johtoMapUrl
-        case "Hoenn":
-            return .hoennMapUrl
-        case "Sinnoh":
-            return .sinnohMapUrl
-        case "Unova":
-            return .unovaMapUrl
-        case "Kalos":
-            return .kalosMapUrl
-        case "Alola":
-            return .alolaMapUrl
-        case "Galar":
-            return .galarMapUrl
-        case "Hisui":
-            return .hisuiMapUrl
-        case "Paldea":
-            return .paldeaMapUrl
-        case .none:
-            return .kantoMapUrl
-        case .some(_):
-            return .empty
-        }
-    }
-
     private func observeDataImportCompletion() {
         NotificationCenter.default.publisher(for: .pokemonDataImportDidFinish)
             .receive(on: RunLoop.main)
@@ -123,7 +94,7 @@ class PokemonDetailViewModel: ObservableObject {
     
     /// Also used to try again after a failure.
     func loadMap() {
-        guard let url = URL(string: Self.mapUrl(forRegion: pokemon.region)) else {
+        guard let url = pokemon.homeRegion?.mapURL else {
             map = .unavailable
             return
         }
