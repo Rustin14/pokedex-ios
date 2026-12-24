@@ -63,6 +63,28 @@ struct PokemonLocalizationTests {
         }
     }
 
+    @Test(arguments: ["en", "es"])
+    func settingsAreTranslated(localization: String) throws {
+        let path = try #require(Bundle.main.path(forResource: localization, ofType: "lproj"))
+        let bundle = try #require(Bundle(path: path))
+        let keys = ["Settings", "Theme", "Use System Theme", "Dark Mode"]
+
+        for key in keys {
+            #expect(bundle.localizedString(forKey: key, value: "missing", table: nil) != "missing", "\(key)")
+        }
+    }
+
+    @Test func bothLanguagesHaveTheSameTexts() throws {
+        let keys = try ["en", "es"].map { localization in
+            let url = try #require(Bundle.main.url(
+                forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: localization
+            ))
+            return Set(try #require(NSDictionary(contentsOf: url) as? [String: String]).keys)
+        }
+
+        #expect(keys[0].symmetricDifference(keys[1]) == [])
+    }
+
     // MARK: Search
 
     @Test(arguments: ["Colmilargo", "great tusk", "COLMI"])

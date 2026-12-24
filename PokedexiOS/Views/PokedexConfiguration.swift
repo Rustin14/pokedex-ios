@@ -33,7 +33,7 @@ struct PokedexConfiguration: View {
                     }
                 )) {
                     HStack {
-                        Text("Tema del sistema")
+                        Text("Use System Theme")
                             .bold()
                     }
                 }
@@ -44,7 +44,7 @@ struct PokedexConfiguration: View {
                         set: { _ in configurationViewModel.toggleTheme() }
                     )) {
                         HStack {
-                            Text("Modo oscuro")
+                            Text("Dark Mode")
                                 .bold()
                         }
                     }
@@ -52,11 +52,11 @@ struct PokedexConfiguration: View {
                 }
             }
             header: {
-                Text("Tema")
+                Text("Theme")
             }
 
         }
-        .navigationTitle("Configuración")
+        .navigationTitle("Settings")
     }
 
     var body: some View {
@@ -66,7 +66,7 @@ struct PokedexConfiguration: View {
             NavigationSplitView {
                 configurationContent
             } detail: {
-                Text("Configuración")
+                Text("Settings")
             }
         }
     }

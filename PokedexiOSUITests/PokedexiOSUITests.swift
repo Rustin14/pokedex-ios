@@ -93,6 +93,20 @@ final class PokedexiOSUITests: XCTestCase {
     }
 
     @MainActor
+    func testSettingsFollowTheLanguage() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+
+        selectTab("Pokédex", in: app)
+        selectTab("Home", in: app)
+        app.buttons["Settings"].firstMatch.tap()
+
+        XCTAssertTrue(app.navigationBars["Settings"].firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.switches["Use System Theme"].firstMatch.exists)
+    }
+
+    @MainActor
     private func goBack(to title: String, in app: XCUIApplication) {
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.navigationBars[title].firstMatch.waitForExistence(timeout: 10))
