@@ -197,7 +197,10 @@ final class PokedexiOSUITests: XCTestCase {
         }
         arceus.tap()
         XCTAssertTrue(app.buttons["Rowlet, #1"].firstMatch.waitForExistence(timeout: 10))
-        XCTAssertTrue(app.buttons["Hisuian Decidueye, #3"].firstMatch.exists)
+        // A form opens its own screen. The original Decidueye has no quadruple weakness.
+        app.buttons["Hisuian Decidueye, #3"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Quadruple damage (×4)"].firstMatch.waitForExistence(timeout: 10))
+        goBack(to: "Pokédex", in: app)
 
         app.buttons["Filter"].firstMatch.tap()
         app.buttons["Clear Filters"].firstMatch.tap()

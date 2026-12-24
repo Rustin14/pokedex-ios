@@ -54,7 +54,7 @@ struct RegionalFormsView: View {
 }
 
 /// Types, weaknesses and resistances of a regional form.
-private struct RegionalFormDetail: View {
+struct RegionalFormDetail: View {
     @ObservedObject var pokemon: Pokemon
     /// An import replaces the stored forms, so the form is looked up every time.
     let formID: Int16

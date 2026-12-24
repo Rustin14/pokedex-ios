@@ -38,7 +38,7 @@ struct PokemonGrid: View {
             spacing: 20
         ) {
             ForEach(listings) { listing in
-                PokemonLink(pokemon: listing.pokemon, namespace: transition) {
+                PokemonLink(pokemon: listing.pokemon, form: listing.form, namespace: transition) {
                     PokemonCard(pokemon: listing.pokemon, form: listing.form, number: listing.number)
                 }
                 .buttonStyle(.plain)
@@ -47,20 +47,30 @@ struct PokemonGrid: View {
     }
 }
 
-/// Opens the detail of a Pokémon, growing from the place where it was tapped.
+/// Opens the detail of a Pokémon or of one of its regional forms, growing from the place where it was tapped.
 struct PokemonLink<Label: View>: View {
     let pokemon: Pokemon
+    var form: PokemonForm?
     let namespace: Namespace.ID
     @ViewBuilder let label: Label
 
     var body: some View {
         NavigationLink {
-            PokemonDetailScreen(pokemon: pokemon)
+            destination
                 .navigationTransition(.zoom(sourceID: pokemon.objectID, in: namespace))
         } label: {
             label
         }
         .matchedTransitionSource(id: pokemon.objectID, in: namespace)
+    }
+
+    @ViewBuilder
+    private var destination: some View {
+        if let form {
+            RegionalFormDetail(pokemon: pokemon, formID: form.id)
+        } else {
+            PokemonDetailScreen(pokemon: pokemon)
+        }
     }
 }
 
