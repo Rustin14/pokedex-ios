@@ -10,6 +10,8 @@ struct PokemonDashboardView: View {
     @StateObject private var viewModel: PokemonDashboardViewModel
     private let onShowFavorites: () -> Void
     @Namespace private var transition
+    /// The featured Pokémon can also be a favorite, and each one has to open from its own place.
+    @Namespace private var favoritesTransition
     @ScaledMetric(relativeTo: .subheadline) private var cardWidth: CGFloat = 132
 
     init(
@@ -134,7 +136,7 @@ struct PokemonDashboardView: View {
             } else {
                 shelf {
                     ForEach(pokemon) { pokemon in
-                        PokemonLink(pokemon: pokemon, namespace: transition) {
+                        PokemonLink(pokemon: pokemon, namespace: favoritesTransition) {
                             PokemonCard(pokemon: pokemon)
                                 .frame(width: cardWidth)
                         }

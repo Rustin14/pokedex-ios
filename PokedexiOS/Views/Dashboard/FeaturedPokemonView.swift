@@ -13,20 +13,19 @@ struct FeaturedPokemonView: View {
 
     var body: some View {
         PokemonHeader(pokemon: pokemon, caption: Text("Pokémon of the Day")) {
-            GlassControlGroup {
-                HStack(spacing: 12) {
-                    PokemonLink(pokemon: pokemon, namespace: namespace) {
-                        Text("View Details")
-                            .padding(.horizontal, 8)
-                    }
-                    .glassButtonStyle(prominent: true)
-
-                    FavoriteButton(isFavorite: pokemon.isFavorite, action: onToggleFavorite)
-                        .buttonBorderShape(.circle)
-                        .glassButtonStyle()
+            // Without a `GlassEffectContainer`, which hides the button from the zoom transition.
+            HStack(spacing: 12) {
+                PokemonLink(pokemon: pokemon, namespace: namespace) {
+                    Text("View Details")
+                        .padding(.horizontal, 8)
                 }
-                .controlSize(.large)
+                .glassButtonStyle(prominent: true)
+
+                FavoriteButton(isFavorite: pokemon.isFavorite, action: onToggleFavorite)
+                    .buttonBorderShape(.circle)
+                    .glassButtonStyle()
             }
+            .controlSize(.large)
         }
     }
 }

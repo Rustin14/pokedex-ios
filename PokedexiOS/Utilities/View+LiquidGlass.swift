@@ -32,16 +32,3 @@ extension View {
         }
     }
 }
-
-/// Lets nearby glass controls blend with each other.
-struct GlassControlGroup<Content: View>: View {
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        if #available(iOS 26.0, *) {
-            GlassEffectContainer { content }
-        } else {
-            content
-        }
-    }
-}
