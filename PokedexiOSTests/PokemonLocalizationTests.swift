@@ -64,6 +64,17 @@ struct PokemonLocalizationTests {
     }
 
     @Test(arguments: ["en", "es"])
+    func everyGameIsTranslated(localization: String) throws {
+        let path = try #require(Bundle.main.path(forResource: localization, ofType: "lproj"))
+        let bundle = try #require(Bundle(path: path))
+
+        for game in PokemonGame.allCases {
+            let text = bundle.localizedString(forKey: game.rawValue, value: "missing", table: nil)
+            #expect(text != "missing", "\(game.rawValue)")
+        }
+    }
+
+    @Test(arguments: ["en", "es"])
     func settingsAndMapsAreTranslated(localization: String) throws {
         let path = try #require(Bundle.main.path(forResource: localization, ofType: "lproj"))
         let bundle = try #require(Bundle(path: path))

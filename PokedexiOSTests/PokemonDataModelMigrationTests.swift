@@ -11,7 +11,7 @@ import Testing
 @Suite(.serialized)
 @MainActor
 struct PokemonDataModelMigrationTests {
-    @Test(arguments: ["PokemonDataModel", "PokemonDataModel 2", "PokemonDataModel 3"])
+    @Test(arguments: ["PokemonDataModel", "PokemonDataModel 2", "PokemonDataModel 3", "PokemonDataModel 4"])
     func storeFromAnOlderModelKeepsFavoritesAndData(modelName: String) throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -42,7 +42,7 @@ struct PokemonDataModelMigrationTests {
         #expect(favorite.pokemonDescription == "A seed grows on its back.")
         #expect(favorite.name?.english == "Bulbasaur")
         #expect(Set(favorite.types) == [.grass, .poison])
-        if modelName == "PokemonDataModel 3" {
+        if ["PokemonDataModel 3", "PokemonDataModel 4"].contains(modelName) {
             // Older models didn't keep the order.
             #expect(favorite.types == [.grass, .poison])
         }
@@ -65,10 +65,18 @@ struct PokemonDataModelMigrationTests {
         let renewed = try stack.context.fetch(request)
         #expect(renewed.count == models.count)
         #expect(renewed.filter(\.isFavorite).map(\.id) == [1])
-        for entity in ["Name", "PokemonType", "BaseStats", "Images", "Ability", "EggGroup", "Evolution"] {
+        for entity in ["Name", "EggGroup", "Evolution", "PokemonForm", "PokedexEntry"] {
             let children = try stack.context.fetch(NSFetchRequest<NSManagedObject>(entityName: entity))
             #expect(!children.isEmpty)
             #expect(children.allSatisfy { $0.value(forKey: "pokemon") != nil }, "\(entity)")
+        }
+        // These belong to a Pokémon or to one of its forms.
+        for entity in ["PokemonType", "BaseStats", "Images", "Ability"] {
+            let children = try stack.context.fetch(NSFetchRequest<NSManagedObject>(entityName: entity))
+            #expect(!children.isEmpty)
+            #expect(children.allSatisfy { child in
+                (child.value(forKey: "pokemon") != nil) != (child.value(forKey: "form") != nil)
+            }, "\(entity)")
         }
         #expect(try stack.context.count(for: Name.fetchRequest()) == models.count)
     }

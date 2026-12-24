@@ -79,6 +79,27 @@ final class PokemonDataImporterTests {
         #expect(all.first?.species == "Seed Pokémon")
     }
 
+    @Test func importStoresFormsAndPokedexNumbersWithoutAddingPokemon() async throws {
+        try await importPokemon([pokemon()])
+
+        let saved = try fetchPokemon()
+        #expect(saved.map(\.id) == [1])
+        #expect(saved.first?.types == [.grass, .poison])
+        let form = try #require((saved.first?.forms as? Set<PokemonForm>)?.first)
+        #expect(form.id == 10_001)
+        #expect(form.region == "Hisui")
+        #expect(form.types == [.fire, .rock])
+        #expect(form.baseStats?.attack == 75)
+        #expect((form.ability as? Set<Ability>)?.map(\.abilityName) == ["Rock Head"])
+        #expect(form.height == "0.8 m")
+        #expect(form.weight == "22.7 kg")
+        #expect(form.images?.hiresURL == "form-hires.png")
+        #expect(form.localizedName(in: .english) == "Hisuian Form")
+        #expect(form.localizedName(in: .spanish) == "Forma de Hisui")
+        let entries = try #require(saved.first?.pokedexEntries as? Set<PokedexEntry>)
+        #expect(Dictionary(uniqueKeysWithValues: entries.map { ($0.pokedex, $0.number) }) == ["kanto": 1, "hisui": 7])
+    }
+
     @Test func importKeepsTheOrderOfTheTypes() async throws {
         try await importPokemon([
             pokemon(id: 6, types: ["Fire", "Flying"]),
@@ -96,7 +117,9 @@ final class PokemonDataImporterTests {
     @Test func repeatedImportLeavesNoDuplicatesOrOrphans() async throws {
         try await importPokemon([pokemon()])
         let expected = try countObjects()
-        #expect(expected["PokemonType"] == 2)
+        #expect(expected["PokemonType"] == 4)
+        #expect(expected["PokemonForm"] == 1)
+        #expect(expected["PokedexEntry"] == 2)
         #expect(expected.values.allSatisfy { $0 > 0 })
 
         try await importPokemon([pokemon()])
@@ -285,7 +308,21 @@ final class PokemonDataImporterTests {
                 "ability": [["Overgrow", "false"], ["Chlorophyll", "true"]],
                 "gender": "87.5:12.5"
             ],
-            "image": ["sprite": "sprite.png", "thumbnail": "thumbnail.png", "hires": "hires.png"]
+            "image": ["sprite": "sprite.png", "thumbnail": "thumbnail.png", "hires": "hires.png"],
+            "forms": [[
+                "id": 10_000 + id,
+                "region": "Hisui",
+                "name": ["english": "Hisuian Form", "spanish": "Forma de Hisui"],
+                "type": ["Fire", "Rock"],
+                "base": [
+                    "HP": 60, "Attack": 75, "Defense": 45, "Sp. Attack": 65, "Sp. Defense": 50, "Speed": 55
+                ],
+                "height": "0.8 m",
+                "weight": "22.7 kg",
+                "ability": [["Rock Head", "true"]],
+                "image": ["sprite": "form.png", "thumbnail": "form.png", "hires": "form-hires.png"]
+            ]],
+            "pokedexNumbers": ["kanto": id, "hisui": id + 6]
         ]
     }
 }

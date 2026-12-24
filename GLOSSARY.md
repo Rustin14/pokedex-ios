@@ -26,6 +26,14 @@ _Evitar_: Especie, tipo
 El territorio en el que se dio a conocer un Pokémon, como Kanto o Hisui. No equivale a la generación.
 _Evitar_: Generación
 
+**Forma regional**:
+La variante de un Pokémon propia de Alola, Galar, Hisui o Paldea, con sus tipos, estadísticas y habilidades, como Growlithe de Hisui. Pertenece a su Pokémon: no cuenta como otro en la Pokédex ni en Favoritos.
+_Evitar_: Variante, forma alternativa
+
+**Pokédex de un juego**:
+La lista numerada de los Pokémon que incluye un juego, como los 202 de Esmeralda. Un juego puede tener varias, y un Pokémon tiene un número distinto en cada una.
+_Evitar_: Pokédex regional
+
 ## Estados de una colección
 
 **Carga**:

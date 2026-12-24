@@ -84,9 +84,75 @@ struct BundledPokedexTests {
         #expect(incomplete.map(\.id) == [])
     }
 
+    // MARK: Regional forms
+
+    @Test func includesEveryRegionalFormOnce() {
+        let forms = pokedex.flatMap { $0.forms ?? [] }
+        let count = Dictionary(grouping: forms, by: \.region).mapValues(\.count)
+
+        #expect(count == [.alola: 18, .galar: 19, .hisui: 16, .paldea: 4])
+        #expect(Set(forms.map(\.id)).count == forms.count)
+        // They can't be mistaken for a Pokémon.
+        #expect(forms.allSatisfy { $0.id > 10_000 })
+    }
+
+    @Test func everyRegionalFormHasItsOwnData() {
+        let incomplete = pokedex.flatMap { $0.forms ?? [] }.filter { form in
+            form.name.english.isEmpty || form.name.spanish.isEmpty || form.type.isEmpty || form.ability.isEmpty
+                || [form.height, form.weight].contains { measure in
+                    (measure.split(separator: " ").first.flatMap { Double($0) } ?? 0) <= 0
+                }
+                || form.image.hires?.hasSuffix("/\(form.id).png") != true
+        }
+        #expect(incomplete.map(\.id) == [])
+    }
+
+    @Test func growlitheHasItsHisuiForm() throws {
+        let growlithe = try #require(pokedex.first { $0.id == 58 })
+        let form = try #require(growlithe.forms?.first)
+
+        #expect(growlithe.type == [.fire])
+        #expect(form.type == [.fire, .rock])
+        #expect(form.name.english == "Hisuian Growlithe")
+        #expect(form.name.spanish == "Growlithe de Hisui")
+    }
+
+    // MARK: Pokédex of each game
+
+    @Test func everyPokedexBelongsToAGame() {
+        let stored = Set(pokedex.flatMap { ($0.pokedexNumbers ?? [:]).keys })
+
+        #expect(stored == Set(PokemonGame.allCases.flatMap(\.pokedexes)))
+    }
+
+    @Test(arguments: [
+        (PokemonGame.redBlue, [151]), (.emerald, [202]), (.platinum, [210]), (.xy, [153, 153, 151]),
+        (.swordShield, [400, 211, 210]), (.legendsArceus, [242]), (.scarletViolet, [400, 200, 243])
+    ])
+    func gamesHaveTheirPokemon(game: PokemonGame, expected: [Int]) {
+        let counts = game.pokedexes.map { name in
+            pokedex.filter { $0.pokedexNumbers?[name] != nil }.count
+        }
+        #expect(counts == expected)
+    }
+
+    @Test func numbersOfEachPokedexAreConsecutive() {
+        for name in Set(PokemonGame.allCases.flatMap(\.pokedexes)) {
+            let numbers = pokedex.compactMap { $0.pokedexNumbers?[name] }.sorted()
+            // The Unova ones start at 0, with Victini.
+            let first = name.hasSuffix("unova") ? 0 : 1
+            #expect(numbers == Array(first..<(first + numbers.count)), "\(name)")
+        }
+    }
+
+    @Test func treeckoIsTheFirstOfHoenn() {
+        #expect(pokedex.first { $0.pokedexNumbers?["hoenn"] == 1 }?.name.english == "Treecko")
+    }
+
     /// PokéAPI identifies them in lowercase and with hyphens, like "keen-eye".
     @Test func abilitiesHaveTheirNameInsteadOfAnIdentifier() {
-        let abilities = pokedex.flatMap(\.profile.ability).compactMap(\.first)
+        let formAbilities = pokedex.flatMap { $0.forms ?? [] }.flatMap(\.ability)
+        let abilities = (pokedex.flatMap(\.profile.ability) + formAbilities).compactMap(\.first)
 
         #expect(abilities.filter { $0.contains(/-[a-z]/) } == [])
     }
