@@ -187,14 +187,14 @@ class PokemonDataImporter {
     }
     
     private func updateTypes(from types: [PokemonTypeEnum], for pokemon: Pokemon) {
-        deleteObjects(in: pokemon.type)
+        deleteObjects(in: pokemon.type?.set as NSSet?)
 
         let pokemonTypes: [PokemonType] = types.map { type in
             let pokemonType = PokemonType(context: context)
             pokemonType.typeName = type.rawValue
             return pokemonType
         }
-        pokemon.type = NSSet(array: pokemonTypes)
+        pokemon.type = NSOrderedSet(array: pokemonTypes)
     }
     
     private func updateImages(from image: ImageModel, for pokemon: Pokemon) {

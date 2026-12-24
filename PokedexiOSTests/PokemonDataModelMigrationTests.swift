@@ -11,12 +11,13 @@ import Testing
 @Suite(.serialized)
 @MainActor
 struct PokemonDataModelMigrationTests {
-    @Test func storeFromTheFirstModelKeepsFavoritesAndData() throws {
+    @Test(arguments: ["PokemonDataModel", "PokemonDataModel 2"])
+    func storeFromAnOlderModelKeepsFavoritesAndData(modelName: String) throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let storeURL = folder.appending(path: "Test.sqlite")
-        try createStoreWithFirstModel(at: storeURL)
+        try createStore(at: storeURL, modelName: modelName)
 
         let currentModel = CoreDataStack.shared.persistentContainer.managedObjectModel
         let metadata = try NSPersistentStoreCoordinator.metadataForPersistentStore(
@@ -40,7 +41,8 @@ struct PokemonDataModelMigrationTests {
         let favorite = try #require(all.first)
         #expect(favorite.pokemonDescription == "A seed grows on its back.")
         #expect(favorite.name?.english == "Bulbasaur")
-        #expect((favorite.type as? Set<PokemonType>)?.map(\.typeName) == ["Grass"])
+        // The order is unknown until the import renews the data.
+        #expect(Set(favorite.types) == [.grass, .poison])
         #expect(favorite.name?.spanish == nil)
         #expect(favorite.speciesSpanish == nil)
         #expect(favorite.pokemonDescriptionSpanish == nil)
@@ -48,10 +50,10 @@ struct PokemonDataModelMigrationTests {
 
     // MARK: Helpers
 
-    private func createStoreWithFirstModel(at url: URL) throws {
+    private func createStore(at url: URL, modelName: String) throws {
         let modelURL = try #require(
             Bundle.main.url(
-                forResource: "PokemonDataModel",
+                forResource: modelName,
                 withExtension: "mom",
                 subdirectory: "PokemonDataModel.momd"
             )
@@ -73,6 +75,8 @@ struct PokemonDataModelMigrationTests {
         name.setValue("Bulbasaur", forKey: "english")
         let type = NSEntityDescription.insertNewObject(forEntityName: "PokemonType", into: context)
         type.setValue("Grass", forKey: "typeName")
+        let secondType = NSEntityDescription.insertNewObject(forEntityName: "PokemonType", into: context)
+        secondType.setValue("Poison", forKey: "typeName")
 
         let favorite = NSEntityDescription.insertNewObject(forEntityName: "Pokemon", into: context)
         favorite.setValuesForKeys([
@@ -80,7 +84,7 @@ struct PokemonDataModelMigrationTests {
             "isFavorite": true,
             "pokemonDescription": "A seed grows on its back.",
             "name": name,
-            "type": NSSet(object: type)
+            "type": NSSet(array: [type, secondType])
         ])
         let other = NSEntityDescription.insertNewObject(forEntityName: "Pokemon", into: context)
         other.setValuesForKeys(["id": 2, "isFavorite": false])

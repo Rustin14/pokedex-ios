@@ -59,9 +59,9 @@ struct PokemonDashboard: Equatable {
 }
 
 extension Pokemon {
-    /// The store keeps no order between the types, so they are sorted to always look the same.
+    /// The main type goes first.
     var types: [PokemonTypeEnum] {
-        let names = (type as? Set<PokemonType> ?? []).compactMap(\.typeName)
-        return names.compactMap(PokemonTypeEnum.init(rawValue:)).sorted { $0.rawValue < $1.rawValue }
+        let names = (type?.array as? [PokemonType] ?? []).compactMap(\.typeName)
+        return names.compactMap(PokemonTypeEnum.init(rawValue:))
     }
 }

@@ -221,7 +221,7 @@ struct PokemonDashboardTests {
         let pokemon = Pokemon(context: context)
         pokemon.id = Int16(id)
         pokemon.region = region
-        pokemon.type = NSSet(array: types.map { name in
+        pokemon.type = NSOrderedSet(array: types.map { name in
             let type = PokemonType(context: context)
             type.typeName = name
             return type

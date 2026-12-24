@@ -57,7 +57,7 @@ final class PokemonDataImporterTests {
         let renewed = try #require(all.first)
         #expect(renewed.name?.english == "Renamed")
         #expect(renewed.baseStats?.attack == 99)
-        #expect((renewed.type as? Set<PokemonType>)?.map(\.typeName) == ["Fire"])
+        #expect(renewed.types == [.fire])
         #expect((renewed.evolution?.nextEvolution as? Set<NextEvolution>)?.map(\.pokemonId) == [3])
     }
 
@@ -77,6 +77,20 @@ final class PokemonDataImporterTests {
         #expect(all.map(\.pokemonDescriptionSpanish) == ["Una descripción.", nil])
         #expect(all.first?.name?.english == "Great Tusk")
         #expect(all.first?.species == "Seed Pokémon")
+    }
+
+    @Test func importKeepsTheOrderOfTheTypes() async throws {
+        try await importPokemon([
+            pokemon(id: 6, types: ["Fire", "Flying"]),
+            pokemon(id: 130, types: ["Water", "Flying"]),
+            pokemon(id: 227, types: ["Steel", "Flying"]),
+            pokemon(id: 641, types: ["Flying"])
+        ])
+
+        stack.context.reset()
+        #expect(try fetchPokemon().map { $0.types.map(\.rawValue) } == [
+            ["Fire", "Flying"], ["Water", "Flying"], ["Steel", "Flying"], ["Flying"]
+        ])
     }
 
     @Test func repeatedImportLeavesNoDuplicatesOrOrphans() async throws {
