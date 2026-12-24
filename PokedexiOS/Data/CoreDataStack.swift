@@ -7,6 +7,7 @@
 
 import Foundation
 import CoreData
+import os
 
 extension Notification.Name {
     static let pokemonDataImportDidFinish = Notification.Name(
@@ -22,15 +23,26 @@ class CoreDataStack {
     let persistentContainer: NSPersistentContainer
 
     init(container: NSPersistentContainer = NSPersistentContainer(name: "PokemonDataModel")) {
-        container.loadPersistentStores { _, error in
-            if let error = error as NSError? {
-                fatalError("Core Data error: \(error), \(error.userInfo)")
-            }
-            
-        }
+        persistentContainer = container
+        loadStore()
         container.viewContext.automaticallyMergesChangesFromParent = true
         container.viewContext.mergePolicy = Self.mergePolicy
-        persistentContainer = container
+    }
+
+    var isStoreLoaded: Bool {
+        !persistentContainer.persistentStoreCoordinator.persistentStores.isEmpty
+    }
+
+    /// A failure leaves the file as it was, because it holds the favorites. It can be called again.
+    func loadStore() {
+        guard !isStoreLoaded else {
+            return
+        }
+        persistentContainer.loadPersistentStores { _, error in
+            if let error {
+                Logger(subsystem: "PokedexiOS", category: "Store").error("Store failed to open: \(error)")
+            }
+        }
     }
 
     /// When an import and the user save at the same time, each one only overrides the properties it

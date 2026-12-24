@@ -178,6 +178,38 @@ final class PokemonDataImporterTests {
         #expect(throws: DecodingError.self) { try damaged.get() }
     }
 
+    @Test func storeThatCannotBeOpenedIsKeptAndCanBeRetried() async throws {
+        try await importPokemon([pokemon()])
+        let coordinator = stack.persistentContainer.persistentStoreCoordinator
+        for store in coordinator.persistentStores {
+            try coordinator.remove(store)
+        }
+        let storeURL = folder.appending(path: "Test.sqlite")
+        let backupURL = folder.appending(path: "Backup.sqlite")
+        try FileManager.default.moveItem(at: storeURL, to: backupURL)
+        let damaged = Data("This is not a database".utf8)
+        try damaged.write(to: storeURL)
+
+        let container = NSPersistentContainer(
+            name: "PokemonDataModel",
+            managedObjectModel: stack.persistentContainer.managedObjectModel
+        )
+        container.persistentStoreDescriptions = [NSPersistentStoreDescription(url: storeURL)]
+        let reopened = CoreDataStack(container: container)
+        #expect(!reopened.isStoreLoaded)
+        #expect(try Data(contentsOf: storeURL) == damaged)
+
+        try FileManager.default.removeItem(at: storeURL)
+        try FileManager.default.moveItem(at: backupURL, to: storeURL)
+        reopened.loadStore()
+        #expect(reopened.isStoreLoaded)
+        #expect(try reopened.context.count(for: Pokemon.fetchRequest()) == 1)
+
+        for store in container.persistentStoreCoordinator.persistentStores {
+            try container.persistentStoreCoordinator.remove(store)
+        }
+    }
+
     // MARK: Helpers
 
     private func importPokemon(_ pokemon: [[String: Any]]) async throws {

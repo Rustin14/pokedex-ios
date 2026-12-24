@@ -10,6 +10,8 @@
 "Favorite Pokémon" = "Pokémon favoritos";
 "Loading Pokémon…" = "Cargando Pokémon…";
 "Couldn't load Pokémon" = "No se han podido cargar los Pokémon";
+"Couldn't open the Pokédex" = "No se ha podido abrir la Pokédex";
+"Nothing has been deleted. Check that your device has free space and try again." = "No se ha borrado nada. Comprueba que el dispositivo tiene espacio libre e inténtalo de nuevo.";
 "Something went wrong. Please try again." = "Algo ha salido mal. Inténtalo de nuevo.";
 "Retry" = "Reintentar";
 "Import Again" = "Volver a importar";

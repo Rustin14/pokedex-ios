@@ -12,9 +12,11 @@ import CoreData
 struct PokedexiOSApp: App {
     let persistenceController = CoreDataStack.shared
     private let importService = PokemonImportService()
-    
+    @State private var isStoreLoaded = CoreDataStack.shared.isStoreLoaded
+
     init() {
-        guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else {
+        guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil,
+              persistenceController.isStoreLoaded else {
             return
         }
 
@@ -23,7 +25,28 @@ struct PokedexiOSApp: App {
     
     var body: some Scene {
         WindowGroup {
-            PokedexContentView(importer: importService)
+            if isStoreLoaded {
+                PokedexContentView(importer: importService)
+            } else {
+                ContentUnavailableView {
+                    Label("Couldn't open the Pokédex", systemImage: "exclamationmark.triangle")
+                } description: {
+                    Text("Nothing has been deleted. Check that your device has free space and try again.")
+                } actions: {
+                    Button("Retry", action: retryLoadingStore)
+                        .buttonStyle(.bordered)
+                        .controlSize(.large)
+                }
+            }
         }
+    }
+
+    private func retryLoadingStore() {
+        persistenceController.loadStore()
+        guard persistenceController.isStoreLoaded else {
+            return
+        }
+        importService.importIfNeeded()
+        isStoreLoaded = true
     }
 }

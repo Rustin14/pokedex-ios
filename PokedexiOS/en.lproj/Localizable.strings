@@ -10,6 +10,8 @@
 "Favorite Pokémon" = "Favorite Pokémon";
 "Loading Pokémon…" = "Loading Pokémon…";
 "Couldn't load Pokémon" = "Couldn't load Pokémon";
+"Couldn't open the Pokédex" = "Couldn't open the Pokédex";
+"Nothing has been deleted. Check that your device has free space and try again." = "Nothing has been deleted. Check that your device has free space and try again.";
 "Something went wrong. Please try again." = "Something went wrong. Please try again.";
 "Retry" = "Retry";
 "Import Again" = "Import Again";
