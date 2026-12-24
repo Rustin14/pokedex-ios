@@ -84,14 +84,10 @@ enum PokemonEgg: String, Decodable {
 // MARK: - Gender enumeration
 enum PokemonGender: String, Decodable {
     case genderless = "Genderless"
-    case the001000 = "0.0:100.0"
     case the0100 = "0:100"
     case the1000 = "100:0"
-    case the100000 = "100.0:0.0"
     case the125875 = "12.5:87.5"
-    case the250750 = "25.0:75.0"
     case the2575 = "25:75"
-    case the500500 = "50.0:50.0"
     case the5050 = "50:50"
     case the7525 = "75:25"
     case the875125 = "87.5:12.5"

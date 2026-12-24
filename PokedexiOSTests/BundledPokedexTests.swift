@@ -72,15 +72,55 @@ struct BundledPokedexTests {
         #expect(Set(pokedex.filter { $0.region == .paldea }.map(\.id)) == Set(906...1025))
     }
 
-    @Test func evolutionsMatchInBothDirections() throws {
-        let pokemonByID = Dictionary(uniqueKeysWithValues: pokedex.map { ($0.id, $0) })
-
-        for pokemon in pokedex where pokemon.id > 898 {
-            guard let previous = pokemon.evolution.prev?.first.flatMap(Int.init) else {
-                continue
+    @Test func everyPokemonHasACompleteProfile() {
+        let incomplete = pokedex.filter { pokemon in
+            let profile = pokemon.profile
+            return [profile.height, profile.weight].contains { measure in
+                (measure.split(separator: " ").first.flatMap { Double($0) } ?? 0) <= 0
             }
-            let next = try #require(pokemonByID[previous]).evolution.next ?? []
-            #expect(next.contains { $0.first == String(pokemon.id) }, "\(pokemon.id)")
+                || profile.egg?.isEmpty ?? true
+                || profile.ability.isEmpty
         }
+        #expect(incomplete.map(\.id) == [])
+    }
+
+    /// PokéAPI identifies them in lowercase and with hyphens, like "keen-eye".
+    @Test func abilitiesHaveTheirNameInsteadOfAnIdentifier() {
+        let abilities = pokedex.flatMap(\.profile.ability).compactMap(\.first)
+
+        #expect(abilities.filter { $0.contains(/-[a-z]/) } == [])
+    }
+
+    @Test func evolutionsMatchInBothDirections() {
+        var next: Set<[String]> = []
+        var previous: Set<[String]> = []
+        for pokemon in pokedex {
+            for step in pokemon.evolution.next ?? [] {
+                next.insert([String(pokemon.id)] + step)
+            }
+            if let step = pokemon.evolution.prev, let id = step.first, let method = step.last {
+                previous.insert([id, String(pokemon.id), method])
+            }
+        }
+
+        #expect(!next.isEmpty)
+        #expect(next.symmetricDifference(previous) == [])
+    }
+
+    @Test func noPokemonEvolvesIntoItself() {
+        let repeated = pokedex.filter { pokemon in
+            (pokemon.evolution.next ?? []).contains { $0.first == String(pokemon.id) }
+        }
+        #expect(repeated.map(\.id) == [])
+    }
+
+    @Test func evolutionMethodsAreNotCut() {
+        let cut = pokedex.filter { pokemon in
+            guard let method = pokemon.evolution.prev?.last else {
+                return false
+            }
+            return method.isEmpty || method.hasSuffix(" ")
+        }
+        #expect(cut.map(\.id) == [])
     }
 }
