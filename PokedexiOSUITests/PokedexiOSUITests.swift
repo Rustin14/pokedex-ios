@@ -200,6 +200,11 @@ final class PokedexiOSUITests: XCTestCase {
         // A form opens its own screen. The original Decidueye has no quadruple weakness.
         app.buttons["Hisuian Decidueye, #3"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Quadruple damage (×4)"].firstMatch.waitForExistence(timeout: 10))
+        // The form leads to the original Pokémon, which has the evolutions.
+        app.buttons["Decidueye, Grass, Ghost"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Evolutions"].firstMatch.waitForExistence(timeout: 10))
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.staticTexts["Evolutions"].firstMatch.waitForNonExistence(timeout: 10))
         goBack(to: "Pokédex", in: app)
 
         app.buttons["Filter"].firstMatch.tap()

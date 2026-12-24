@@ -19,23 +19,30 @@ struct RegionalFormsView: View {
                     RegionalFormDetail(pokemon: pokemon, formID: form.id)
                         .navigationTransition(.zoom(sourceID: form.id, in: transition))
                 } label: {
-                    row(for: form)
+                    PokemonFormRow(pokemon: pokemon, form: form)
                 }
                 .buttonStyle(.plain)
                 .matchedTransitionSource(id: form.id, in: transition)
             }
         }
     }
+}
 
-    private func row(for form: PokemonForm) -> some View {
+/// Leads to a Pokémon or to one of its regional forms.
+private struct PokemonFormRow: View {
+    @ObservedObject var pokemon: Pokemon
+    /// `nil` for the original Pokémon.
+    var form: PokemonForm?
+
+    var body: some View {
         HStack(spacing: 12) {
             PokemonArtwork(pokemon: pokemon, form: form)
                 .frame(width: 56, height: 56)
 
             VStack(alignment: .leading, spacing: 4) {
-                Text(form.localizedName())
+                Text(form?.localizedName() ?? pokemon.localizedName())
                     .font(.body.weight(.medium))
-                PokemonTypesRow(types: form.types)
+                PokemonTypesRow(types: form?.types ?? pokemon.types)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
@@ -53,11 +60,13 @@ struct RegionalFormsView: View {
     }
 }
 
-/// Types, weaknesses and resistances of a regional form.
+/// Types, weaknesses and resistances of a regional form. The rest is in the detail of the original Pokémon.
 struct RegionalFormDetail: View {
     @ObservedObject var pokemon: Pokemon
     /// An import replaces the stored forms, so the form is looked up every time.
     let formID: Int16
+
+    @Namespace private var transition
 
     var body: some View {
         if let form = pokemon.regionalForms.first(where: { $0.id == formID }) {
@@ -65,6 +74,12 @@ struct RegionalFormDetail: View {
                 VStack(alignment: .leading, spacing: 32) {
                     PokemonHeader(pokemon: pokemon, form: form, caption: Text(verbatim: "#\(pokemon.id)")) {
                         EmptyView()
+                    }
+                    DetailSection(Text("Original Pokémon")) {
+                        PokemonLink(pokemon: pokemon, namespace: transition) {
+                            PokemonFormRow(pokemon: pokemon)
+                        }
+                        .buttonStyle(.plain)
                     }
                     TypeDefenseSection(types: form.types)
                 }
