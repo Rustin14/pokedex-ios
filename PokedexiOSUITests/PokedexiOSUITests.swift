@@ -60,6 +60,44 @@ final class PokedexiOSUITests: XCTestCase {
         XCTAssertTrue(card.waitForNonExistence(timeout: 10))
     }
 
+    @MainActor
+    func testHomeFavoritesFollowTheChangesMadeInTheDetail() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+
+        // Returning from another tab makes sure that the splash screen is gone.
+        selectTab("Pokédex", in: app)
+        selectTab("Home", in: app)
+        app.buttons["Kanto, 151 Pokémon"].firstMatch.tap()
+        openBulbasaur(in: app, timeout: 60)
+
+        let add = app.buttons["Add to Favorites"].firstMatch
+        let remove = app.buttons["Remove from Favorites"].firstMatch
+        if !add.waitForExistence(timeout: 5) {
+            remove.tap()
+        }
+        add.tap()
+        XCTAssertTrue(remove.waitForExistence(timeout: 5))
+        goBack(to: "Kanto", in: app)
+        goBack(to: "Home", in: app)
+
+        // Without changing tabs, the shelf already has the new favorite.
+        openBulbasaur(in: app, timeout: 10)
+        XCTAssertTrue(remove.waitForExistence(timeout: 5))
+        remove.tap()
+        goBack(to: "Home", in: app)
+
+        let card = app.buttons["Bulbasaur, #1"].firstMatch
+        XCTAssertTrue(card.waitForNonExistence(timeout: 10))
+    }
+
+    @MainActor
+    private func goBack(to title: String, in app: XCUIApplication) {
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.navigationBars[title].firstMatch.waitForExistence(timeout: 10))
+    }
+
     /// Taps again if needed, because the splash screen swallows touches while it fades out.
     @MainActor
     private func selectTab(_ title: String, in app: XCUIApplication) {

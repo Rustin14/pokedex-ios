@@ -23,6 +23,8 @@ struct PokemonDashboardView: View {
     var body: some View {
         NavigationStack {
             content
+                // Inside the stack, it also runs on return from a detail, where favorites may have changed.
+                .onAppear(perform: viewModel.load)
                 .navigationTitle("Home")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
@@ -38,7 +40,6 @@ struct PokemonDashboardView: View {
                     }
                 }
         }
-        .onAppear(perform: viewModel.load)
         .alert("Couldn't save the change", isPresented: $viewModel.showError) {
             Button("OK", role: .cancel) {}
         } message: {
