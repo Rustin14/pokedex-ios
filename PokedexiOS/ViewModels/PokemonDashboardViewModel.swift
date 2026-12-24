@@ -50,13 +50,10 @@ final class PokemonDashboardViewModel: ObservableObject {
     }
 
     func toggleFavorite(_ pokemon: Pokemon) {
-        pokemon.isFavorite.toggle()
-
         do {
-            try pokemon.managedObjectContext?.save()
+            try pokemon.toggleFavorite()
         } catch {
             logger.error("Saving a favorite failed: \(error.localizedDescription)")
-            pokemon.isFavorite.toggle()
             showError = true
         }
         load()
