@@ -16,13 +16,24 @@ struct PokedexList: View {
 
     var body: some View {
         NavigationStack {
-            PokemonCollectionView(state: viewModel.state, onRetry: viewModel.retry) {
-                ContentUnavailableView {
-                    Label("No Pokémon available", systemImage: "rectangle.stack")
-                } actions: {
-                    Button("Import Again", action: viewModel.importAgain)
-                        .buttonStyle(.bordered)
-                        .controlSize(.large)
+            Group {
+                if let sections = viewModel.filteredSections {
+                    filteredContent(sections)
+                } else {
+                    PokemonCollectionView(state: viewModel.state, onRetry: viewModel.retry) {
+                        ContentUnavailableView {
+                            Label("No Pokémon available", systemImage: "rectangle.stack")
+                        } actions: {
+                            Button("Import Again", action: viewModel.importAgain)
+                                .buttonStyle(.bordered)
+                                .controlSize(.large)
+                        }
+                    }
+                }
+            }
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    filterMenu
                 }
             }
             .onAppear {
@@ -32,6 +43,93 @@ struct PokedexList: View {
             .navigationTitle("Pokédex")
             .searchable(text: $viewModel.searchText, prompt: "Search")
         }
+    }
+
+    private var filterMenu: some View {
+        Menu {
+            Picker("Region", selection: $viewModel.filter.region) {
+                Text("All Regions").tag(PokemonRegion?.none)
+                ForEach(PokemonRegion.allCases, id: \.self) { region in
+                    Text(LocalizedStringKey(region.rawValue)).tag(Optional(region))
+                }
+            }
+            .pickerStyle(.menu)
+
+            Picker("Game", selection: $viewModel.filter.game) {
+                Text("All Games").tag(PokemonGame?.none)
+                ForEach(PokemonGame.allCases, id: \.self) { game in
+                    Text(LocalizedStringKey(game.rawValue)).tag(Optional(game))
+                }
+            }
+            .pickerStyle(.menu)
+
+            if viewModel.filter.isActive {
+                Button("Clear Filters", systemImage: "xmark", action: clearFilters)
+            }
+        } label: {
+            Label(
+                "Filter",
+                systemImage: viewModel.filter.isActive
+                    ? "line.3.horizontal.decrease.circle.fill"
+                    : "line.3.horizontal.decrease.circle"
+            )
+        }
+        .accessibilityValue(viewModel.filter.isActive ? filterSummary : Text(verbatim: .empty))
+    }
+
+    /// The chosen game and region, like "Emerald · Kanto".
+    private var filterSummary: Text {
+        switch (viewModel.filter.game, viewModel.filter.region) {
+        case (let game?, let region?):
+            Text(LocalizedStringKey(game.rawValue)) + Text(verbatim: " · ") + Text(LocalizedStringKey(region.rawValue))
+        case (let game?, nil):
+            Text(LocalizedStringKey(game.rawValue))
+        case (nil, let region?):
+            Text(LocalizedStringKey(region.rawValue))
+        case (nil, nil):
+            Text(verbatim: .empty)
+        }
+    }
+
+    @ViewBuilder
+    private func filteredContent(_ sections: [PokedexSection]) -> some View {
+        if sections.isEmpty {
+            ContentUnavailableView {
+                Label("No matching Pokémon", systemImage: "line.3.horizontal.decrease.circle")
+            } description: {
+                filterSummary
+            } actions: {
+                Button("Clear Filters", action: clearFilters)
+                    .buttonStyle(.bordered)
+                    .controlSize(.large)
+            }
+        } else {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 24) {
+                    filterSummary
+                        .font(.headline)
+                        .foregroundStyle(.secondary)
+
+                    ForEach(sections) { section in
+                        VStack(alignment: .leading, spacing: 12) {
+                            if let title = section.title {
+                                Text(LocalizedStringKey(title))
+                                    .font(.title2.bold())
+                                    .accessibilityAddTraits(.isHeader)
+                            }
+                            PokemonGrid(listings: section.listings)
+                        }
+                    }
+                }
+                .scenePadding()
+            }
+            // Another filter starts from the top.
+            .id(viewModel.filter)
+        }
+    }
+
+    private func clearFilters() {
+        viewModel.filter = PokedexFilter()
     }
 }
 

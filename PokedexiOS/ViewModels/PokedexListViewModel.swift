@@ -16,6 +16,14 @@ class PokedexListViewModel: ObservableObject {
     @Published private(set) var state: PokemonCollectionState = .loading
     @Published var searchText: String = .empty
     @Published var showError: Bool = false
+    /// What to show instead of the content of `state` while a filter is active. Empty if nothing matches.
+    @Published private(set) var filteredSections: [PokedexSection]?
+    @Published var filter = PokedexFilter() {
+        didSet {
+            // Reading again prefetches what the filter needs.
+            fetchAllPokemons()
+        }
+    }
 
     // MARK: Properties
     private var pokemon: [Pokemon]?
@@ -83,6 +91,9 @@ class PokedexListViewModel: ObservableObject {
         let request: NSFetchRequest<Pokemon> = Pokemon.fetchRequest()
         request.sortDescriptors = [NSSortDescriptor(key: "id", ascending: true)]
         request.relationshipKeyPathsForPrefetching = ["name", "type", "images"]
+        if filter.game != nil {
+            request.relationshipKeyPathsForPrefetching? += ["pokedexEntries", "forms.images"]
+        }
 
         do {
             pokemon = try store.fetchPokemon(request)
@@ -136,5 +147,11 @@ class PokedexListViewModel: ObservableObject {
 
     private func updateState() {
         state = PokemonCollectionState(source: source, query: searchQuery)
+
+        if filter.isActive, let pokemon, !pokemon.isEmpty {
+            filteredSections = filter.sections(of: pokemon, query: searchQuery)
+        } else {
+            filteredSections = nil
+        }
     }
 }

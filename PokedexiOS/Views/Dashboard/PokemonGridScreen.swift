@@ -20,18 +20,26 @@ struct PokemonGridScreen: View {
 }
 
 struct PokemonGrid: View {
-    let pokemon: [Pokemon]
+    let listings: [PokemonListing]
     @ScaledMetric(relativeTo: .subheadline) private var minimumWidth: CGFloat = 104
     @Namespace private var transition
+
+    init(listings: [PokemonListing]) {
+        self.listings = listings
+    }
+
+    init(pokemon: [Pokemon]) {
+        listings = pokemon.map { PokemonListing(pokemon: $0) }
+    }
 
     var body: some View {
         LazyVGrid(
             columns: [GridItem(.adaptive(minimum: minimumWidth), spacing: 16, alignment: .top)],
             spacing: 20
         ) {
-            ForEach(pokemon) { pokemon in
-                PokemonLink(pokemon: pokemon, namespace: transition) {
-                    PokemonCard(pokemon: pokemon)
+            ForEach(listings) { listing in
+                PokemonLink(pokemon: listing.pokemon, namespace: transition) {
+                    PokemonCard(pokemon: listing.pokemon, form: listing.form, number: listing.number)
                 }
                 .buttonStyle(.plain)
             }

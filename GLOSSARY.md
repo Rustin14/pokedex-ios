@@ -45,7 +45,7 @@ Colección cuyo contenido se conoce y no incluye ningún Pokémon, haya o no una
 _Evitar_: Sin resultados
 
 **Sin resultados**:
-Situación en la que una colección tiene Pokémon, pero ninguno coincide con la búsqueda.
+Situación en la que una colección tiene Pokémon, pero ninguno coincide con la búsqueda o con los filtros de región y de juego.
 _Evitar_: Vacía, no disponible
 
 **Fallo de carga**:

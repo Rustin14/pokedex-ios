@@ -153,6 +153,33 @@ final class PokedexiOSUITests: XCTestCase {
     }
 
     @MainActor
+    func testPokedexIsFilteredByGame() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+
+        selectTab("Pokédex", in: app)
+        XCTAssertTrue(app.buttons["Bulbasaur, #1"].firstMatch.waitForExistence(timeout: 60))
+
+        app.buttons["Filter"].firstMatch.tap()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Game'")).firstMatch.tap()
+        let arceus = app.buttons["Legends: Arceus"].firstMatch
+        XCTAssertTrue(app.buttons["Emerald"].firstMatch.waitForExistence(timeout: 10))
+        // The latest games may be further down in the menu, which only creates the visible ones.
+        let games = app.collectionViews.containing(.button, identifier: "Emerald").firstMatch
+        for _ in 0..<5 where !(arceus.exists && arceus.isHittable) {
+            games.swipeUp()
+        }
+        arceus.tap()
+        XCTAssertTrue(app.buttons["Rowlet, #1"].firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["Hisuian Decidueye, #3"].firstMatch.exists)
+
+        app.buttons["Filter"].firstMatch.tap()
+        app.buttons["Clear Filters"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Bulbasaur, #1"].firstMatch.waitForExistence(timeout: 10))
+    }
+
+    @MainActor
     private func goBack(to title: String, in app: XCUIApplication) {
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.navigationBars[title].firstMatch.waitForExistence(timeout: 10))
