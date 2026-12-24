@@ -25,21 +25,8 @@ struct PokedexContentView: View {
                 .transition(.opacity)
                 .zIndex(1)
             } else {
-                PokedexList(viewModel: PokedexListViewModel(importer: importer))
+                PokedexTabView(importer: importer)
                     .environment(\.managedObjectContext, persistenceController.context)
-                /*TabView {
-                    Tab("Pokedex", image: "pokeBall") {
-                        
-                    }
-                    
-                    Tab("Favoritos", systemImage: "star.fill") {
-                        PokedexFavoriteList(viewModel: PokemonFavoritesViewModel())
-                    }
-                    
-                    Tab("Configuración", systemImage: "gear.circle") {
-                        PokedexConfiguration(configurationViewModel: PokedexConfigurationViewModel())
-                    }
-                }*/
             }
         }
         .preferredColorScheme(configViewModel.currentTheme)

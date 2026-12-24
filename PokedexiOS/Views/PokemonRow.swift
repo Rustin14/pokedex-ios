@@ -23,7 +23,7 @@ struct PokemonRow: View {
             }
             .frame(width: 80, height: 80)
             
-            Text(pokemon.name?.english ?? .empty)
+            Text(pokemon.localizedName())
             
             Spacer()
         }
@@ -43,7 +43,7 @@ struct PokemonRow: View {
             }
             .frame(width: 80, height: 80)
             
-            Text(pokemon.name?.english ?? .empty)
+            Text(pokemon.localizedName())
                 .font(.headline)
                 .fontDesign(.monospaced)
             

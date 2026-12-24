@@ -49,18 +49,32 @@ class PokemonDetailViewModel: ObservableObject {
         self.pokemon = pokemon
         self.context = CoreDataStack.shared.context
         observeDataImportCompletion()
-        regionMap = getRegionMapName()
+        regionMap = Self.mapUrl(forRegion: pokemon.region)
         loadImageAndCacheIt(urlString: regionMap)
     }
     
-    func getRegionMapName() -> String {
-        switch pokemon.region {
+    static func mapUrl(forRegion region: String?) -> String {
+        switch region {
         case "Kanto":
             return .kantoMapUrl
         case "Johto":
             return .johtoMapUrl
         case "Hoenn":
             return .hoennMapUrl
+        case "Sinnoh":
+            return .sinnohMapUrl
+        case "Unova":
+            return .unovaMapUrl
+        case "Kalos":
+            return .kalosMapUrl
+        case "Alola":
+            return .alolaMapUrl
+        case "Galar":
+            return .galarMapUrl
+        case "Hisui":
+            return .hisuiMapUrl
+        case "Paldea":
+            return .paldeaMapUrl
         case .none:
             return .kantoMapUrl
         case .some(_):

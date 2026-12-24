@@ -32,6 +32,59 @@ final class PokedexiOSUITests: XCTestCase {
     }
 
     @MainActor
+    func testFavoritesFollowTheChangesMadeInTheDetail() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+
+        // The first launch also imports the Pokédex.
+        selectTab("Pokédex", in: app)
+        openBulbasaur(in: app, timeout: 60)
+
+        // A previous interrupted run may have left it as a favorite.
+        let add = app.buttons["Add to Favorites"].firstMatch
+        let remove = app.buttons["Remove from Favorites"].firstMatch
+        if !add.waitForExistence(timeout: 5) {
+            remove.tap()
+        }
+        add.tap()
+        XCTAssertTrue(remove.waitForExistence(timeout: 5))
+
+        selectTab("Favorites", in: app)
+        openBulbasaur(in: app, timeout: 10)
+        XCTAssertTrue(remove.waitForExistence(timeout: 5))
+        remove.tap()
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+
+        let card = app.buttons["Bulbasaur, #1"].firstMatch
+        XCTAssertTrue(card.waitForNonExistence(timeout: 10))
+    }
+
+    /// Taps again if needed, because the splash screen swallows touches while it fades out.
+    @MainActor
+    private func selectTab(_ title: String, in app: XCUIApplication) {
+        // The glass tab bar can expose each button twice.
+        let tab = app.tabBars.buttons[title].firstMatch
+        XCTAssertTrue(tab.waitForExistence(timeout: 60))
+
+        let screen = app.navigationBars[title].firstMatch
+        for _ in 0..<3 {
+            tab.tap()
+            if screen.waitForExistence(timeout: 5) {
+                return
+            }
+        }
+        XCTFail("The \(title) tab didn't open")
+    }
+
+    @MainActor
+    private func openBulbasaur(in app: XCUIApplication, timeout: TimeInterval) {
+        let card = app.buttons["Bulbasaur, #1"].firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: timeout))
+        card.tap()
+    }
+
+    @MainActor
     func testLaunchPerformance() throws {
         if #available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 7.0, *) {
             // This measures how long it takes to launch your application.

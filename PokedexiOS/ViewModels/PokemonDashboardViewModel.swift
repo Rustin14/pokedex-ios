@@ -1,0 +1,77 @@
+//
+//  PokemonDashboardViewModel.swift
+//  PokedexiOS
+//
+
+import Combine
+import CoreData
+import Foundation
+import os
+
+@MainActor
+final class PokemonDashboardViewModel: ObservableObject {
+    enum State: Equatable {
+        case loading
+        case failed
+        case empty
+        case content(PokemonDashboard)
+    }
+
+    // MARK: Published Properties
+    @Published private(set) var state: State = .loading
+    @Published var showError: Bool = false
+
+    // MARK: Dependencies
+    private let pokedex: PokedexListViewModel
+    private let now: () -> Date
+    private let logger = Logger(subsystem: "PokedexiOS", category: "Dashboard")
+    private var cancellables: Set<AnyCancellable> = []
+
+    // MARK: Initializer
+    init(pokedex: PokedexListViewModel, now: @escaping () -> Date = Date.init) {
+        self.pokedex = pokedex
+        self.now = now
+        pokedex.$state
+            .sink { [weak self] in self?.update(with: $0) }
+            .store(in: &cancellables)
+    }
+
+    // MARK: Functions
+    func load() {
+        pokedex.fetchAllPokemons()
+    }
+
+    func retry() {
+        pokedex.retry()
+    }
+
+    func importAgain() {
+        pokedex.importAgain()
+    }
+
+    func toggleFavorite(_ pokemon: Pokemon) {
+        pokemon.isFavorite.toggle()
+
+        do {
+            try pokemon.managedObjectContext?.save()
+        } catch {
+            logger.error("Saving a favorite failed: \(error.localizedDescription)")
+            pokemon.isFavorite.toggle()
+            showError = true
+        }
+        load()
+    }
+
+    private func update(with collection: PokemonCollectionState) {
+        switch collection {
+        case .loading:
+            state = .loading
+        case .failed:
+            state = .failed
+        case .empty, .noResults:
+            state = .empty
+        case .content(let pokemon):
+            state = PokemonDashboard(pokemon: pokemon, date: now()).map(State.content) ?? .empty
+        }
+    }
+}

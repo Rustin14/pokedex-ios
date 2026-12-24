@@ -1,0 +1,70 @@
+//
+//  PokemonGridScreen.swift
+//  PokedexiOS
+//
+
+import SwiftUI
+
+/// Grid with the Pokémon of a type or a region.
+struct PokemonGridScreen: View {
+    let group: PokemonGroup
+
+    var body: some View {
+        ScrollView {
+            PokemonGrid(pokemon: group.pokemon)
+                .scenePadding()
+        }
+        .navigationTitle(LocalizedStringKey(group.id))
+        .navigationBarTitleDisplayMode(.large)
+    }
+}
+
+struct PokemonGrid: View {
+    let pokemon: [Pokemon]
+    @ScaledMetric(relativeTo: .subheadline) private var minimumWidth: CGFloat = 104
+    @Namespace private var transition
+
+    var body: some View {
+        LazyVGrid(
+            columns: [GridItem(.adaptive(minimum: minimumWidth), spacing: 16, alignment: .top)],
+            spacing: 20
+        ) {
+            ForEach(pokemon) { pokemon in
+                PokemonLink(pokemon: pokemon, namespace: transition) {
+                    PokemonCard(pokemon: pokemon)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+}
+
+/// Opens the detail of a Pokémon, growing from the place where it was tapped.
+struct PokemonLink<Label: View>: View {
+    let pokemon: Pokemon
+    let namespace: Namespace.ID
+    @ViewBuilder let label: Label
+
+    var body: some View {
+        NavigationLink {
+            PokemonDetailScreen(pokemon: pokemon)
+                .navigationTransition(.zoom(sourceID: pokemon.objectID, in: namespace))
+        } label: {
+            label
+        }
+        .matchedTransitionSource(id: pokemon.objectID, in: namespace)
+    }
+}
+
+/// Keeps the detail's view model while the screen it comes from is updated.
+private struct PokemonDetailScreen: View {
+    @StateObject private var viewModel: PokemonDetailViewModel
+
+    init(pokemon: Pokemon) {
+        _viewModel = StateObject(wrappedValue: PokemonDetailViewModel(pokemon: pokemon))
+    }
+
+    var body: some View {
+        PokemonDetail(viewModel: viewModel)
+    }
+}

@@ -61,6 +61,24 @@ final class PokemonDataImporterTests {
         #expect((renewed.evolution?.nextEvolution as? Set<NextEvolution>)?.map(\.pokemonId) == [3])
     }
 
+    @Test func importStoresSpanishTextsWhenAvailable() async throws {
+        var translated = pokemon(name: "Great Tusk")
+        translated["name"] = [
+            "english": "Great Tusk", "japanese": "", "chinese": "", "french": "", "spanish": "Colmilargo"
+        ]
+        translated["speciesSpanish"] = "Pokémon Paradoja"
+        translated["descriptionSpanish"] = "Una descripción."
+
+        try await importPokemon([translated, pokemon(id: 2)])
+
+        let all = try fetchPokemon()
+        #expect(all.map { $0.name?.spanish } == ["Colmilargo", nil])
+        #expect(all.map(\.speciesSpanish) == ["Pokémon Paradoja", nil])
+        #expect(all.map(\.pokemonDescriptionSpanish) == ["Una descripción.", nil])
+        #expect(all.first?.name?.english == "Great Tusk")
+        #expect(all.first?.species == "Seed Pokémon")
+    }
+
     @Test func repeatedImportLeavesNoDuplicatesOrOrphans() async throws {
         try await importPokemon([pokemon()])
         let expected = try countObjects()

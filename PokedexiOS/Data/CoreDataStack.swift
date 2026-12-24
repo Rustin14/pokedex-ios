@@ -128,11 +128,14 @@ class PokemonDataImporter {
         name.chinese = pokemonModel.name.chinese
         name.french = pokemonModel.name.french
         name.japanese = pokemonModel.name.japanese
+        name.spanish = pokemonModel.name.spanish
         pokemon.name = name
 
         pokemon.id = Int16(pokemonModel.id)
         pokemon.pokemonDescription = pokemonModel.description
+        pokemon.pokemonDescriptionSpanish = pokemonModel.descriptionSpanish
         pokemon.species = pokemonModel.species
+        pokemon.speciesSpanish = pokemonModel.speciesSpanish
         pokemon.weight = pokemonModel.profile.weight
         pokemon.height = pokemonModel.profile.height
         pokemon.gender = pokemonModel.profile.gender.rawValue

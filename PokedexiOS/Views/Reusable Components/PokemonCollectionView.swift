@@ -31,12 +31,9 @@ struct PokemonCollectionView<EmptyContent: View>: View {
         case .noResults(let query):
             ContentUnavailableView.search(text: query)
         case .content(let pokemon):
-            List(pokemon) { pokemon in
-                NavigationLink {
-                    PokemonDetail(viewModel: PokemonDetailViewModel(pokemon: pokemon))
-                } label: {
-                    PokemonRow(pokemon: pokemon)
-                }
+            ScrollView {
+                PokemonGrid(pokemon: pokemon)
+                    .scenePadding()
             }
         }
     }

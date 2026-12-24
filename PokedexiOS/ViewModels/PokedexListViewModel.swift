@@ -81,6 +81,7 @@ class PokedexListViewModel: ObservableObject {
     func fetchAllPokemons() {
         let request: NSFetchRequest<Pokemon> = Pokemon.fetchRequest()
         request.sortDescriptors = [NSSortDescriptor(key: "id", ascending: true)]
+        request.relationshipKeyPathsForPrefetching = ["name", "type", "images"]
         loadPokemon(with: request)
     }
 

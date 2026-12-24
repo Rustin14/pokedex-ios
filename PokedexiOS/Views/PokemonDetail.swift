@@ -10,181 +10,177 @@ import SwiftUI
 struct PokemonDetail: View {
     // MARK: Properties
     @ObservedObject var viewModel: PokemonDetailViewModel
-    
-    // MARK: States
-    @State var isFavorite: Bool = false
-    
-    init(viewModel: PokemonDetailViewModel) {
-        self.viewModel = viewModel
+
+    var body: some View {
+        PokemonDetailContent(
+            pokemon: viewModel.pokemon,
+            baseStatistics: viewModel.baseStatistics,
+            mapImage: viewModel.mapImage,
+            onToggleFavorite: viewModel.toggleFavorite
+        )
     }
-    
-    // MARK:
+}
+
+private struct PokemonDetailContent: View {
+    // MARK: Properties
+    @ObservedObject var pokemon: Pokemon
+    let baseStatistics: [PokemonDetailViewModel.Statistic]
+    let mapImage: UIImage?
+    let onToggleFavorite: () -> Void
+
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private var sectionsLayout: AnyLayout {
+        horizontalSizeClass == .regular && !dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(HStackLayout(alignment: .top, spacing: 24))
+            : AnyLayout(VStackLayout(alignment: .leading, spacing: 32))
+    }
+
     var body: some View {
         ScrollView {
-            if let mapImage: UIImage = viewModel.mapImage {
-                Image(uiImage: mapImage)
-                        .resizable()
-                        .scaledToFill()
-                        .frame(height: 275)
-                        .opacity(0.75)
-                        .padding(10)
-            } else {
-                SkeletonView(height: 275)
-            }
-            
-            CircleAsyncImage(imageUrl: viewModel.pokemon.images?.hiresURL ?? .empty)
-            
-            PokemonInformationView(
-                pokemon: viewModel.pokemon,
-                baseStatistics: viewModel.baseStatistics
-            )
-                .padding([.horizontal, .top])
-        
-            Spacer()
-        }
-        .navigationTitle(viewModel.pokemon.name?.english ?? .empty)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button(action: {
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
-                        viewModel.toggleFavorite()
-                        isFavorite = viewModel.pokemon.isFavorite
-                    }
-                }) {
-                    Image(systemName: isFavorite ? "star.fill" : "star")
-                        .foregroundStyle(isFavorite ? .red : .gray)
-                        .scaleEffect(isFavorite ? 1.2 : 1.0)
+            VStack(alignment: .leading, spacing: 32) {
+                PokemonHeader(pokemon: pokemon, caption: Text(verbatim: "#\(pokemon.id)")) {
+                    EmptyView()
                 }
-            }
-        }
-        .onAppear {
-            isFavorite = viewModel.pokemon.isFavorite
-        }
-    }
 
-}
+                Text(pokemon.localizedDescription())
+                    .font(.body)
+                    .frame(maxWidth: 640, alignment: .leading)
 
-struct CircleAsyncImage: View {
-    // MARK: Properties
-    let imageUrl: String
-    
-    // MARK: App Storage
-    @AppStorage("isDarkMode") private var isDarkMode: Bool = false
-    @AppStorage("isSystemTheme") private var isSystemTheme: Bool = false
-    @Environment(\.colorScheme) var systemColorScheme
-    
-    var body: some View {
-        AsyncImage(url: URL(string: imageUrl)) { result in
-            result.image?
-                .resizable()
-                .aspectRatio(contentMode: .fit)
-                .padding(20)
-        }
-        .frame(width: 180, height: 180)
-        .background(isSystemTheme ? (systemColorScheme == .dark ? .black : .white) : (isDarkMode ? .black : .white))
-        .clipShape(.circle)
-        .offset(y: -130)
-        .padding(.bottom, -180)
-    }
-}
+                sectionsLayout {
+                    if !baseStatistics.isEmpty {
+                        section(Text("Base Statistics")) {
+                            BaseStatisticsView(
+                                statistics: baseStatistics,
+                                color: pokemon.types.first?.color ?? .accentColor
+                            )
+                            .padding(16)
+                        }
+                    }
 
-struct PokemonInformationView: View {
-    let pokemon: Pokemon
-    let baseStatistics: [PokemonDetailViewModel.Statistic]
-    
-    var body: some View {
-        VStack(alignment: .leading) {
-            Text(pokemon.name?.english ?? .empty)
-                .font(.title)
-            
-            HStack {
-                if let types: Set<PokemonType> = pokemon.type as? Set<PokemonType> {
-                    HStack(spacing: 8) {
-                        ForEach(Array(types), id: \.self) { type in
-                            Text(type.typeName ?? .empty)
+                    if let region = pokemon.region {
+                        section(Text("Region")) {
+                            regionContent(region)
                         }
                     }
                 }
-                
-                Spacer()
-                Text(pokemon.region ?? .empty)
             }
-            .font(.subheadline)
-            .foregroundStyle(.secondary)
-            
-            Divider()
-            
-            Text(pokemon.species ?? .empty)
-                .font(.title2)
-            Text(pokemon.pokemonDescription ?? .empty)
-
-            if !baseStatistics.isEmpty {
-                Divider()
-
-                Text("Base Statistics")
-                    .font(.title)
-                    .padding(.bottom, 5)
-
-                VStack(spacing: 8) {
-                    ForEach(baseStatistics) { statistic in
-                        BaseStatisticRow(statistic: statistic)
+            .scenePadding(.horizontal)
+            .padding(.bottom, 24)
+            .background(alignment: .top) {
+                PokemonBackdrop(pokemon: pokemon)
+            }
+        }
+        .navigationTitle(pokemon.localizedName())
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(removing: .title)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                FavoriteButton(isFavorite: pokemon.isFavorite) {
+                    withAnimation {
+                        onToggleFavorite()
                     }
                 }
             }
-
         }
-        .padding()
+    }
+
+    /// The map needs a connection the first time, so the name has to stand on its own.
+    private func regionContent(_ region: String) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let mapImage {
+                Image(uiImage: mapImage)
+                    .resizable()
+                    .scaledToFit()
+                    .accessibilityHidden(true)
+            }
+            Text(LocalizedStringKey(region))
+                .font(.headline)
+                .padding(16)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func section(_ title: Text, @ViewBuilder content: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            title
+                .font(.title2.bold())
+                .accessibilityAddTraits(.isHeader)
+            content()
+                .background(.background.secondary)
+                .clipShape(.rect(cornerRadius: 20))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
-private struct BaseStatisticRow: View {
-    let statistic: PokemonDetailViewModel.Statistic
+private struct BaseStatisticsView: View {
+    let statistics: [PokemonDetailViewModel.Statistic]
+    let color: Color
 
-    private var progress: Double {
-        min(max(Double(statistic.value) / 255, 0), 1)
-    }
-
-    private var barColor: Color {
-        switch statistic.value {
-        case ..<50:
-            return .red
-        case ..<90:
-            return .orange
-        case ..<120:
-            return .yellow
-        default:
-            return .green
-        }
-    }
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(statistic.title)
-                .font(.headline)
-
-            HStack(spacing: 12) {
-                GeometryReader { geometry in
-                    ZStack(alignment: .leading) {
-                        Capsule()
-                            .fill(.secondary.opacity(0.2))
-
-                        Capsule()
-                            .fill(barColor)
-                            .frame(width: geometry.size.width * progress)
+        Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 14) {
+            ForEach(statistics) { statistic in
+                if dynamicTypeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(statistic.title)
+                        HStack(spacing: 12) {
+                            bar(for: statistic)
+                            value(of: statistic)
+                        }
+                    }
+                    .modifier(StatisticAccessibility(statistic: statistic))
+                } else {
+                    // Modifiers on a `GridRow` apply to every cell, so only the first one is read.
+                    GridRow {
+                        Text(statistic.title)
+                            .foregroundStyle(.secondary)
+                            .modifier(StatisticAccessibility(statistic: statistic))
+                        value(of: statistic)
+                            .gridColumnAlignment(.trailing)
+                            .accessibilityHidden(true)
+                        bar(for: statistic)
+                            .accessibilityHidden(true)
                     }
                 }
-                .frame(height: 10)
-                .accessibilityHidden(true)
-
-                Text(statistic.value, format: .number)
-                    .fontWeight(.semibold)
-                    .monospacedDigit()
-                    .frame(minWidth: 32, alignment: .trailing)
             }
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(statistic.title))
-        .accessibilityValue(Text(statistic.value, format: .number))
+        .font(.subheadline)
+    }
+
+    private func value(of statistic: PokemonDetailViewModel.Statistic) -> some View {
+        Text(statistic.value, format: .number)
+            .fontWeight(.semibold)
+            .monospacedDigit()
+    }
+
+    private func bar(for statistic: PokemonDetailViewModel.Statistic) -> some View {
+        let progress = min(max(Double(statistic.value) / 255, 0), 1)
+        return Capsule()
+            .fill(.quaternary)
+            .overlay(alignment: .leading) {
+                GeometryReader { geometry in
+                    Capsule()
+                        .fill(color)
+                        .frame(width: geometry.size.width * progress)
+                }
+            }
+            .frame(height: 8)
+            .frame(minWidth: 80)
+    }
+}
+
+/// Reads each statistic as a single element with its value.
+private struct StatisticAccessibility: ViewModifier {
+    let statistic: PokemonDetailViewModel.Statistic
+
+    func body(content: Content) -> some View {
+        content
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(statistic.title))
+            .accessibilityValue(Text(statistic.value, format: .number))
     }
 }

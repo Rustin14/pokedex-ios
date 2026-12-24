@@ -15,6 +15,7 @@ struct PokemonModel: Decodable, Identifiable {
     let type: [PokemonTypeEnum]
     let base: BasePoints?
     let species, description: String
+    let speciesSpanish, descriptionSpanish: String?
     let evolution: PokemonEvolution
     let profile: PokemonProfile
     let image: ImageModel
@@ -51,6 +52,7 @@ struct ImageModel: Decodable {
 // MARK: - PokemonName struct
 struct PokemonName: Decodable {
     let english, japanese, chinese, french: String
+    let spanish: String?
 }
 
 // MARK: - PokemonProfile struct
@@ -97,7 +99,7 @@ enum PokemonGender: String, Decodable {
 }
 
 // MARK: - PokemonType enumeration
-enum PokemonTypeEnum: String, Decodable {
+enum PokemonTypeEnum: String, Decodable, CaseIterable {
     case bug = "Bug"
     case dark = "Dark"
     case dragon = "Dragon"

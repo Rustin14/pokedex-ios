@@ -1,0 +1,145 @@
+//
+//  PokemonDashboardTests.swift
+//  PokedexiOSTests
+//
+
+import Combine
+import CoreData
+import Foundation
+import Testing
+@testable import PokedexiOS
+
+@MainActor
+@Suite(.serialized)
+struct PokemonDashboardTests {
+    private let context: NSManagedObjectContext
+
+    init() throws {
+        let container = NSPersistentContainer(
+            name: "PokemonDataModel",
+            managedObjectModel: CoreDataStack.shared.persistentContainer.managedObjectModel
+        )
+        let description = NSPersistentStoreDescription()
+        description.type = NSInMemoryStoreType
+        container.persistentStoreDescriptions = [description]
+
+        var loadError: Error?
+        container.loadPersistentStores { _, error in
+            loadError = error
+        }
+        if let loadError {
+            throw loadError
+        }
+        context = container.viewContext
+    }
+
+    // MARK: Content
+
+    @Test func thereIsNoDashboardWithoutPokemon() {
+        #expect(PokemonDashboard(pokemon: [], date: .now) == nil)
+    }
+
+    @Test func featuredPokemonChangesDailyButNotDuringTheDay() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "UTC"))
+        let pokemon = (1...1025).map { makePokemon(id: $0) }
+        let morning = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 22, hour: 8)))
+        let night = try #require(calendar.date(byAdding: .hour, value: 15, to: morning))
+        let nextDay = try #require(calendar.date(byAdding: .day, value: 1, to: morning))
+
+        let featured = [morning, night, nextDay].map {
+            PokemonDashboard(pokemon: pokemon, date: $0, calendar: calendar)?.featured
+        }
+
+        #expect(featured[0] == featured[1])
+        #expect(featured[0] != featured[2])
+    }
+
+    @Test func regionsFollowThePokedexOrder() throws {
+        let pokemon = [
+            makePokemon(id: 1, region: "Kanto"),
+            makePokemon(id: 2, region: "Kanto"),
+            makePokemon(id: 152, region: "Johto"),
+            makePokemon(id: 252, region: nil)
+        ]
+
+        let dashboard = try #require(PokemonDashboard(pokemon: pokemon, date: .now))
+
+        #expect(dashboard.regions.map(\.id) == ["Kanto", "Johto"])
+        #expect(dashboard.regions.map(\.pokemon.count) == [2, 1])
+    }
+
+    @Test func pokemonWithTwoTypesAppearInBoth() throws {
+        let bulbasaur = makePokemon(id: 1, types: ["Poison", "Grass"])
+        let ekans = makePokemon(id: 23, types: ["Poison"])
+
+        let dashboard = try #require(PokemonDashboard(pokemon: [bulbasaur, ekans], date: .now))
+
+        #expect(dashboard.types == [
+            PokemonGroup(id: "Grass", pokemon: [bulbasaur]),
+            PokemonGroup(id: "Poison", pokemon: [bulbasaur, ekans])
+        ])
+    }
+
+    // MARK: View model
+
+    @Test func failedImportShowsTheFailure() {
+        let viewModel = makeViewModel(status: .failed)
+
+        viewModel.load()
+
+        #expect(viewModel.state == .failed)
+    }
+
+    @Test func togglingAFavoriteSavesItAndUpdatesTheDashboard() throws {
+        let pokemon = makePokemon(id: 25)
+        try context.save()
+        let viewModel = makeViewModel(status: .completed)
+        viewModel.load()
+
+        viewModel.toggleFavorite(pokemon)
+
+        guard case .content(let dashboard) = viewModel.state else {
+            Issue.record("The dashboard has no content")
+            return
+        }
+        #expect(dashboard.favorites == [pokemon])
+        #expect(!context.hasChanges)
+        #expect(!viewModel.showError)
+    }
+
+    // MARK: Helpers
+
+    private func makeViewModel(status: PokemonImportStatus) -> PokemonDashboardViewModel {
+        PokemonDashboardViewModel(
+            pokedex: PokedexListViewModel(importer: DashboardImporterStub(status: status), store: context)
+        )
+    }
+
+    private func makePokemon(id: Int, region: String? = "Kanto", types: [String] = []) -> Pokemon {
+        let pokemon = Pokemon(context: context)
+        pokemon.id = Int16(id)
+        pokemon.region = region
+        pokemon.type = NSSet(array: types.map { name in
+            let type = PokemonType(context: context)
+            type.typeName = name
+            return type
+        })
+        return pokemon
+    }
+}
+
+@MainActor
+private final class DashboardImporterStub: PokemonImporting {
+    @Published var status: PokemonImportStatus
+
+    var statusPublisher: AnyPublisher<PokemonImportStatus, Never> {
+        $status.eraseToAnyPublisher()
+    }
+
+    init(status: PokemonImportStatus) {
+        self.status = status
+    }
+
+    func startImport() {}
+}

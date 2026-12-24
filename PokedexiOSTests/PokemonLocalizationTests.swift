@@ -1,0 +1,98 @@
+//
+//  PokemonLocalizationTests.swift
+//  PokedexiOSTests
+//
+
+import CoreData
+import Foundation
+import Testing
+@testable import PokedexiOS
+
+@Suite(.serialized)
+@MainActor
+struct PokemonLocalizationTests {
+    private let context: NSManagedObjectContext
+
+    init() {
+        context = NSManagedObjectContext(concurrencyType: .mainQueueConcurrencyType)
+        context.persistentStoreCoordinator = NSPersistentStoreCoordinator(
+            managedObjectModel: CoreDataStack.shared.persistentContainer.managedObjectModel
+        )
+    }
+
+    // MARK: Language
+
+    @Test(arguments: [
+        ("es", PokemonLanguage.spanish), ("es-MX", .spanish), ("en", .english), ("fr", .english), (nil, .english)
+    ] as [(String?, PokemonLanguage)])
+    func languageFollowsTheLocalizationOfTheApp(localization: String?, expected: PokemonLanguage) {
+        #expect(PokemonLanguage(localization: localization) == expected)
+    }
+
+    @Test func textsUseTheRequestedLanguage() {
+        let pokemon = makeGreatTusk()
+
+        #expect(pokemon.localizedName(in: .spanish) == "Colmilargo")
+        #expect(pokemon.localizedSpecies(in: .spanish) == "Pokémon Paradoja")
+        #expect(pokemon.localizedDescription(in: .spanish) == "Una descripción.")
+        #expect(pokemon.localizedName(in: .english) == "Great Tusk")
+        #expect(pokemon.localizedSpecies(in: .english) == "Paradox Pokémon")
+        #expect(pokemon.localizedDescription(in: .english) == "A description.")
+    }
+
+    @Test(arguments: [nil, ""])
+    func missingTranslationsUseEnglish(translation: String?) {
+        let pokemon = makeGreatTusk()
+        pokemon.name?.spanish = translation
+        pokemon.speciesSpanish = translation
+        pokemon.pokemonDescriptionSpanish = translation
+
+        #expect(pokemon.localizedName(in: .spanish) == "Great Tusk")
+        #expect(pokemon.localizedSpecies(in: .spanish) == "Paradox Pokémon")
+        #expect(pokemon.localizedDescription(in: .spanish) == "A description.")
+    }
+
+    @Test(arguments: ["en", "es"])
+    func everyTypeIsTranslated(localization: String) throws {
+        let path = try #require(Bundle.main.path(forResource: localization, ofType: "lproj"))
+        let bundle = try #require(Bundle(path: path))
+
+        for type in PokemonTypeEnum.allCases {
+            let text = bundle.localizedString(forKey: type.rawValue, value: "missing", table: nil)
+            #expect(text != "missing", "\(type.rawValue)")
+        }
+    }
+
+    // MARK: Search
+
+    @Test(arguments: ["Colmilargo", "great tusk", "COLMI"])
+    func searchFindsBothNames(query: String) {
+        let pokemon = makeGreatTusk()
+
+        #expect(PokemonCollectionState(source: .loaded([pokemon]), query: query) == .content([pokemon]))
+    }
+
+    @Test func searchIgnoresAccents() {
+        let pokemon = makeGreatTusk()
+        pokemon.name?.spanish = "Código Cero"
+
+        #expect(pokemon.matchesName("codigo cero"))
+        #expect(!pokemon.matchesName("Colmilargo"))
+    }
+
+    // MARK: Helpers
+
+    private func makeGreatTusk() -> Pokemon {
+        let name = Name(context: context)
+        name.english = "Great Tusk"
+        name.spanish = "Colmilargo"
+
+        let pokemon = Pokemon(context: context)
+        pokemon.name = name
+        pokemon.species = "Paradox Pokémon"
+        pokemon.speciesSpanish = "Pokémon Paradoja"
+        pokemon.pokemonDescription = "A description."
+        pokemon.pokemonDescriptionSpanish = "Una descripción."
+        return pokemon
+    }
+}

@@ -39,9 +39,7 @@ enum PokemonCollectionState: Equatable {
                 return
             }
 
-            let matches = pokemon.filter { pokemon in
-                pokemon.name?.english?.localizedCaseInsensitiveContains(query) ?? false
-            }
+            let matches = pokemon.filter { $0.matchesName(query) }
             self = matches.isEmpty ? .noResults(query: query) : .content(matches)
         }
     }
