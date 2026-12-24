@@ -10,13 +10,20 @@ import Combine
 
 class PokedexConfigurationViewModel: ObservableObject {
     // MARK: Published Properties
-    @AppStorage("isDarkMode") var isDarkMode: Bool = false {
+    @AppStorage var isDarkMode: Bool {
         didSet { objectWillChange.send() }
     }
-    @AppStorage("isSystemTheme") var isSystemTheme: Bool = false {
+    @AppStorage var isSystemTheme: Bool {
         didSet { objectWillChange.send() }
     }
     
+    init(userDefaults: UserDefaults = .standard) {
+        // Following the system wasn't the default before, so a saved mode was chosen by the user.
+        let hasChosenMode = userDefaults.object(forKey: "isDarkMode") != nil
+        _isDarkMode = AppStorage(wrappedValue: false, "isDarkMode", store: userDefaults)
+        _isSystemTheme = AppStorage(wrappedValue: !hasChosenMode, "isSystemTheme", store: userDefaults)
+    }
+
     var currentTheme: ColorScheme? {
         isSystemTheme ? nil : (isDarkMode ? .dark : .light)
     }
