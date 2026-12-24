@@ -16,8 +16,10 @@ struct PokemonDetail: View {
             pokemon: viewModel.pokemon,
             baseStatistics: viewModel.baseStatistics,
             map: viewModel.map,
+            evolutions: viewModel.evolutions,
             onToggleFavorite: viewModel.toggleFavorite,
-            onRetryMap: viewModel.loadMap
+            onRetryMap: viewModel.loadMap,
+            onRetryEvolutions: viewModel.loadEvolutions
         )
         .alert("Couldn't save the change", isPresented: $viewModel.showError) {
             Button("OK", role: .cancel) {}
@@ -32,8 +34,10 @@ private struct PokemonDetailContent: View {
     @ObservedObject var pokemon: Pokemon
     let baseStatistics: [PokemonDetailViewModel.Statistic]
     let map: PokemonDetailViewModel.RegionMap
+    let evolutions: [EvolutionStage]?
     let onToggleFavorite: () -> Void
     let onRetryMap: () -> Void
+    let onRetryEvolutions: () -> Void
 
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -55,6 +59,11 @@ private struct PokemonDetailContent: View {
                     .font(.body)
                     .frame(maxWidth: 640, alignment: .leading)
 
+                section(Text("Profile")) {
+                    PokemonProfileView(pokemon: pokemon)
+                        .padding(16)
+                }
+
                 sectionsLayout {
                     if !baseStatistics.isEmpty {
                         section(Text("Base Statistics")) {
@@ -72,6 +81,11 @@ private struct PokemonDetailContent: View {
                         }
                     }
                 }
+
+                section(Text("Evolutions")) {
+                    evolutionsContent
+                }
+                // The regional forms go here, in their own section.
             }
             .scenePadding(.horizontal)
             .padding(.bottom, 24)
@@ -90,6 +104,30 @@ private struct PokemonDetailContent: View {
                     }
                 }
             }
+        }
+    }
+
+    @ViewBuilder
+    private var evolutionsContent: some View {
+        if let evolutions {
+            if evolutions.count > 1 {
+                EvolutionLineView(stages: evolutions, current: pokemon)
+            } else {
+                Text("This Pokémon doesn't evolve.")
+                    .foregroundStyle(.secondary)
+                    .padding(16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        } else {
+            VStack(spacing: 12) {
+                Text("Couldn't load the evolutions")
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                Button("Retry", action: onRetryEvolutions)
+                    .buttonStyle(.bordered)
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity)
         }
     }
 

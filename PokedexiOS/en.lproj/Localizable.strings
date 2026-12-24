@@ -85,3 +85,13 @@
 "Double damage (×2)" = "Double damage (×2)";
 "Half damage (×½)" = "Half damage (×½)";
 "No damage (×0)" = "No damage (×0)";
+"Level %lld" = "Level %lld";
+"Evolutions" = "Evolutions";
+"This Pokémon doesn't evolve." = "This Pokémon doesn't evolve.";
+"Couldn't load the evolutions" = "Couldn't load the evolutions";
+"%@ evolves from %@. %@" = "%1$@ evolves from %2$@. %3$@";
+"Profile" = "Profile";
+"Height" = "Height";
+"Weight" = "Weight";
+"Abilities" = "Abilities";
+"Hidden ability" = "Hidden ability";
