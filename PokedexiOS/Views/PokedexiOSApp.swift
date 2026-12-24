@@ -28,15 +28,11 @@ struct PokedexiOSApp: App {
             if isStoreLoaded {
                 PokedexContentView(importer: importService)
             } else {
-                ContentUnavailableView {
-                    Label("Couldn't open the Pokédex", systemImage: "exclamationmark.triangle")
-                } description: {
-                    Text("Nothing has been deleted. Check that your device has free space and try again.")
-                } actions: {
-                    Button("Retry", action: retryLoadingStore)
-                        .buttonStyle(.bordered)
-                        .controlSize(.large)
-                }
+                LoadFailureView(
+                    title: "Couldn't open the Pokédex",
+                    message: "Nothing has been deleted. Check that your device has free space and try again.",
+                    onRetry: retryLoadingStore
+                )
             }
         }
     }

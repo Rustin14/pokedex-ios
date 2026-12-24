@@ -51,18 +51,9 @@ struct PokemonDashboardView: View {
     private var content: some View {
         switch viewModel.state {
         case .loading:
-            ProgressView("Loading Pokémon…")
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            LoadingView()
         case .failed:
-            ContentUnavailableView {
-                Label("Couldn't load Pokémon", systemImage: "exclamationmark.triangle")
-            } description: {
-                Text("Something went wrong. Please try again.")
-            } actions: {
-                Button("Retry", action: viewModel.retry)
-                    .buttonStyle(.bordered)
-                    .controlSize(.large)
-            }
+            LoadFailureView(onRetry: viewModel.retry)
         case .empty:
             ContentUnavailableView {
                 Label("No Pokémon available", systemImage: "rectangle.stack")

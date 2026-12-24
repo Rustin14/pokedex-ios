@@ -14,18 +14,9 @@ struct PokemonCollectionView<EmptyContent: View>: View {
     var body: some View {
         switch state {
         case .loading:
-            ProgressView("Loading Pokémon…")
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            LoadingView()
         case .failed:
-            ContentUnavailableView {
-                Label("Couldn't load Pokémon", systemImage: "exclamationmark.triangle")
-            } description: {
-                Text("Something went wrong. Please try again.")
-            } actions: {
-                Button("Retry", action: onRetry)
-                    .buttonStyle(.bordered)
-                    .controlSize(.large)
-            }
+            LoadFailureView(onRetry: onRetry)
         case .empty:
             emptyContent()
         case .noResults(let query):
