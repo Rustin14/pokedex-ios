@@ -20,6 +20,11 @@ struct PokemonSearchView: View {
                 .searchable(text: $viewModel.searchText, prompt: "Pokémon name")
         }
         .onAppear(perform: viewModel.load)
+        .alert("Couldn't load Pokémon", isPresented: $viewModel.showReadError) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Something went wrong. Please try again.")
+        }
     }
 
     @ViewBuilder

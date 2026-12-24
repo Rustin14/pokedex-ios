@@ -21,6 +21,7 @@ final class PokemonDashboardViewModel: ObservableObject {
     // MARK: Published Properties
     @Published private(set) var state: State = .loading
     @Published var showError: Bool = false
+    @Published var showReadError: Bool = false
 
     // MARK: Dependencies
     private let pokedex: PokedexListViewModel
@@ -38,6 +39,12 @@ final class PokemonDashboardViewModel: ObservableObject {
         self.now = now
         pokedex.$state
             .sink { [weak self] in self?.update(with: $0) }
+            .store(in: &cancellables)
+
+        // Without content, the failure is already part of the state.
+        pokedex.$showError
+            .filter { $0 }
+            .sink { [weak self] _ in self?.showReadError = true }
             .store(in: &cancellables)
 
         // Sent at midnight, or on return to the app if it was suspended, to change the featured Pokémon.

@@ -16,6 +16,7 @@ final class PokemonSearchViewModel: ObservableObject {
 
     // MARK: Published Properties
     @Published private(set) var state: State = .collection(.loading)
+    @Published var showReadError: Bool = false
     @Published var searchText: String = .empty {
         didSet {
             pokedex.searchText = searchText
@@ -31,6 +32,12 @@ final class PokemonSearchViewModel: ObservableObject {
         self.pokedex = pokedex
         pokedex.$state
             .sink { [weak self] in self?.update(with: $0) }
+            .store(in: &cancellables)
+
+        // Without content, the failure is already part of the state.
+        pokedex.$showError
+            .filter { $0 }
+            .sink { [weak self] _ in self?.showReadError = true }
             .store(in: &cancellables)
     }
 

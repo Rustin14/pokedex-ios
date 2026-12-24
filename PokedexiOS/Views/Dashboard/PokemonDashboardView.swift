@@ -40,6 +40,11 @@ struct PokemonDashboardView: View {
                     }
                 }
         }
+        .alert("Couldn't load Pokémon", isPresented: $viewModel.showReadError) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Something went wrong. Please try again.")
+        }
         .alert("Couldn't save the change", isPresented: $viewModel.showError) {
             Button("OK", role: .cancel) {}
         } message: {

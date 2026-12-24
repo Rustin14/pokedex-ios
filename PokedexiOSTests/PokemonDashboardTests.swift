@@ -127,6 +127,36 @@ struct PokemonDashboardTests {
         #expect(viewModel.state.dashboard?.featured != before)
     }
 
+    // MARK: Failed reads
+
+    @Test func aFailedReadWithContentIsReportedAndKeepsTheContent() {
+        _ = makePokemon(id: 1, types: ["Grass"])
+        let store = UnreliableStore(context: context)
+        let importer = DashboardImporterStub(status: .completed)
+        let home = PokemonDashboardViewModel(pokedex: PokedexListViewModel(importer: importer, store: store))
+        let search = PokemonSearchViewModel(pokedex: PokedexListViewModel(importer: importer, store: store))
+        home.load()
+        search.load()
+        let homeState = home.state
+        let searchState = search.state
+        #expect(!home.showReadError)
+        #expect(!search.showReadError)
+
+        store.fails = true
+        for _ in 1...2 {
+            // The second time checks that it is also reported after closing the first alert.
+            home.showReadError = false
+            search.showReadError = false
+            home.load()
+            search.load()
+
+            #expect(home.showReadError)
+            #expect(search.showReadError)
+        }
+        #expect(home.state == homeState)
+        #expect(search.state == searchState)
+    }
+
     // MARK: Failed saves
 
     @Test func aFavoriteThatCannotBeSavedStaysAsItWas() {
@@ -207,6 +237,24 @@ private extension PokemonDashboardViewModel.State {
         }
         return dashboard
     }
+}
+
+private final class UnreliableStore: PokemonFetching {
+    var fails = false
+    private let context: NSManagedObjectContext
+
+    init(context: NSManagedObjectContext) {
+        self.context = context
+    }
+
+    func fetchPokemon(_ request: NSFetchRequest<Pokemon>) throws -> [Pokemon] {
+        if fails {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        return try context.fetch(request)
+    }
+
+    func refreshAllObjects() {}
 }
 
 private final class FailingContext: NSManagedObjectContext, @unchecked Sendable {
