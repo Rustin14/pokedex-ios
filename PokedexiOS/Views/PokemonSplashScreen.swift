@@ -9,16 +9,10 @@ import SwiftUI
 
 struct SplashView: View {
     // MARK: View Properties
-    @State private var scale: CGFloat = 1
-    @State private var rotationAngle: Double = 90
+    @State private var rotationAngle: Double = 0
     @State private var opacity: Double = 1
     @State private var circleOpacity: Double = 0
     @State private var circleScale: Double = 0
-    
-    // MARK: Theme Properties
-    @AppStorage("isDarkMode") private var isDarkMode: Bool = false
-    @AppStorage("isSystemTheme") private var isSystemTheme: Bool = false
-    @Environment(\.colorScheme) var systemColorScheme
     
     var onAnimationComplete: () -> Void // Callback
     
@@ -44,7 +38,6 @@ struct SplashView: View {
                 )
                 .zIndex(1)
         }
-        .background(isSystemTheme ? (systemColorScheme == .dark ? .black : .white) : (isDarkMode ? .black : .white))
         .ignoresSafeArea()
         .onAppear {
             animateSequence()
@@ -52,28 +45,16 @@ struct SplashView: View {
     }
     
     private func animateSequence() {
-        // Rotation Phase
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-            withAnimation(
-                .easeInOut(duration: 0.5)
-                .repeatForever(autoreverses: true)
-            ) {
-                rotationAngle = 720
-            }
-        }
-            
-        // Fade Out
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
-            withAnimation(.easeIn(duration: 1)) {
+        withAnimation(.easeInOut(duration: 0.6)) {
+            rotationAngle = 360
+        } completion: {
+            withAnimation(.easeIn(duration: 0.4)) {
                 opacity = 0
                 circleScale = 32
                 circleOpacity = 1
-            }
-        }
-            
-        // Callback notify
-        DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) {
+            } completion: {
                 onAnimationComplete()
             }
         }
+    }
 }

@@ -12,7 +12,7 @@ struct PokedexContentView: View {
     let importer: PokemonImporting
     @Environment(\.colorScheme) var systemColorScheme
     @StateObject var configViewModel: PokedexConfigurationViewModel = PokedexConfigurationViewModel()
-    @State private var showingSplash: Bool = true
+    @State private var showingSplash: Bool = !UIAccessibility.isReduceMotionEnabled
 
     var body: some View {
         ZStack {
