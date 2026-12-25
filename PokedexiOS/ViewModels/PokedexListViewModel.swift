@@ -18,6 +18,8 @@ class PokedexListViewModel: ObservableObject {
     @Published var showError: Bool = false
     /// What to show instead of the content of `state` while a filter is active. Empty if nothing matches.
     @Published private(set) var filteredSections: [PokedexSection]?
+    /// The same as `filteredSections`, but without the search. Empty without a game.
+    @Published private(set) var gameSections: [PokedexSection] = []
     @Published var filter: PokedexFilter {
         didSet {
             // Reading again prefetches what the filter needs.
@@ -104,6 +106,7 @@ class PokedexListViewModel: ObservableObject {
                 showError = true
             }
         }
+        gameSections = filter.game == nil ? [] : filter.sections(of: pokemon ?? [], query: .empty)
         updateState()
     }
 

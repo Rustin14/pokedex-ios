@@ -9,6 +9,7 @@ import SwiftUI
 struct GameCapturesView: View {
     @StateObject private var captures: GameCapturesViewModel
     @StateObject private var pokedex: PokedexListViewModel
+    @State private var showsProgress = false
 
     init(
         captures: @autoclosure @escaping @MainActor () -> GameCapturesViewModel,
@@ -56,25 +57,35 @@ struct GameCapturesView: View {
                     }
                 }
             } header: {
-                VStack(alignment: .leading, spacing: 8) {
-                    if let title = section.title {
-                        Text(LocalizedStringKey(title))
-                            .font(.headline)
-                    }
-                    CaughtProgressView(
-                        caught: section.pokedexIDs.intersection(caught).count,
-                        total: section.pokedexIDs.count
-                    )
+                if let title = section.title {
+                    Text(LocalizedStringKey(title))
+                        .font(.headline)
                 }
             }
         }
         .listStyle(.plain)
+        // The last rows can be scrolled above the progress button.
+        .contentMargins(.bottom, 96, for: .scrollContent)
         // The other Pokédex starts from the top.
         .id(pokedex.filter)
         .overlay {
             if sections.isEmpty {
                 ContentUnavailableView.search(text: pokedex.searchText)
             }
+        }
+        .overlay(alignment: .bottomTrailing) {
+            CaptureProgressButton(progress: CaptureProgress(of: pokedex.gameSections, caught: caught)) {
+                showsProgress = true
+            }
+            .scenePadding()
+        }
+        .sheet(isPresented: $showsProgress) {
+            CaptureProgressCard(
+                game: captures.game,
+                isNational: pokedex.filter.isNational,
+                sections: pokedex.gameSections,
+                caught: caught
+            )
         }
         .safeAreaInset(edge: .top, spacing: 0) {
             if captures.game.lastNationalNumber != nil {
@@ -105,10 +116,6 @@ private struct CaptureRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 12) {
-                Image(systemName: isCaught ? "checkmark.square.fill" : "square")
-                    .font(.title2)
-                    .foregroundStyle(isCaught ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-                    .contentTransition(.symbolEffect(.replace))
                 PokemonArtwork(pokemon: listing.pokemon, form: listing.form)
                     .frame(width: 48, height: 48)
                 // With large text, the name needs the whole width.
@@ -116,31 +123,26 @@ private struct CaptureRow: View {
                     ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout(spacing: 12))
                 texts {
                     Text(verbatim: "#\(listing.number)")
-                        .foregroundStyle(.secondary)
+                        // Gray isn't legible enough over the green.
+                        .foregroundStyle(isCaught ? .primary : .secondary)
                         .monospacedDigit()
                     Text(name)
                 }
                 Spacer(minLength: 0)
+                if isCaught {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.title2)
+                        .foregroundStyle(.white, Color(red: 0.08, green: 0.5, blue: 0.24))
+                        .transition(.scale.combined(with: .opacity))
+                }
             }
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
+        .listRowBackground(isCaught ? Color.green.opacity(0.35) : Color.clear)
+        .animation(.snappy, value: isCaught)
         .sensoryFeedback(.selection, trigger: isCaught)
         .accessibilityLabel(isCaught ? Text("Remove \(name) from caught") : Text("Mark \(name) as caught"))
         .accessibilityValue(Text(verbatim: "#\(listing.number)"))
-    }
-}
-
-/// How much of the Pokédex of a game is complete, like "120 of 202 caught".
-private struct CaughtProgressView: View {
-    let caught: Int
-    let total: Int
-
-    var body: some View {
-        ProgressView(value: Double(caught), total: Double(total)) {
-            Text("\(caught) of \(total) caught")
-                .font(.subheadline)
-                .monospacedDigit()
-        }
     }
 }

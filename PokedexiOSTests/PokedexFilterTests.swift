@@ -79,7 +79,7 @@ struct PokedexFilterTests {
             #expect(national.count == 1)
             #expect(national.first?.listings.map(\.number) == Array(1...last))
             // Nothing marked in its own Pokédex is missing from the national one.
-            #expect(own.allSatisfy { $0.pokedexIDs.isSubset(of: national.first?.pokedexIDs ?? []) }, "\(game)")
+            #expect(own.flatMap(\.listings).allSatisfy { $0.id <= last }, "\(game)")
         }
 
         // The rest keep their own.
@@ -177,12 +177,32 @@ struct PokedexFilterTests {
         #expect(try context.caughtPokemon(in: .emerald).isEmpty)
     }
 
-    @Test func theProgressCountsTheWholePokedexOfTheGame() throws {
-        let sections = PokedexFilter(region: .kanto, game: .emerald).sections(of: pokemon, query: "pikachu")
+    @Test func theProgressCountsTheWholePokedexDuringASearch() async throws {
+        let viewModel = PokedexListViewModel(
+            importer: CompletedImporter(), store: context, filter: PokedexFilter(game: .emerald), searchDebounce: .zero
+        )
+        viewModel.fetchAllPokemons()
+        viewModel.searchText = "pikachu"
+        for await sections in viewModel.$filteredSections.values where sections?.first?.listings.count == 1 {
+            break
+        }
 
-        let section = try #require(sections.first)
-        #expect(section.listings.count == 1)
-        #expect(section.pokedexIDs.count == 202)
+        // Bulbasaur isn't in this Pokédex.
+        let progress = CaptureProgress(of: viewModel.gameSections, caught: [25, 252, 1])
+        #expect(progress.caught == 2)
+        #expect(progress.total == 202)
+    }
+
+    @Test func aPokemonInSeveralPokedexCountsOnceAndOnlyACompleteOneIs100Percent() {
+        let sections = PokedexFilter(game: .scarletViolet).sections(of: pokemon, query: "")
+        let ids = Set(sections.flatMap(\.listings).map(\.id))
+
+        let complete = CaptureProgress(of: sections, caught: ids)
+        #expect(complete.total == ids.count)
+        #expect(complete.total < sections.map(\.listings.count).reduce(0, +))
+        #expect(complete.percentage.contains("100"))
+        #expect(CaptureProgress(of: sections, caught: ids.subtracting([25])).percentage.contains("99"))
+        #expect(CaptureProgress(of: [], caught: []).fraction == 0)
     }
 
     @Test func aCaughtPokemonThatCannotBeSavedStaysAsItWas() {

@@ -123,3 +123,9 @@
 "Captures" = "Capturas";
 "Original" = "Original";
 "National" = "Nacional";
+"Progress" = "Progreso";
+"Original Pokédex" = "Pokédex original";
+"National Pokédex" = "Pokédex nacional";
+"of %lld caught" = "de %lld capturados";
+"Left to catch: %lld" = "Por capturar: %lld";
+"You've caught them all!" = "¡Los tienes todos!";

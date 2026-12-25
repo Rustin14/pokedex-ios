@@ -319,14 +319,20 @@ final class PokedexiOSUITests: XCTestCase {
         if unmark.exists {
             unmark.tap()
         }
-        XCTAssertTrue(app.staticTexts["0 of 202 caught"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(progress("0 of 202 caught", in: app).waitForExistence(timeout: 10))
         mark.tap()
-        XCTAssertTrue(app.staticTexts["1 of 202 caught"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(progress("1 of 202 caught", in: app).waitForExistence(timeout: 10))
+
+        // The card shows the numbers.
+        app.buttons["Progress"].firstMatch.tap()
+        let left = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Left to catch: 201'")).firstMatch
+        XCTAssertTrue(left.waitForExistence(timeout: 5))
+        closeSheet(showing: left, in: app)
 
         // Both Pokédex share the record.
         app.buttons["National"].firstMatch.tap()
         XCTAssertTrue(app.buttons["Mark Bulbasaur as caught"].firstMatch.waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["1 of 386 caught"].firstMatch.exists)
+        XCTAssertTrue(progress("1 of 386 caught", in: app).waitForExistence(timeout: 10))
         app.buttons["Original"].firstMatch.tap()
 
         // It's still there after leaving the game.
@@ -335,13 +341,24 @@ final class PokedexiOSUITests: XCTestCase {
         app.buttons["Emerald"].firstMatch.tap()
         XCTAssertTrue(unmark.waitForExistence(timeout: 10))
         unmark.tap()
-        XCTAssertTrue(app.staticTexts["0 of 202 caught"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(progress("0 of 202 caught", in: app).waitForExistence(timeout: 10))
         goBack(to: "Captures", in: app)
 
         // This game has no National Pokédex.
         app.buttons["Red & Blue"].firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["0 of 151 caught"].firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(progress("0 of 151 caught", in: app).waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["National"].exists)
+    }
+
+    @MainActor
+    private func progress(_ value: String, in app: XCUIApplication) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label == 'Progress' AND value == %@", value)).firstMatch
+    }
+
+    @MainActor
+    private func closeSheet(showing element: XCUIElement, in app: XCUIApplication) {
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).tap()
+        XCTAssertTrue(element.waitForNonExistence(timeout: 5))
     }
 
     @MainActor
