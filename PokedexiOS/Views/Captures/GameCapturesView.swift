@@ -77,15 +77,15 @@ struct GameCapturesView: View {
             CaptureProgressButton(progress: CaptureProgress(of: pokedex.gameSections, caught: caught)) {
                 showsProgress = true
             }
+            .popover(isPresented: $showsProgress, arrowEdge: .bottom) {
+                CaptureProgressCard(
+                    game: captures.game,
+                    isNational: pokedex.filter.isNational,
+                    sections: pokedex.gameSections,
+                    caught: caught
+                )
+            }
             .scenePadding()
-        }
-        .sheet(isPresented: $showsProgress) {
-            CaptureProgressCard(
-                game: captures.game,
-                isNational: pokedex.filter.isNational,
-                sections: pokedex.gameSections,
-                caught: caught
-            )
         }
         .safeAreaInset(edge: .top, spacing: 0) {
             if captures.game.lastNationalNumber != nil {

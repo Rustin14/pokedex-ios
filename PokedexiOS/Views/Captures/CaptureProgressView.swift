@@ -71,6 +71,9 @@ struct CaptureProgressCard: View {
     @State private var height: CGFloat = 300
     @ScaledMetric(relativeTo: .largeTitle) private var countSize: CGFloat = 56
 
+    /// The secondary style is too faint in a popover.
+    private let detailColor = Color.primary.opacity(0.65)
+
     private var progress: CaptureProgress {
         CaptureProgress(of: sections, caught: caught)
     }
@@ -85,16 +88,13 @@ struct CaptureProgressCard: View {
                 }
             }
             .padding(24)
-            .padding(.top, 8)
             .onGeometryChange(for: CGFloat.self, of: \.size.height) { height = $0 }
         }
         .scrollBounceBehavior(.basedOnSize)
-        .frame(idealWidth: 420, idealHeight: height)
-        .presentationSizing(.fitted)
-        .presentationDetents([.height(height)])
-        .presentationDragIndicator(.visible)
+        .frame(idealWidth: 360, idealHeight: height)
+        .presentationCompactAdaptation(.popover)
         // The green rows behind would make the gray texts hard to read.
-        .presentationBackground(.background)
+        .presentationBackground(Color(.secondarySystemGroupedBackground))
     }
 
     private var header: some View {
@@ -105,7 +105,7 @@ struct CaptureProgressCard: View {
                     .font(.headline)
                 Text(isNational ? "National Pokédex" : "Original Pokédex")
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(detailColor)
             }
             Spacer(minLength: 0)
             Text(progress.percentage)
@@ -125,7 +125,7 @@ struct CaptureProgressCard: View {
                     .font(.system(size: countSize, weight: .heavy, design: .rounded))
                 Text("of \(progress.total) caught")
                     .font(.title3)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(detailColor)
             }
             Group {
                 if progress.caught == progress.total {
@@ -134,7 +134,7 @@ struct CaptureProgressCard: View {
                     Text("Left to catch: \(progress.total - progress.caught)")
                 }
             }
-            .foregroundStyle(.secondary)
+            .foregroundStyle(detailColor)
         }
         .accessibilityElement(children: .combine)
     }
@@ -143,7 +143,7 @@ struct CaptureProgressCard: View {
         VStack(spacing: 10) {
             HStack {
                 Text(LocalizedStringKey(title))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(detailColor)
                 Spacer()
                 Text(verbatim: "\(progress.caught) / \(progress.total)")
                     .fontWeight(.semibold)
