@@ -20,6 +20,13 @@ struct PokedexList: View {
             Group {
                 if let sections = viewModel.filteredSections {
                     filteredContent(sections)
+                        .safeAreaInset(edge: .top, alignment: .leading) {
+                            // On iPad, the tab bar leaves no room for them in the toolbar.
+                            if sizeClass == .regular {
+                                activeFilters
+                                    .scenePadding(.horizontal)
+                            }
+                        }
                 } else {
                     PokemonCollectionView(state: viewModel.state, onRetry: viewModel.retry) {
                         EmptyPokedexView(onImport: viewModel.importAgain)
@@ -27,14 +34,11 @@ struct PokedexList: View {
                 }
             }
             .toolbar {
-                if viewModel.filter.isActive {
+                if viewModel.filter.isActive, sizeClass != .regular {
                     activeFiltersItem
                     // Leaves the room of the small title, shown while scrolling, to the filters.
-                    // On iPad, the tab bar is already there, and this would add a row that hides the large title.
-                    if sizeClass != .regular {
-                        ToolbarItem(placement: .principal) {
-                            Color.clear.frame(width: 0, height: 0).accessibilityHidden(true)
-                        }
+                    ToolbarItem(placement: .principal) {
+                        Color.clear.frame(width: 0, height: 0).accessibilityHidden(true)
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
@@ -55,15 +59,21 @@ struct PokedexList: View {
     private var activeFiltersItem: some ToolbarContent {
         if #available(iOS 26.0, *) {
             ToolbarItem(placement: .topBarLeading) {
-                activeFilters
+                toolbarFilters
             }
             // Each button already has its own glass.
             .sharedBackgroundVisibility(.hidden)
         } else {
             ToolbarItem(placement: .topBarLeading) {
-                activeFilters
+                toolbarFilters
             }
         }
+    }
+
+    private var toolbarFilters: some View {
+        activeFilters
+            // The toolbar hides the names if the width is flexible, and moves every button to a menu if it doesn't fit.
+            .frame(width: 270, alignment: .leading)
     }
 
     private var activeFilters: some View {
@@ -77,9 +87,6 @@ struct PokedexList: View {
                     .layoutPriority(1)
             }
         }
-        // The toolbar hides the names if the width is flexible, and moves every button to a menu if it doesn't fit.
-        // On iPad, the tab bar takes the center of the same row.
-        .frame(width: sizeClass == .regular ? 170 : 270, alignment: .leading)
     }
 
     private func activeFilterButton(_ title: String, onRemove: @escaping () -> Void) -> some View {
