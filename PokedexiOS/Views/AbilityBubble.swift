@@ -5,11 +5,11 @@
 
 import SwiftUI
 
-/// The chosen ability and where the list is, so the bubble can be drawn over the whole screen instead of being clipped by its card.
+/// The chosen ability and where its name is, so the bubble can be drawn over the whole screen instead of being clipped by its card.
 struct SelectedAbilityKey: PreferenceKey {
     struct Selection {
         let ability: PokemonAbility
-        let listBounds: Anchor<CGRect>
+        let bounds: Anchor<CGRect>
     }
 
     static var defaultValue: Selection? { nil }
@@ -19,15 +19,15 @@ struct SelectedAbilityKey: PreferenceKey {
     }
 }
 
-/// Description of an ability. It goes above the whole list, so the other abilities can still be tapped.
+/// Description of an ability. It goes right above its name, over any previous ability.
 ///
 /// A popover isn't used because, while it is open, the first tap on another ability only closes it.
 struct AbilityBubble: View {
-    let ability: PokemonAbility
-    /// Frame of the list inside the container.
+    let description: String
+    /// Frame of the name inside the container.
     let source: CGRect
     let containerWidth: CGFloat
-    /// Called if there is no room for the bubble between the top of the screen and the list.
+    /// Called if there is no room for the bubble between the top of the screen and the name.
     let onCovered: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -43,15 +43,11 @@ struct AbilityBubble: View {
 
     var body: some View {
         VStack(alignment: isTrailing ? .trailing : .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(ability.name)
-                    .fontWeight(.semibold)
-                Text(ability.description)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .font(.subheadline)
-            .padding(14)
-            .background(.background.tertiary, in: .rect(cornerRadius: 16))
+            Text(description)
+                .font(.subheadline)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(14)
+                .background(.background.tertiary, in: .rect(cornerRadius: 16))
             BubbleArrow()
                 .fill(.background.tertiary)
                 .frame(width: arrowSize.width, height: arrowSize.height)

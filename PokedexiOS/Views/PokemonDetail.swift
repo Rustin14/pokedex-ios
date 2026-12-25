@@ -108,8 +108,8 @@ private struct PokemonDetailContent: View {
                 GeometryReader { geometry in
                     if let selection {
                         AbilityBubble(
-                            ability: selection.ability,
-                            source: geometry[selection.listBounds],
+                            description: selection.ability.description,
+                            source: geometry[selection.bounds],
                             containerWidth: geometry.size.width
                         ) {
                             withAnimation {
