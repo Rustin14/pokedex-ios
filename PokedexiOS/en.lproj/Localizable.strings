@@ -120,3 +120,6 @@
 "Mark %@ as caught" = "Mark %@ as caught";
 "Remove %@ from caught" = "Remove %@ from caught";
 "Removes the filter" = "Removes the filter";
+"Captures" = "Captures";
+"Original" = "Original";
+"National" = "National";

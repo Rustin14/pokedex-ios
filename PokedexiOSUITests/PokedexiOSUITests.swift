@@ -275,17 +275,8 @@ final class PokedexiOSUITests: XCTestCase {
         }
         arceus.tap()
         XCTAssertTrue(app.buttons["Rowlet, #1"].firstMatch.waitForExistence(timeout: 10))
-        // A previous interrupted run may have left it as caught.
-        let mark = app.buttons["Mark Rowlet as caught"].firstMatch
-        let unmark = app.buttons["Remove Rowlet from caught"].firstMatch
-        if unmark.exists {
-            unmark.tap()
-        }
-        XCTAssertTrue(app.staticTexts["0 of 242 caught"].firstMatch.waitForExistence(timeout: 5))
-        mark.tap()
-        XCTAssertTrue(app.staticTexts["1 of 242 caught"].firstMatch.waitForExistence(timeout: 5))
-        unmark.tap()
-        XCTAssertTrue(app.staticTexts["0 of 242 caught"].firstMatch.waitForExistence(timeout: 5))
+        // They are only marked in Captures.
+        XCTAssertFalse(app.buttons["Mark Rowlet as caught"].exists)
         // A form opens its own screen. The original Decidueye has no quadruple weakness.
         app.buttons["Hisuian Decidueye, #3"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Quadruple damage (×4)"].firstMatch.waitForExistence(timeout: 10))
@@ -308,6 +299,48 @@ final class PokedexiOSUITests: XCTestCase {
         arceus.tap()
         XCTAssertTrue(app.buttons["Bulbasaur, #1"].firstMatch.waitForExistence(timeout: 10))
         XCTAssertFalse(arceus.exists)
+    }
+
+    @MainActor
+    func testCapturesAreMarkedInEachGame() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+
+        selectTab("Captures", in: app)
+        app.buttons["Emerald"].firstMatch.tap()
+
+        // The first launch also imports the Pokédex.
+        let mark = app.buttons["Mark Treecko as caught"].firstMatch
+        let unmark = app.buttons["Remove Treecko from caught"].firstMatch
+        XCTAssertTrue(mark.waitForExistence(timeout: 60) || unmark.exists)
+        // A previous interrupted run may have left it as caught.
+        if unmark.exists {
+            unmark.tap()
+        }
+        XCTAssertTrue(app.staticTexts["0 of 202 caught"].firstMatch.waitForExistence(timeout: 5))
+        mark.tap()
+        XCTAssertTrue(app.staticTexts["1 of 202 caught"].firstMatch.waitForExistence(timeout: 5))
+
+        // Both Pokédex share the record.
+        app.buttons["National"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Mark Bulbasaur as caught"].firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["1 of 386 caught"].firstMatch.exists)
+        app.buttons["Original"].firstMatch.tap()
+
+        // It's still there after leaving the game.
+        XCTAssertTrue(unmark.waitForExistence(timeout: 10))
+        goBack(to: "Captures", in: app)
+        app.buttons["Emerald"].firstMatch.tap()
+        XCTAssertTrue(unmark.waitForExistence(timeout: 10))
+        unmark.tap()
+        XCTAssertTrue(app.staticTexts["0 of 202 caught"].firstMatch.waitForExistence(timeout: 5))
+        goBack(to: "Captures", in: app)
+
+        // This game has no National Pokédex.
+        app.buttons["Red & Blue"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["0 of 151 caught"].firstMatch.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["National"].exists)
     }
 
     @MainActor

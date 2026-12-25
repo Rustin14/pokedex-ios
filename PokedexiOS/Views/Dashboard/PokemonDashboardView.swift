@@ -56,13 +56,7 @@ struct PokemonDashboardView: View {
         case .failed:
             LoadFailureView(onRetry: viewModel.retry)
         case .empty:
-            ContentUnavailableView {
-                Label("No Pokémon available", systemImage: "rectangle.stack")
-            } actions: {
-                Button("Import Again", action: viewModel.importAgain)
-                    .buttonStyle(.bordered)
-                    .controlSize(.large)
-            }
+            EmptyPokedexView(onImport: viewModel.importAgain)
         case .content(let dashboard):
             scrollContent(for: dashboard)
         }

@@ -9,6 +9,8 @@ import Foundation
 struct PokedexFilter: Hashable {
     var region: PokemonRegion?
     var game: PokemonGame?
+    /// Uses the National Pokédex of the game, if it has one, instead of its own.
+    var isNational = false
 
     var isActive: Bool {
         region != nil || game != nil
@@ -16,7 +18,9 @@ struct PokedexFilter: Hashable {
 
     /// One section for each Pokédex of the game, in its order, or a single one without a game. Those without matches are left out.
     func sections(of pokemon: [Pokemon], query: String) -> [PokedexSection] {
-        let sections = if let game {
+        let sections = if isNational, let last = game?.lastNationalNumber {
+            [nationalSection(of: pokemon.filter { $0.id <= last })]
+        } else if let game {
             game.pokedexes.map { pokedex in
                 let listings = pokemon.compactMap { $0.listing(in: pokedex) }.sorted { $0.number < $1.number }
                 return PokedexSection(
@@ -40,6 +44,10 @@ struct PokedexFilter: Hashable {
                 )
             }
             .filter { !$0.listings.isEmpty }
+    }
+
+    private func nationalSection(of pokemon: [Pokemon]) -> PokedexSection {
+        PokedexSection(title: nil, pokedexIDs: Set(pokemon.map(\.id)), listings: pokemon.map { PokemonListing(pokemon: $0) })
     }
 }
 

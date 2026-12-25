@@ -9,6 +9,7 @@ A native SwiftUI app for iPhone and iPad to browse all 1025 Pokémon and keep yo
 - **Home**: Pokémon of the day, favorites, regions and types
 - **Type chart**: Strengths and weaknesses of each type, attacking and defending
 - **Search**: Find a Pokémon in the Pokédex by its English or Spanish name
+- **Captures**: Mark the Pokémon you have caught in each game, with its own Pokédex or the national one
 - **Favorites**: Saved on the device and kept when the app is updated
 - **Appearance**: Follows the system theme, or a light or dark mode of your choice
 - **Liquid Glass**: Used on iOS 26 and later

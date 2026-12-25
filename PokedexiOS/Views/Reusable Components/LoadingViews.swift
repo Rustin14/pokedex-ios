@@ -29,3 +29,17 @@ struct LoadFailureView: View {
         }
     }
 }
+
+struct EmptyPokedexView: View {
+    let onImport: () -> Void
+
+    var body: some View {
+        ContentUnavailableView {
+            Label("No Pokémon available", systemImage: "rectangle.stack")
+        } actions: {
+            Button("Import Again", action: onImport)
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+        }
+    }
+}

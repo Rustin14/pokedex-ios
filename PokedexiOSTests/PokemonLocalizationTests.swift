@@ -71,6 +71,8 @@ struct PokemonLocalizationTests {
         for game in PokemonGame.allCases {
             let text = bundle.localizedString(forKey: game.rawValue, value: "missing", table: nil)
             #expect(text != "missing", "\(game.rawValue)")
+            let initials = bundle.localizedString(forKey: game.rawValue, value: "missing", table: "GameInitials")
+            #expect(initials.count <= 4, "\(game.rawValue)")
         }
     }
 

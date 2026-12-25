@@ -21,16 +21,11 @@ struct PokemonGridScreen: View {
 
 struct PokemonGrid: View {
     let listings: [PokemonListing]
-    /// Those caught in a game. `nil` hides the buttons to mark them.
-    var caught: Set<Int16>?
-    var onToggleCaught: (Int16) -> Void = { _ in }
     @ScaledMetric(relativeTo: .subheadline) private var minimumWidth: CGFloat = 104
     @Namespace private var transition
 
-    init(listings: [PokemonListing], caught: Set<Int16>?, onToggleCaught: @escaping (Int16) -> Void) {
+    init(listings: [PokemonListing]) {
         self.listings = listings
-        self.caught = caught
-        self.onToggleCaught = onToggleCaught
     }
 
     init(pokemon: [Pokemon]) {
@@ -47,38 +42,8 @@ struct PokemonGrid: View {
                     PokemonCard(pokemon: listing.pokemon, form: listing.form, number: listing.number)
                 }
                 .buttonStyle(.plain)
-                .overlay(alignment: .topTrailing) {
-                    if let caught {
-                        CaughtButton(
-                            name: listing.form?.localizedName() ?? listing.pokemon.localizedName(),
-                            isCaught: caught.contains(listing.id)
-                        ) {
-                            onToggleCaught(listing.id)
-                        }
-                    }
-                }
             }
         }
-    }
-}
-
-private struct CaughtButton: View {
-    let name: String
-    let isCaught: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Image(systemName: isCaught ? "checkmark.circle.fill" : "circle")
-                .font(.title3)
-                .foregroundStyle(isCaught ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-                .contentTransition(.symbolEffect(.replace))
-                .frame(minWidth: 44, minHeight: 44)
-                .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .sensoryFeedback(.selection, trigger: isCaught)
-        .accessibilityLabel(isCaught ? Text("Remove \(name) from caught") : Text("Mark \(name) as caught"))
     }
 }
 

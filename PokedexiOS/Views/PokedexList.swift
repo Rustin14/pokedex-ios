@@ -22,13 +22,7 @@ struct PokedexList: View {
                     filteredContent(sections)
                 } else {
                     PokemonCollectionView(state: viewModel.state, onRetry: viewModel.retry) {
-                        ContentUnavailableView {
-                            Label("No Pokémon available", systemImage: "rectangle.stack")
-                        } actions: {
-                            Button("Import Again", action: viewModel.importAgain)
-                                .buttonStyle(.bordered)
-                                .controlSize(.large)
-                        }
+                        EmptyPokedexView(onImport: viewModel.importAgain)
                     }
                 }
             }
@@ -48,11 +42,6 @@ struct PokedexList: View {
                 viewModel.fetchAllPokemons()
             }
             .readErrorAlert(isPresented: $viewModel.showError)
-            .alert("Couldn't save the change", isPresented: $viewModel.showSaveError) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text("Something went wrong. Please try again.")
-            }
             .navigationTitle("Pokédex")
             .searchable(text: $viewModel.searchText, prompt: "Search")
         }
@@ -173,17 +162,7 @@ struct PokedexList: View {
                                     .font(.title2.bold())
                                     .accessibilityAddTraits(.isHeader)
                             }
-                            if let caught = viewModel.caught {
-                                CaughtProgressView(
-                                    caught: section.pokedexIDs.intersection(caught).count,
-                                    total: section.pokedexIDs.count
-                                )
-                            }
-                            PokemonGrid(
-                                listings: section.listings,
-                                caught: viewModel.caught,
-                                onToggleCaught: viewModel.toggleCaught
-                            )
+                            PokemonGrid(listings: section.listings)
                         }
                     }
                 }
@@ -196,20 +175,6 @@ struct PokedexList: View {
 
     private func clearFilters() {
         viewModel.filter = PokedexFilter()
-    }
-}
-
-/// How much of the Pokédex of a game is complete, like "120 of 202 caught".
-private struct CaughtProgressView: View {
-    let caught: Int
-    let total: Int
-
-    var body: some View {
-        ProgressView(value: Double(caught), total: Double(total)) {
-            Text("\(caught) of \(total) caught")
-                .font(.subheadline)
-                .monospacedDigit()
-        }
     }
 }
 
