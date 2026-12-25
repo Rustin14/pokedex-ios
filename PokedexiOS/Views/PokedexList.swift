@@ -30,8 +30,11 @@ struct PokedexList: View {
                 if viewModel.filter.isActive {
                     activeFiltersItem
                     // Leaves the room of the small title, shown while scrolling, to the filters.
-                    ToolbarItem(placement: .principal) {
-                        Color.clear.frame(width: 0, height: 0).accessibilityHidden(true)
+                    // On iPad, the tab bar is already there, and this would add a row that hides the large title.
+                    if sizeClass != .regular {
+                        ToolbarItem(placement: .principal) {
+                            Color.clear.frame(width: 0, height: 0).accessibilityHidden(true)
+                        }
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {

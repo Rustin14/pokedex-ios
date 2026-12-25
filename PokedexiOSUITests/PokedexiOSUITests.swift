@@ -275,6 +275,7 @@ final class PokedexiOSUITests: XCTestCase {
         }
         arceus.tap()
         XCTAssertTrue(app.buttons["Rowlet, #1"].firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Pokédex"].firstMatch.isHittable)
         // They are only marked in Captures.
         XCTAssertFalse(app.buttons["Mark Rowlet as caught"].exists)
         // A form opens its own screen. The original Decidueye has no quadruple weakness.
