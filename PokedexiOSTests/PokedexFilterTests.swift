@@ -64,6 +64,29 @@ struct PokedexFilterTests {
         #expect(PokedexFilter(region: .paldea, game: .emerald).sections(of: pokemon, query: "").isEmpty)
     }
 
+    @Test func theNationalPokedexIsOnlyInTheGamesThatHaveIt() throws {
+        let games = PokemonGame.allCases.filter { $0.lastNationalNumber != nil }
+        #expect(games == [
+            .rubySapphire, .fireRedLeafGreen, .emerald, .diamondPearl, .platinum, .heartGoldSoulSilver,
+            .blackWhite, .black2White2, .xy, .omegaRubyAlphaSapphire, .brilliantDiamondShiningPearl
+        ])
+
+        for game in games {
+            let last = try #require(game.lastNationalNumber)
+            let own = PokedexFilter(game: game).sections(of: pokemon, query: "")
+            let national = PokedexFilter(game: game, isNational: true).sections(of: pokemon, query: "")
+
+            #expect(national.count == 1)
+            #expect(national.first?.listings.map(\.number) == Array(1...last))
+            // Nothing marked in its own Pokédex is missing from the national one.
+            #expect(own.flatMap(\.listings).allSatisfy { $0.id <= last }, "\(game)")
+        }
+
+        // The rest keep their own.
+        let kanto = PokedexFilter(game: .redBlue, isNational: true).sections(of: pokemon, query: "")
+        #expect(kanto.map(\.listings.count) == [151])
+    }
+
     // MARK: Regional forms
 
     @Test func arceusShowsTheGrowlitheOfHisui() throws {
@@ -115,7 +138,7 @@ struct PokedexFilterTests {
     // MARK: List
 
     @Test func theListFollowsTheFilterAndCanBeCleared() {
-        let viewModel = PokedexListViewModel(importer: CompletedImporter(), store: context, caughtStore: context)
+        let viewModel = PokedexListViewModel(importer: CompletedImporter(), store: context)
         viewModel.fetchAllPokemons()
         #expect(viewModel.filteredSections == nil)
 
@@ -133,9 +156,7 @@ struct PokedexFilterTests {
     // MARK: Caught
 
     @Test func eachGameHasItsOwnRecordAndAnImportKeepsIt() throws {
-        let viewModel = PokedexListViewModel(importer: CompletedImporter(), store: context, caughtStore: context)
-        #expect(viewModel.caught == nil)
-        viewModel.filter.game = .emerald
+        let viewModel = GameCapturesViewModel(game: .emerald, store: context)
         #expect(viewModel.caught == [])
 
         viewModel.toggleCaught(252)
@@ -146,29 +167,47 @@ struct PokedexFilterTests {
 
         let models: [PokemonModel] = try load("pokedex.json")
         try PokemonDataImporter(context: context).importPokemonData(models)
-        viewModel.fetchAllPokemons()
+        viewModel.load()
         #expect(viewModel.caught == [252])
 
         // It shares its Pokédex with Emerald, but not the record.
-        viewModel.filter.game = .rubySapphire
-        #expect(viewModel.caught == [])
+        #expect(GameCapturesViewModel(game: .rubySapphire, store: context).caught == [])
 
         try context.setCaught(false, pokemonID: 252, in: .emerald)
         #expect(try context.caughtPokemon(in: .emerald).isEmpty)
     }
 
-    @Test func theProgressCountsTheWholePokedexOfTheGame() throws {
-        let sections = PokedexFilter(region: .kanto, game: .emerald).sections(of: pokemon, query: "pikachu")
+    @Test func theProgressCountsTheWholePokedexDuringASearch() async throws {
+        let viewModel = PokedexListViewModel(
+            importer: CompletedImporter(), store: context, filter: PokedexFilter(game: .emerald), searchDebounce: .zero
+        )
+        viewModel.fetchAllPokemons()
+        viewModel.searchText = "pikachu"
+        for await sections in viewModel.$filteredSections.values where sections?.first?.listings.count == 1 {
+            break
+        }
 
-        let section = try #require(sections.first)
-        #expect(section.listings.count == 1)
-        #expect(section.pokedexIDs.count == 202)
+        // Bulbasaur isn't in this Pokédex.
+        let progress = CaptureProgress(of: viewModel.gameSections, caught: [25, 252, 1])
+        #expect(progress.caught == 2)
+        #expect(progress.total == 202)
+    }
+
+    @Test func aPokemonInSeveralPokedexCountsOnceAndOnlyACompleteOneIs100Percent() {
+        let sections = PokedexFilter(game: .scarletViolet).sections(of: pokemon, query: "")
+        let ids = Set(sections.flatMap(\.listings).map(\.id))
+
+        let complete = CaptureProgress(of: sections, caught: ids)
+        #expect(complete.total == ids.count)
+        #expect(complete.total < sections.map(\.listings.count).reduce(0, +))
+        #expect(complete.percentage.contains("100"))
+        #expect(CaptureProgress(of: sections, caught: ids.subtracting([25])).percentage.contains("99"))
+        #expect(CaptureProgress(of: [], caught: []).fraction == 0)
     }
 
     @Test func aCaughtPokemonThatCannotBeSavedStaysAsItWas() {
         let store = FailingCaughtStore()
-        let viewModel = PokedexListViewModel(importer: CompletedImporter(), store: context, caughtStore: store)
-        viewModel.filter.game = .emerald
+        let viewModel = GameCapturesViewModel(game: .emerald, store: store)
 
         viewModel.toggleCaught(252)
 

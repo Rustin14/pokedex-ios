@@ -7,6 +7,7 @@ import Foundation
 
 struct PokemonAbility: Hashable {
     let name: String
+    let description: String
     let isHidden: Bool
 }
 
@@ -16,10 +17,10 @@ extension Pokemon {
         let abilities = ability as? Set<Ability> ?? []
         return abilities
             .map { ability in
-                PokemonAbility(
-                    name: bundle.localizedString(
-                        forKey: ability.abilityName ?? .empty, value: nil, table: "Abilities"
-                    ),
+                let key = ability.abilityName ?? .empty
+                return PokemonAbility(
+                    name: bundle.localizedString(forKey: key, value: nil, table: "Abilities"),
+                    description: bundle.localizedString(forKey: key, value: nil, table: "AbilityDescriptions"),
                     isHidden: ability.isHidden == "true"
                 )
             }

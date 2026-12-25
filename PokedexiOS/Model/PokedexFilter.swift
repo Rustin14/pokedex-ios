@@ -9,6 +9,8 @@ import Foundation
 struct PokedexFilter: Hashable {
     var region: PokemonRegion?
     var game: PokemonGame?
+    /// Uses the National Pokédex of the game, if it has one, instead of its own.
+    var isNational = false
 
     var isActive: Bool {
         region != nil || game != nil
@@ -16,12 +18,13 @@ struct PokedexFilter: Hashable {
 
     /// One section for each Pokédex of the game, in its order, or a single one without a game. Those without matches are left out.
     func sections(of pokemon: [Pokemon], query: String) -> [PokedexSection] {
-        let sections = if let game {
+        let sections = if isNational, let last = game?.lastNationalNumber {
+            [nationalSection(of: pokemon.filter { $0.id <= last })]
+        } else if let game {
             game.pokedexes.map { pokedex in
                 let listings = pokemon.compactMap { $0.listing(in: pokedex) }.sorted { $0.number < $1.number }
                 return PokedexSection(
                     title: game.pokedexes.count > 1 ? PokemonGame.pokedexTitle(pokedex) : nil,
-                    pokedexIDs: Set(listings.map(\.id)),
                     listings: listings
                 )
             }
@@ -33,7 +36,6 @@ struct PokedexFilter: Hashable {
             .map { section in
                 PokedexSection(
                     title: section.title,
-                    pokedexIDs: section.pokedexIDs,
                     listings: section.listings.filter { listing in
                         (region == nil || listing.pokemon.homeRegion == region) && listing.matchesName(query)
                     }
@@ -41,13 +43,15 @@ struct PokedexFilter: Hashable {
             }
             .filter { !$0.listings.isEmpty }
     }
+
+    private func nationalSection(of pokemon: [Pokemon]) -> PokedexSection {
+        PokedexSection(title: nil, listings: pokemon.map { PokemonListing(pokemon: $0) })
+    }
 }
 
 struct PokedexSection: Identifiable, Equatable {
     /// Localization key. `nil` when there is only one section.
     let title: String?
-    /// Every Pokémon in the Pokédex of the game, even those that the region or the search leave out. Empty without a game.
-    var pokedexIDs: Set<Int16> = []
     let listings: [PokemonListing]
 
     var id: String? {

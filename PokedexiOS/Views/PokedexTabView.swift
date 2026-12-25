@@ -11,7 +11,7 @@ struct PokedexTabView: View {
         case home
         case pokedex
         case favorites
-        case search
+        case captures
     }
 
     let importer: PokemonImporting
@@ -34,10 +34,8 @@ struct PokedexTabView: View {
                 PokedexFavoriteList()
             }
 
-            Tab(value: Section.search, role: .search) {
-                PokemonSearchView(
-                    viewModel: PokemonSearchViewModel(pokedex: PokedexListViewModel(importer: importer))
-                )
+            Tab("Captures", image: "captures", value: Section.captures) {
+                CapturesView(importer: importer)
             }
         }
         .tabViewStyle(.sidebarAdaptable)

@@ -44,7 +44,6 @@
 "Add to Favorites" = "Add to Favorites";
 "Remove from Favorites" = "Remove from Favorites";
 "Tap the star on a Pokémon to keep it here." = "Tap the star on a Pokémon to keep it here.";
-"Pokémon name" = "Pokémon name";
 "Couldn't save the change" = "Couldn't save the change";
 "%lld Pokémon" = "%lld Pokémon";
 "Unova" = "Unova";
@@ -95,6 +94,7 @@
 "Weight" = "Weight";
 "Abilities" = "Abilities";
 "Hidden ability" = "Hidden ability";
+"Shows its description" = "Shows its description";
 "Filter" = "Filter";
 "All Regions" = "All Regions";
 "Game" = "Game";
@@ -119,3 +119,13 @@
 "%lld of %lld caught" = "%lld of %lld caught";
 "Mark %@ as caught" = "Mark %@ as caught";
 "Remove %@ from caught" = "Remove %@ from caught";
+"Removes the filter" = "Removes the filter";
+"Captures" = "Captures";
+"Original" = "Original";
+"National" = "National";
+"Progress" = "Progress";
+"Original Pokédex" = "Original Pokédex";
+"National Pokédex" = "National Pokédex";
+"of %lld caught" = "of %lld caught";
+"Left to catch: %lld" = "Left to catch: %lld";
+"You've caught them all!" = "You've caught them all!";

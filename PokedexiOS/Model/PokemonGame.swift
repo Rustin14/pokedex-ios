@@ -70,4 +70,22 @@ enum PokemonGame: String, CaseIterable {
             ["lumiose-city", "hyperspace"]
         }
     }
+
+    /// Last number of its National Pokédex, or `nil` if it doesn't have one or if it has the same Pokémon as its own.
+    /// PokéAPI doesn't say it, but it has the Pokédex texts of every Pokémon up to this number only for these games.
+    var lastNationalNumber: Int16? {
+        switch self {
+        case .rubySapphire, .fireRedLeafGreen, .emerald:
+            386
+        case .diamondPearl, .platinum, .heartGoldSoulSilver, .brilliantDiamondShiningPearl:
+            493
+        case .blackWhite, .black2White2:
+            649
+        case .xy, .omegaRubyAlphaSapphire:
+            721
+        case .redBlue, .yellow, .goldSilver, .crystal, .sunMoon, .ultraSunUltraMoon, .letsGo, .swordShield,
+             .legendsArceus, .scarletViolet, .legendsZA:
+            nil
+        }
+    }
 }

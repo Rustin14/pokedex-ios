@@ -44,7 +44,6 @@
 "Add to Favorites" = "Añadir a favoritos";
 "Remove from Favorites" = "Quitar de favoritos";
 "Tap the star on a Pokémon to keep it here." = "Toca la estrella de un Pokémon para tenerlo aquí.";
-"Pokémon name" = "Nombre del Pokémon";
 "Couldn't save the change" = "No se ha podido guardar el cambio";
 "%lld Pokémon" = "%lld Pokémon";
 "Unova" = "Teselia";
@@ -95,6 +94,7 @@
 "Weight" = "Peso";
 "Abilities" = "Habilidades";
 "Hidden ability" = "Habilidad oculta";
+"Shows its description" = "Muestra su descripción";
 "Filter" = "Filtrar";
 "All Regions" = "Todas las regiones";
 "Game" = "Juego";
@@ -119,3 +119,13 @@
 "%lld of %lld caught" = "%1$lld de %2$lld capturados";
 "Mark %@ as caught" = "Marcar %@ como capturado";
 "Remove %@ from caught" = "Quitar %@ de los capturados";
+"Removes the filter" = "Quita el filtro";
+"Captures" = "Capturas";
+"Original" = "Original";
+"National" = "Nacional";
+"Progress" = "Progreso";
+"Original Pokédex" = "Pokédex original";
+"National Pokédex" = "Pokédex nacional";
+"of %lld caught" = "de %lld capturados";
+"Left to catch: %lld" = "Por capturar: %lld";
+"You've caught them all!" = "¡Los tienes todos!";

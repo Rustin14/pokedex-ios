@@ -18,10 +18,9 @@ class PokedexListViewModel: ObservableObject {
     @Published var showError: Bool = false
     /// What to show instead of the content of `state` while a filter is active. Empty if nothing matches.
     @Published private(set) var filteredSections: [PokedexSection]?
-    /// National numbers of the Pokémon caught in the chosen game. `nil` without a game or if they couldn't be read.
-    @Published private(set) var caught: Set<Int16>?
-    @Published var showSaveError: Bool = false
-    @Published var filter = PokedexFilter() {
+    /// The same as `filteredSections`, but without the search. Empty without a game.
+    @Published private(set) var gameSections: [PokedexSection] = []
+    @Published var filter: PokedexFilter {
         didSet {
             // Reading again prefetches what the filter needs.
             fetchAllPokemons()
@@ -35,14 +34,8 @@ class PokedexListViewModel: ObservableObject {
     private var importStatus: PokemonImportStatus
     private let logger = Logger(subsystem: "PokedexiOS", category: "Pokedex")
 
-    /// Whether `state` already reflects a search. The text changes a moment earlier.
-    var isSearching: Bool {
-        !searchQuery.isEmpty
-    }
-
     // MARK: Dependencies
     private let store: PokemonFetching
-    private let caughtStore: CaughtPokemonStoring
     private let importer: PokemonImporting
     private var cancellables: Set<AnyCancellable> = Set<AnyCancellable>()
 
@@ -50,12 +43,12 @@ class PokedexListViewModel: ObservableObject {
     init(
         importer: PokemonImporting,
         store: PokemonFetching = CoreDataStack.shared.context,
-        caughtStore: CaughtPokemonStoring = CoreDataStack.shared.context,
+        filter: PokedexFilter = PokedexFilter(),
         searchDebounce: DispatchQueue.SchedulerTimeType.Stride = .milliseconds(300)
     ) {
         self.importer = importer
         self.store = store
-        self.caughtStore = caughtStore
+        self.filter = filter
         importStatus = importer.status
         observeSearch(debounce: searchDebounce)
         observeImport()
@@ -113,33 +106,8 @@ class PokedexListViewModel: ObservableObject {
                 showError = true
             }
         }
-        fetchCaught()
+        gameSections = filter.game == nil ? [] : filter.sections(of: pokemon ?? [], query: .empty)
         updateState()
-    }
-
-    private func fetchCaught() {
-        do {
-            caught = try filter.game.map(caughtStore.caughtPokemon)
-        } catch {
-            logger.error("Reading the caught Pokémon failed: \(error.localizedDescription)")
-            caught = nil
-            showError = true
-        }
-    }
-
-    /// Marks a Pokémon as caught in the chosen game, or removes the mark.
-    func toggleCaught(_ pokemonID: Int16) {
-        guard let game = filter.game, let caught else {
-            return
-        }
-
-        do {
-            try caughtStore.setCaught(!caught.contains(pokemonID), pokemonID: pokemonID, in: game)
-            self.caught = caught.symmetricDifference([pokemonID])
-        } catch {
-            logger.error("Saving a caught Pokémon failed: \(error.localizedDescription)")
-            showSaveError = true
-        }
     }
 
     /// Repeats whatever prevented the Pokédex from loading.

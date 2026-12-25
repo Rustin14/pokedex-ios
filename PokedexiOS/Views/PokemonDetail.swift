@@ -39,6 +39,8 @@ private struct PokemonDetailContent: View {
     let onRetryMap: () -> Void
     let onRetryEvolutions: () -> Void
 
+    @State private var selectedAbility: PokemonAbility?
+
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -49,6 +51,12 @@ private struct PokemonDetailContent: View {
     }
 
     var body: some View {
+        ScrollViewReader { scrollProxy in
+            scrollContent(scrollProxy)
+        }
+    }
+
+    private func scrollContent(_ scrollProxy: ScrollViewProxy) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 32) {
                 PokemonHeader(pokemon: pokemon, caption: Text(verbatim: "#\(pokemon.id)")) {
@@ -60,7 +68,7 @@ private struct PokemonDetailContent: View {
                     .frame(maxWidth: 640, alignment: .leading)
 
                 DetailSection(Text("Profile")) {
-                    PokemonProfileView(pokemon: pokemon)
+                    PokemonProfileView(pokemon: pokemon, selectedAbility: $selectedAbility)
                         .padding(16)
                 }
 
@@ -93,6 +101,31 @@ private struct PokemonDetailContent: View {
                     DetailSection(Text("Regional Forms")) {
                         RegionalFormsView(pokemon: pokemon, forms: forms)
                     }
+                }
+            }
+            .contentShape(.rect)
+            .overlayPreferenceValue(SelectedAbilityKey.self) { selection in
+                GeometryReader { geometry in
+                    if let selection {
+                        AbilityBubble(
+                            description: selection.ability.description,
+                            source: geometry[selection.bounds],
+                            containerWidth: geometry.size.width
+                        ) {
+                            withAnimation {
+                                scrollProxy.scrollTo(selection.ability, anchor: .center)
+                            }
+                        }
+                        // The ability itself already identifies its button, which is the one to scroll to.
+                        .id(selection.ability.description)
+                        .transition(.opacity)
+                    }
+                }
+            }
+            // Buttons and links take their own taps, so this one only gets the rest.
+            .onTapGesture {
+                withAnimation(.snappy(duration: 0.2)) {
+                    selectedAbility = nil
                 }
             }
             .scenePadding(.horizontal)

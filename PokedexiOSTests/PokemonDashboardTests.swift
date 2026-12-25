@@ -134,27 +134,19 @@ struct PokemonDashboardTests {
         let store = UnreliableStore(context: context)
         let importer = DashboardImporterStub(status: .completed)
         let home = PokemonDashboardViewModel(pokedex: PokedexListViewModel(importer: importer, store: store))
-        let search = PokemonSearchViewModel(pokedex: PokedexListViewModel(importer: importer, store: store))
         home.load()
-        search.load()
         let homeState = home.state
-        let searchState = search.state
         #expect(!home.showReadError)
-        #expect(!search.showReadError)
 
         store.fails = true
         for _ in 1...2 {
             // The second time checks that it is also reported after closing the first alert.
             home.showReadError = false
-            search.showReadError = false
             home.load()
-            search.load()
 
             #expect(home.showReadError)
-            #expect(search.showReadError)
         }
         #expect(home.state == homeState)
-        #expect(search.state == searchState)
     }
 
     // MARK: Failed saves
@@ -174,37 +166,6 @@ struct PokemonDashboardTests {
         dashboard.toggleFavorite(pokemon)
         #expect(!pokemon.isFavorite)
         #expect(dashboard.showError)
-    }
-
-    // MARK: Search
-
-    @Test func searchOffersTheTypesUntilTheResultsAreReady() async throws {
-        _ = makePokemon(id: 1, types: ["Grass"])
-        let viewModel = PokemonSearchViewModel(pokedex: makePokedex(status: .completed))
-        viewModel.load()
-        let types = viewModel.state
-        #expect(types == .types(PokemonGroup.types(of: try context.fetch(Pokemon.fetchRequest()))))
-
-        viewModel.searchText = "zzz"
-        #expect(viewModel.state == types)
-
-        for _ in 0..<100 where viewModel.state == types {
-            try await Task.sleep(for: .milliseconds(20))
-        }
-        #expect(viewModel.state == .collection(.noResults(query: "zzz")))
-    }
-
-    @Test func searchTypesIncludeThePokemonImportedLater() {
-        let first = makePokemon(id: 1, types: ["Grass"])
-        let importer = DashboardImporterStub(status: .inProgress)
-        let viewModel = PokemonSearchViewModel(pokedex: PokedexListViewModel(importer: importer, store: context))
-        viewModel.load()
-        #expect(viewModel.state == .types([PokemonGroup(id: "Grass", pokemon: [first])]))
-
-        let second = makePokemon(id: 906, types: ["Grass"])
-        viewModel.load()
-
-        #expect(viewModel.state == .types([PokemonGroup(id: "Grass", pokemon: [first, second])]))
     }
 
     // MARK: Helpers

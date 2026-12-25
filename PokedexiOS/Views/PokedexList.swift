@@ -9,6 +9,7 @@ import SwiftUI
 
 struct PokedexList: View {
     @StateObject private var viewModel: PokedexListViewModel
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     init(viewModel: @autoclosure @escaping @MainActor () -> PokedexListViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel())
@@ -19,19 +20,27 @@ struct PokedexList: View {
             Group {
                 if let sections = viewModel.filteredSections {
                     filteredContent(sections)
+                        .safeAreaInset(edge: .top, alignment: .leading) {
+                            // On iPad, the tab bar leaves no room for them in the toolbar.
+                            if sizeClass == .regular {
+                                activeFilters
+                                    .scenePadding(.horizontal)
+                            }
+                        }
                 } else {
                     PokemonCollectionView(state: viewModel.state, onRetry: viewModel.retry) {
-                        ContentUnavailableView {
-                            Label("No Pokémon available", systemImage: "rectangle.stack")
-                        } actions: {
-                            Button("Import Again", action: viewModel.importAgain)
-                                .buttonStyle(.bordered)
-                                .controlSize(.large)
-                        }
+                        EmptyPokedexView(onImport: viewModel.importAgain)
                     }
                 }
             }
             .toolbar {
+                if viewModel.filter.isActive, sizeClass != .regular {
+                    activeFiltersItem
+                    // Leaves the room of the small title, shown while scrolling, to the filters.
+                    ToolbarItem(placement: .principal) {
+                        Color.clear.frame(width: 0, height: 0).accessibilityHidden(true)
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     filterMenu
                 }
@@ -40,14 +49,59 @@ struct PokedexList: View {
                 viewModel.fetchAllPokemons()
             }
             .readErrorAlert(isPresented: $viewModel.showError)
-            .alert("Couldn't save the change", isPresented: $viewModel.showSaveError) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text("Something went wrong. Please try again.")
-            }
             .navigationTitle("Pokédex")
             .searchable(text: $viewModel.searchText, prompt: "Search")
         }
+    }
+
+    /// Right above the large title.
+    @ToolbarContentBuilder
+    private var activeFiltersItem: some ToolbarContent {
+        if #available(iOS 26.0, *) {
+            ToolbarItem(placement: .topBarLeading) {
+                toolbarFilters
+            }
+            // Each button already has its own glass.
+            .sharedBackgroundVisibility(.hidden)
+        } else {
+            ToolbarItem(placement: .topBarLeading) {
+                toolbarFilters
+            }
+        }
+    }
+
+    private var toolbarFilters: some View {
+        activeFilters
+            // The toolbar hides the names if the width is flexible, and moves every button to a menu if it doesn't fit.
+            .frame(width: 270, alignment: .leading)
+    }
+
+    private var activeFilters: some View {
+        HStack(spacing: 8) {
+            if let game = viewModel.filter.game {
+                activeFilterButton(game.rawValue) { viewModel.filter.game = nil }
+            }
+            if let region = viewModel.filter.region {
+                activeFilterButton(region.rawValue) { viewModel.filter.region = nil }
+                    // The longest names are those of the games, so they are the ones shortened.
+                    .layoutPriority(1)
+            }
+        }
+    }
+
+    private func activeFilterButton(_ title: String, onRemove: @escaping () -> Void) -> some View {
+        Button(action: onRemove) {
+            HStack(spacing: 4) {
+                Text(LocalizedStringKey(title))
+                    .lineLimit(1)
+                Image(systemName: "xmark")
+                    .imageScale(.small)
+            }
+            .font(.subheadline.weight(.medium))
+        }
+        .glassButtonStyle()
+        .accessibilityLabel(Text(LocalizedStringKey(title)))
+        .accessibilityHint("Removes the filter")
     }
 
     private var filterMenu: some View {
@@ -111,10 +165,6 @@ struct PokedexList: View {
         } else {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
-                    filterSummary
-                        .font(.headline)
-                        .foregroundStyle(.secondary)
-
                     ForEach(sections) { section in
                         VStack(alignment: .leading, spacing: 12) {
                             if let title = section.title {
@@ -122,17 +172,7 @@ struct PokedexList: View {
                                     .font(.title2.bold())
                                     .accessibilityAddTraits(.isHeader)
                             }
-                            if let caught = viewModel.caught {
-                                CaughtProgressView(
-                                    caught: section.pokedexIDs.intersection(caught).count,
-                                    total: section.pokedexIDs.count
-                                )
-                            }
-                            PokemonGrid(
-                                listings: section.listings,
-                                caught: viewModel.caught,
-                                onToggleCaught: viewModel.toggleCaught
-                            )
+                            PokemonGrid(listings: section.listings)
                         }
                     }
                 }
@@ -145,20 +185,6 @@ struct PokedexList: View {
 
     private func clearFilters() {
         viewModel.filter = PokedexFilter()
-    }
-}
-
-/// How much of the Pokédex of a game is complete, like "120 of 202 caught".
-private struct CaughtProgressView: View {
-    let caught: Int
-    let total: Int
-
-    var body: some View {
-        ProgressView(value: Double(caught), total: Double(total)) {
-            Text("\(caught) of \(total) caught")
-                .font(.subheadline)
-                .monospacedDigit()
-        }
     }
 }
 

@@ -115,6 +115,57 @@ final class PokedexiOSUITests: XCTestCase {
     }
 
     @MainActor
+    func testTappingAnotherAbilityReplacesTheDescription() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+
+        selectTab("Pokédex", in: app)
+        openBulbasaur(in: app, timeout: 60)
+
+        let overgrow = app.buttons["Overgrow"].firstMatch
+        let chlorophyll = app.buttons["Chlorophyll, Hidden ability"].firstMatch
+        XCTAssertTrue(overgrow.waitForExistence(timeout: 10))
+        for _ in 0..<5 where !chlorophyll.isHittable {
+            app.swipeUp()
+        }
+        let overgrowText = app.staticTexts["Powers up Grass-type moves when the Pokémon’s HP is low."].firstMatch
+        let chlorophyllText = app.staticTexts["Boosts the Pokémon’s Speed stat in harsh sunlight."].firstMatch
+
+        overgrow.tap()
+        XCTAssertTrue(overgrowText.waitForExistence(timeout: 5))
+        XCTAssertLessThan(overgrowText.frame.maxY, overgrow.frame.midY)
+        XCTAssertGreaterThan(overgrowText.frame.minY, app.navigationBars.firstMatch.frame.maxY)
+        keepScreenshot(of: app)
+
+        // Now there is room, so the screen stays where it is.
+        let position = chlorophyll.frame
+        chlorophyll.tap()
+        XCTAssertTrue(chlorophyllText.waitForExistence(timeout: 5))
+        XCTAssertEqual(chlorophyll.frame, position)
+        // The bubble comes out of the chosen ability, not of the first one.
+        XCTAssertLessThan(chlorophyllText.frame.maxY, chlorophyll.frame.midY)
+        XCTAssertGreaterThan(chlorophyllText.frame.maxY, overgrow.frame.minY)
+        XCTAssertTrue(overgrowText.waitForNonExistence(timeout: 5))
+        keepScreenshot(of: app)
+
+        // The bubble covers the previous ability, so tapping the bubble closes it.
+        chlorophyllText.tap()
+        XCTAssertTrue(chlorophyllText.waitForNonExistence(timeout: 5))
+        overgrow.tap()
+        XCTAssertTrue(overgrowText.waitForExistence(timeout: 5))
+
+        overgrow.tap()
+        XCTAssertTrue(overgrowText.waitForNonExistence(timeout: 5))
+
+        // Tapping anywhere else closes it too.
+        overgrow.tap()
+        XCTAssertTrue(overgrowText.waitForExistence(timeout: 5))
+        app.staticTexts["Base Statistics"].firstMatch.tap()
+        XCTAssertTrue(overgrowText.waitForNonExistence(timeout: 5))
+    }
+
+    @MainActor
     func testRegionalFormsShowTheirOwnWeaknesses() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
@@ -178,6 +229,37 @@ final class PokedexiOSUITests: XCTestCase {
     }
 
     @MainActor
+    func testHomeTypesOpenAndClose() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+
+        selectTab("Pokédex", in: app)
+        selectTab("Home", in: app)
+        let types = app.buttons["Types"].firstMatch
+        XCTAssertTrue(types.waitForExistence(timeout: 60))
+        for _ in 0..<5 where !types.isHittable {
+            app.swipeUp()
+        }
+        // The grid only creates the visible types, and this is the first one.
+        let bug = app.buttons["Bug"].firstMatch
+        XCTAssertFalse(bug.exists)
+
+        types.tap()
+        XCTAssertTrue(bug.waitForExistence(timeout: 5))
+        types.tap()
+        XCTAssertTrue(bug.waitForNonExistence(timeout: 5))
+
+        types.tap()
+        XCTAssertTrue(bug.waitForExistence(timeout: 5))
+        for _ in 0..<5 where !bug.isHittable {
+            app.swipeUp()
+        }
+        bug.tap()
+        XCTAssertTrue(app.navigationBars["Bug"].firstMatch.waitForExistence(timeout: 10))
+    }
+
+    @MainActor
     func testPokedexIsFilteredByGame() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
@@ -197,17 +279,9 @@ final class PokedexiOSUITests: XCTestCase {
         }
         arceus.tap()
         XCTAssertTrue(app.buttons["Rowlet, #1"].firstMatch.waitForExistence(timeout: 10))
-        // A previous interrupted run may have left it as caught.
-        let mark = app.buttons["Mark Rowlet as caught"].firstMatch
-        let unmark = app.buttons["Remove Rowlet from caught"].firstMatch
-        if unmark.exists {
-            unmark.tap()
-        }
-        XCTAssertTrue(app.staticTexts["0 of 242 caught"].firstMatch.waitForExistence(timeout: 5))
-        mark.tap()
-        XCTAssertTrue(app.staticTexts["1 of 242 caught"].firstMatch.waitForExistence(timeout: 5))
-        unmark.tap()
-        XCTAssertTrue(app.staticTexts["0 of 242 caught"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Pokédex"].firstMatch.isHittable)
+        // They are only marked in Captures.
+        XCTAssertFalse(app.buttons["Mark Rowlet as caught"].exists)
         // A form opens its own screen. The original Decidueye has no quadruple weakness.
         app.buttons["Hisuian Decidueye, #3"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Quadruple damage (×4)"].firstMatch.waitForExistence(timeout: 10))
@@ -218,9 +292,84 @@ final class PokedexiOSUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Evolutions"].firstMatch.waitForNonExistence(timeout: 10))
         goBack(to: "Pokédex", in: app)
 
+        // Each active filter has its own button, which removes only that filter.
         app.buttons["Filter"].firstMatch.tap()
-        app.buttons["Clear Filters"].firstMatch.tap()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Region'")).firstMatch.tap()
+        app.buttons["Hisui"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Rowlet, #1"].firstMatch.waitForNonExistence(timeout: 10))
+        XCTAssertTrue(arceus.exists)
+        app.buttons["Hisui"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Rowlet, #1"].firstMatch.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["Hisui"].exists)
+        arceus.tap()
         XCTAssertTrue(app.buttons["Bulbasaur, #1"].firstMatch.waitForExistence(timeout: 10))
+        XCTAssertFalse(arceus.exists)
+    }
+
+    @MainActor
+    func testCapturesAreMarkedInEachGame() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+
+        selectTab("Captures", in: app)
+        app.buttons["Emerald"].firstMatch.tap()
+
+        // The first launch also imports the Pokédex.
+        let mark = app.buttons["Mark Treecko as caught"].firstMatch
+        let unmark = app.buttons["Remove Treecko from caught"].firstMatch
+        XCTAssertTrue(mark.waitForExistence(timeout: 60) || unmark.exists)
+        // A previous interrupted run may have left it as caught.
+        if unmark.exists {
+            unmark.tap()
+        }
+        XCTAssertTrue(progress("0 of 202 caught", in: app).waitForExistence(timeout: 10))
+        mark.tap()
+        XCTAssertTrue(progress("1 of 202 caught", in: app).waitForExistence(timeout: 10))
+
+        // The card shows the numbers.
+        app.buttons["Progress"].firstMatch.tap()
+        let left = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Left to catch: 201'")).firstMatch
+        XCTAssertTrue(left.waitForExistence(timeout: 5))
+        closeSheet(showing: left, in: app)
+
+        // Both Pokédex share the record.
+        app.buttons["National"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Mark Bulbasaur as caught"].firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(progress("1 of 386 caught", in: app).waitForExistence(timeout: 10))
+        app.buttons["Original"].firstMatch.tap()
+
+        // It's still there after leaving the game.
+        XCTAssertTrue(unmark.waitForExistence(timeout: 10))
+        goBack(to: "Captures", in: app)
+        app.buttons["Emerald"].firstMatch.tap()
+        XCTAssertTrue(unmark.waitForExistence(timeout: 10))
+        unmark.tap()
+        XCTAssertTrue(progress("0 of 202 caught", in: app).waitForExistence(timeout: 10))
+        goBack(to: "Captures", in: app)
+
+        // This game has no National Pokédex.
+        app.buttons["Red & Blue"].firstMatch.tap()
+        XCTAssertTrue(progress("0 of 151 caught", in: app).waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["National"].exists)
+    }
+
+    @MainActor
+    private func progress(_ value: String, in app: XCUIApplication) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label == 'Progress' AND value == %@", value)).firstMatch
+    }
+
+    @MainActor
+    private func closeSheet(showing element: XCUIElement, in app: XCUIApplication) {
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).tap()
+        XCTAssertTrue(element.waitForNonExistence(timeout: 5))
+    }
+
+    @MainActor
+    private func keepScreenshot(of app: XCUIApplication) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.lifetime = .keepAlways
+        add(attachment)
     }
 
     @MainActor
