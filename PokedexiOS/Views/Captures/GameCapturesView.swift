@@ -10,6 +10,14 @@ struct GameCapturesView: View {
     @StateObject private var captures: GameCapturesViewModel
     @StateObject private var pokedex: PokedexListViewModel
     @State private var showsProgress = false
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// On an iPad, the progress card goes above its button. Without that much room, it's a sheet.
+    private var hasFloatingCard: Bool {
+        horizontalSizeClass == .regular && verticalSizeClass == .regular
+    }
 
     init(
         captures: @autoclosure @escaping @MainActor () -> GameCapturesViewModel,
@@ -73,19 +81,38 @@ struct GameCapturesView: View {
                 ContentUnavailableView.search(text: pokedex.searchText)
             }
         }
-        .overlay(alignment: .bottomTrailing) {
-            CaptureProgressButton(progress: CaptureProgress(of: pokedex.gameSections, caught: caught)) {
-                showsProgress = true
+        .overlay {
+            if hasFloatingCard && showsProgress {
+                // A tap outside the card only closes it.
+                Color.clear
+                    .contentShape(.rect)
+                    .onTapGesture(perform: toggleProgress)
+                    .accessibilityHidden(true)
             }
-            .popover(isPresented: $showsProgress, arrowEdge: .bottom) {
-                CaptureProgressCard(
-                    game: captures.game,
-                    isNational: pokedex.filter.isNational,
-                    sections: pokedex.gameSections,
-                    caught: caught
+        }
+        .overlay(alignment: .bottomTrailing) {
+            VStack(alignment: .trailing, spacing: 12) {
+                // A popover isn't used because its arrow can't be removed.
+                if hasFloatingCard && showsProgress {
+                    progressCard(caught: caught)
+                        .frame(width: 360)
+                        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 28))
+                        .clipShape(.rect(cornerRadius: 28))
+                        .shadow(color: .black.opacity(0.2), radius: 24, y: 8)
+                        .accessibilityAction(.escape, toggleProgress)
+                        .transition(
+                            reduceMotion ? .opacity : .scale(scale: 0.1, anchor: .bottomTrailing).combined(with: .opacity)
+                        )
+                }
+                CaptureProgressButton(
+                    progress: CaptureProgress(of: pokedex.gameSections, caught: caught),
+                    action: toggleProgress
                 )
             }
             .scenePadding()
+        }
+        .sheet(isPresented: Binding { showsProgress && !hasFloatingCard } set: { showsProgress = $0 }) {
+            progressCard(caught: caught)
         }
         .safeAreaInset(edge: .top, spacing: 0) {
             if captures.game.lastNationalNumber != nil {
@@ -98,6 +125,21 @@ struct GameCapturesView: View {
                 .padding(.vertical, 8)
                 .background(.bar)
             }
+        }
+    }
+
+    private func progressCard(caught: Set<Int16>) -> some View {
+        CaptureProgressCard(
+            game: captures.game,
+            isNational: pokedex.filter.isNational,
+            sections: pokedex.gameSections,
+            caught: caught
+        )
+    }
+
+    private func toggleProgress() {
+        withAnimation(.snappy) {
+            showsProgress.toggle()
         }
     }
 }

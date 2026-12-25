@@ -69,9 +69,10 @@ struct CaptureProgressCard: View {
     let sections: [PokedexSection]
     let caught: Set<Int16>
     @State private var height: CGFloat = 300
+    @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .largeTitle) private var countSize: CGFloat = 56
 
-    /// The secondary style is too faint in a popover.
+    /// The secondary style is too faint on the card in dark mode.
     private let detailColor = Color.primary.opacity(0.65)
 
     private var progress: CaptureProgress {
@@ -91,14 +92,18 @@ struct CaptureProgressCard: View {
             .onGeometryChange(for: CGFloat.self, of: \.size.height) { height = $0 }
         }
         .scrollBounceBehavior(.basedOnSize)
-        .frame(idealWidth: 360, idealHeight: height)
-        .presentationCompactAdaptation(.popover)
+        .frame(maxHeight: height)
+        .presentationDetents([.height(height)])
+        .presentationDragIndicator(.visible)
         // The green rows behind would make the gray texts hard to read.
         .presentationBackground(Color(.secondarySystemGroupedBackground))
     }
 
     private var header: some View {
-        HStack(spacing: 12) {
+        // With large text, the name needs the whole width.
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
+        return layout {
             GameIcon(game: game)
             VStack(alignment: .leading, spacing: 2) {
                 Text(LocalizedStringKey(game.rawValue))
@@ -107,7 +112,9 @@ struct CaptureProgressCard: View {
                     .font(.subheadline)
                     .foregroundStyle(detailColor)
             }
-            Spacer(minLength: 0)
+            if !typeSize.isAccessibilitySize {
+                Spacer(minLength: 0)
+            }
             Text(progress.percentage)
                 .font(.subheadline.bold())
                 .foregroundStyle(.black)
