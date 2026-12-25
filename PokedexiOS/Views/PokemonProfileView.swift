@@ -38,9 +38,6 @@ struct PokemonProfileView: View {
                             abilityButton(ability)
                         }
                     }
-                    .anchorPreference(key: SelectedAbilityKey.self, value: .bounds) { bounds in
-                        selectedAbility.map { SelectedAbilityKey.Selection(ability: $0, listBounds: bounds) }
-                    }
                 }
             }
         }
@@ -81,5 +78,8 @@ struct PokemonProfileView: View {
             .contentShape(.rect)
         }
         .accessibilityHint("Shows its description")
+        .anchorPreference(key: SelectedAbilityKey.self, value: .bounds) { bounds in
+            selectedAbility == ability ? SelectedAbilityKey.Selection(ability: ability, bounds: bounds) : nil
+        }
     }
 }

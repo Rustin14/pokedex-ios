@@ -143,13 +143,17 @@ final class PokedexiOSUITests: XCTestCase {
         chlorophyll.tap()
         XCTAssertTrue(chlorophyllText.waitForExistence(timeout: 5))
         XCTAssertEqual(chlorophyll.frame, position)
+        // The bubble comes out of the chosen ability, not of the first one.
+        XCTAssertLessThan(chlorophyllText.frame.maxY, chlorophyll.frame.midY)
+        XCTAssertGreaterThan(chlorophyllText.frame.maxY, overgrow.frame.minY)
         XCTAssertTrue(overgrowText.waitForNonExistence(timeout: 5))
         keepScreenshot(of: app)
 
-        // Also in the other direction, because the bubble doesn't cover the abilities.
+        // The bubble covers the previous ability, so tapping the bubble closes it.
+        chlorophyllText.tap()
+        XCTAssertTrue(chlorophyllText.waitForNonExistence(timeout: 5))
         overgrow.tap()
         XCTAssertTrue(overgrowText.waitForExistence(timeout: 5))
-        XCTAssertTrue(chlorophyllText.waitForNonExistence(timeout: 5))
 
         overgrow.tap()
         XCTAssertTrue(overgrowText.waitForNonExistence(timeout: 5))
