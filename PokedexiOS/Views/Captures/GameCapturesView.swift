@@ -43,7 +43,8 @@ struct GameCapturesView: View {
         }
         .navigationTitle(LocalizedStringKey(captures.game.rawValue))
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $pokedex.searchText, prompt: "Search")
+        // Always visible, because the title is small and these lists are long.
+        .searchable(text: $pokedex.searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search")
     }
 
     private func list(of sections: [PokedexSection], caught: Set<Int16>) -> some View {
@@ -95,7 +96,7 @@ private struct CaptureRow: View {
     let listing: PokemonListing
     let isCaught: Bool
     let action: () -> Void
-    @ScaledMetric(relativeTo: .body) private var imageSize: CGFloat = 48
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var name: String {
         listing.form?.localizedName() ?? listing.pokemon.localizedName()
@@ -109,11 +110,16 @@ private struct CaptureRow: View {
                     .foregroundStyle(isCaught ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
                     .contentTransition(.symbolEffect(.replace))
                 PokemonArtwork(pokemon: listing.pokemon, form: listing.form)
-                    .frame(width: imageSize, height: imageSize)
-                Text(verbatim: "#\(listing.number)")
-                    .foregroundStyle(.secondary)
-                    .monospacedDigit()
-                Text(name)
+                    .frame(width: 48, height: 48)
+                // With large text, the name needs the whole width.
+                let texts = typeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout(spacing: 12))
+                texts {
+                    Text(verbatim: "#\(listing.number)")
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                    Text(name)
+                }
                 Spacer(minLength: 0)
             }
             .contentShape(.rect)

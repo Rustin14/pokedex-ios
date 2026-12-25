@@ -17,6 +17,8 @@ struct CapturesView: View {
                         GameIcon(game: game)
                         Text(LocalizedStringKey(game.rawValue))
                     }
+                    // Otherwise each one starts at the initials of its icon.
+                    .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
                 }
             }
             .navigationTitle("Captures")

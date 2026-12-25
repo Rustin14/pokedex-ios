@@ -46,7 +46,7 @@ private extension PokemonGame {
         case .diamondPearl: (0x3B6FA0, 0xA8487A)
         case .platinum: (0x6B6B73, 0x6B6B73)
         case .heartGoldSoulSilver: (0x8A6914, 0x64748B)
-        case .blackWhite: (0x1C1C1E, 0x6E6E73)
+        case .blackWhite: (0x3A3A3C, 0x757575)
         case .black2White2: (0x243B55, 0x6B7280)
         case .xy: (0x1D4ED8, 0xB91C1C)
         case .omegaRubyAlphaSapphire: (0xC2372B, 0x2563EB)
