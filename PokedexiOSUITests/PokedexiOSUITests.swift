@@ -226,7 +226,17 @@ final class PokedexiOSUITests: XCTestCase {
         natures.tap()
 
         XCTAssertTrue(app.navigationBars["Natures"].firstMatch.waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["Adamant, Raises Attack, Lowers Special Attack"].firstMatch.exists)
+        let adamant = app.staticTexts["Adamant, Raises Attack, Lowers Special Attack"].firstMatch
+        XCTAssertTrue(adamant.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Hardy, Docile, Bashful, Quirky, and Serious"].firstMatch.exists)
+        keepScreenshot(of: app)
+
+        // Any other nature is one tap away.
+        app.segmentedControls.buttons["Speed"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Jolly, Raises Speed, Lowers Special Attack"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(adamant.exists)
+        XCTAssertTrue(app.segmentedControls.buttons["Special Attack"].firstMatch.exists)
+        keepScreenshot(of: app)
     }
 
     @MainActor

@@ -131,6 +131,9 @@
 "You've caught them all!" = "¡Los tienes todos!";
 "Natures" = "Naturalezas";
 "The statistic each one raises and lowers" = "Qué estadística sube y cuál baja";
+"Raised by 10%" = "Sube un 10 %";
+"Sp. Atk" = "At. esp.";
+"Sp. Def" = "Def. esp.";
 "Neutral" = "Neutras";
 "These natures don't change any statistic." = "Estas naturalezas no cambian ninguna estadística.";
 "Raises %@" = "Sube %@";

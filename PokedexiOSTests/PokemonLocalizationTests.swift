@@ -115,6 +115,9 @@ struct PokemonLocalizationTests {
         let keys = [
             "Natures",
             "The statistic each one raises and lowers",
+            "Raised by 10%",
+            "Sp. Atk",
+            "Sp. Def",
             "Neutral",
             "These natures don't change any statistic.",
             "Raises %@",
