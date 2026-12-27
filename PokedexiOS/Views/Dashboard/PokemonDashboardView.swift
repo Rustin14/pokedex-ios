@@ -111,6 +111,9 @@ struct PokemonDashboardView: View {
             referenceLink("Natures", description: "The statistic each one raises and lowers") {
                 NaturesView()
             }
+            referenceLink("Statistics Calculator", description: "Final values with nature, IVs and EVs") {
+                StatisticsCalculatorView(pokemon: dashboard.featured)
+            }
             referenceLink("Compare", description: "Two Pokémon face to face") {
                 ComparisonView(pokemon: dashboard.pokemon)
             }

@@ -75,11 +75,16 @@ private struct PokemonDetailContent: View {
                 sectionsLayout {
                     if !baseStatistics.isEmpty {
                         DetailSection(Text("Base Statistics")) {
-                            BaseStatisticsView(
-                                statistics: baseStatistics,
-                                color: pokemon.types.first?.color ?? .accentColor
-                            )
-                            .padding(16)
+                            VStack(spacing: 0) {
+                                BaseStatisticsView(
+                                    statistics: baseStatistics,
+                                    color: pokemon.types.first?.color ?? .accentColor
+                                )
+                                .padding(16)
+                                Divider()
+                                    .padding(.leading, 16)
+                                calculatorLink
+                            }
                         }
                     }
 
@@ -146,6 +151,25 @@ private struct PokemonDetailContent: View {
                 }
             }
         }
+    }
+
+    private var calculatorLink: some View {
+        NavigationLink {
+            StatisticsCalculatorView(pokemon: pokemon)
+        } label: {
+            HStack {
+                Text("Calculate Final Statistics")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.forward")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, 16)
+            .frame(minHeight: 48)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
     }
 
     @ViewBuilder

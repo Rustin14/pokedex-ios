@@ -139,7 +139,7 @@ private struct NatureCard: View {
     }
 }
 
-private extension PokemonNature.Statistic {
+extension PokemonNature.Statistic {
     var title: LocalizedStringKey {
         LocalizedStringKey(rawValue)
     }

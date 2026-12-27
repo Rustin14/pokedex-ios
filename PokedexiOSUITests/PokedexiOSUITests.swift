@@ -240,6 +240,92 @@ final class PokedexiOSUITests: XCTestCase {
     }
 
     @MainActor
+    func testCalculatorShowsTheFinalStatistics() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+
+        selectTab("Pokédex", in: app)
+        selectTab("Home", in: app)
+        let calculator = app.buttons["Statistics Calculator, Final values with nature, IVs and EVs"].firstMatch
+        XCTAssertTrue(calculator.waitForExistence(timeout: 60))
+        for _ in 0..<5 where !calculator.isHittable {
+            app.swipeUp()
+        }
+        calculator.tap()
+        XCTAssertTrue(app.navigationBars["Calculator"].firstMatch.waitForExistence(timeout: 10))
+
+        // It opens with the featured Pokémon, which changes every day.
+        app.buttons.matching(NSPredicate(format: "label CONTAINS 'Lv.' OR label BEGINSWITH 'Level'")).firstMatch.tap()
+        app.buttons["Level 100"].firstMatch.tap()
+        app.scrollViews.buttons.element(boundBy: 0).tap()
+        let search = app.searchFields["Name or number"].firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 10))
+        search.tap()
+        search.typeText("Garchomp")
+        let garchomp = app.buttons["Garchomp, #445, Dragon, Ground"].firstMatch
+        XCTAssertTrue(garchomp.waitForExistence(timeout: 10))
+        garchomp.tap()
+        XCTAssertTrue(search.waitForNonExistence(timeout: 10))
+        XCTAssertTrue(statistic("Attack", value: "296", in: app).waitForExistence(timeout: 5))
+
+        app.buttons["Nature"].firstMatch.tap()
+        let adamant = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Adamant'")).firstMatch
+        XCTAssertTrue(adamant.waitForExistence(timeout: 5))
+        keepScreenshot(of: app)
+        adamant.tap()
+        XCTAssertTrue(statistic("Attack", value: "325, raised by the nature", in: app).waitForExistence(timeout: 5))
+
+        fillEVs(in: app)
+        XCTAssertTrue(statistic("Attack", value: "394, raised by the nature", in: app).waitForExistence(timeout: 5))
+        app.buttons["statistic-Speed"].firstMatch.tap()
+        fillEVs(in: app)
+        XCTAssertTrue(app.staticTexts["EVs left: 6"].firstMatch.waitForExistence(timeout: 5))
+
+        // The last 6 EVs are used too.
+        app.buttons["statistic-Hit Points"].firstMatch.tap()
+        app.sliders["EV"].firstMatch.adjust(toNormalizedSliderPosition: 0.8)
+        XCTAssertTrue(app.staticTexts["EVs left: 0"].firstMatch.waitForExistence(timeout: 5))
+        keepScreenshot(of: app)
+    }
+
+    @MainActor
+    func testCalculatorOpensWithThePokemonOfTheDetail() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+
+        selectTab("Pokédex", in: app)
+        openBulbasaur(in: app, timeout: 60)
+        let link = app.buttons["Calculate Final Statistics"].firstMatch
+        XCTAssertTrue(link.waitForExistence(timeout: 10))
+        for _ in 0..<5 where !link.isHittable {
+            app.swipeUp()
+        }
+        keepScreenshot(of: app)
+        link.tap()
+
+        XCTAssertTrue(app.navigationBars["Calculator"].firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(statistic("Attack", value: "69", in: app).waitForExistence(timeout: 5))
+        keepScreenshot(of: app)
+    }
+
+    /// The gesture on the slider is approximate, so the button does the rest.
+    @MainActor
+    private func fillEVs(in app: XCUIApplication) {
+        app.sliders["EV"].firstMatch.adjust(toNormalizedSliderPosition: 1)
+        let increase = app.buttons["Increase EV"].firstMatch
+        for _ in 0..<20 where increase.isEnabled {
+            increase.tap()
+        }
+    }
+
+    @MainActor
+    private func statistic(_ title: String, value: String, in app: XCUIApplication) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label == %@ AND value == %@", title, value)).firstMatch
+    }
+
+    @MainActor
     func testTwoPokemonAreCompared() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
