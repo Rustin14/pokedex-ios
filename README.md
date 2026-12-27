@@ -8,6 +8,7 @@ A native SwiftUI app for iPhone and iPad to browse all 1025 Pokémon and keep yo
 - **Evolutions**: The whole evolution line of each Pokémon, with how each one evolves and a link to it
 - **Home**: Pokémon of the day, favorites, regions and types
 - **Type chart**: Strengths and weaknesses of each type, attacking and defending
+- **Natures**: The statistic that each nature raises and lowers
 - **Search**: Find a Pokémon in the Pokédex by its English or Spanish name
 - **Captures**: Mark the Pokémon you have caught in each game, with its own Pokédex or the national one
 - **Favorites**: Saved on the device and kept when the app is updated

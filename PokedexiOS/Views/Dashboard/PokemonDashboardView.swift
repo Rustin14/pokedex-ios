@@ -105,19 +105,26 @@ struct PokemonDashboardView: View {
                 .frame(minHeight: 44)
                 .contentShape(.rect)
             }
-            typeChartLink
+            referenceLink("Type Chart", description: "Strengths and weaknesses of each type") {
+                TypeChartView()
+            }
+            referenceLink("Natures", description: "The statistic each one raises and lowers") {
+                NaturesView()
+            }
         }
     }
 
-    private var typeChartLink: some View {
-        NavigationLink {
-            TypeChartView()
-        } label: {
+    private func referenceLink(
+        _ title: LocalizedStringKey,
+        description: LocalizedStringKey,
+        @ViewBuilder destination: () -> some View
+    ) -> some View {
+        NavigationLink(destination: destination) {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Type Chart")
+                    Text(title)
                         .font(.headline)
-                    Text("Strengths and weaknesses of each type")
+                    Text(description)
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }

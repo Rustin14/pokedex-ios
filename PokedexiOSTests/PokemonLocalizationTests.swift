@@ -108,6 +108,27 @@ struct PokemonLocalizationTests {
         }
     }
 
+    @Test(arguments: ["en", "es"])
+    func theNaturesAreTranslated(localization: String) throws {
+        let path = try #require(Bundle.main.path(forResource: localization, ofType: "lproj"))
+        let bundle = try #require(Bundle(path: path))
+        let keys = [
+            "Natures",
+            "The statistic each one raises and lowers",
+            "Raised by 10%",
+            "Sp. Atk",
+            "Sp. Def",
+            "Neutral",
+            "These natures don't change any statistic.",
+            "Raises %@",
+            "Lowers %@"
+        ] + PokemonNature.allCases.map(\.rawValue) + PokemonNature.Statistic.allCases.map(\.rawValue)
+
+        for key in keys {
+            #expect(bundle.localizedString(forKey: key, value: "missing", table: nil) != "missing", "\(key)")
+        }
+    }
+
     @Test func bothLanguagesHaveTheSameTexts() throws {
         let keys = try ["en", "es"].map { localization in
             let url = try #require(Bundle.main.url(
