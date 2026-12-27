@@ -131,6 +131,34 @@ struct PokemonCollectionStateTests {
         #expect(viewModel.showError)
     }
 
+    @Test func aGameWithoutDataWaitsForTheImport() throws {
+        let pokemon = try makePokemon(named: ["Treecko"])
+        let importer = ImporterStub(status: .inProgress)
+        let viewModel = PokedexListViewModel(
+            importer: importer, store: StoreStub(.success(pokemon)), filter: PokedexFilter(game: .emerald)
+        )
+        viewModel.fetchAllPokemons()
+        #expect(viewModel.state == .loading)
+        #expect(viewModel.filteredSections == nil)
+
+        importer.status = .failed
+        #expect(viewModel.state == .failed)
+        #expect(viewModel.filteredSections == nil)
+
+        let context = try #require(pokemon[0].managedObjectContext)
+        let entry = PokedexEntry(context: context)
+        entry.pokedex = "hoenn"
+        entry.number = 1
+        entry.pokemon = pokemon[0]
+        importer.status = .completed
+        #expect(viewModel.filteredSections?.first?.listings.map(\.number) == [1])
+
+        // With data, a region without matches isn't a failure.
+        importer.status = .failed
+        viewModel.filter.region = .paldea
+        #expect(viewModel.filteredSections == [])
+    }
+
     @Test func typingIsDelayedButClearingIsImmediate() async throws {
         let pokemon = try makePokemon(named: ["Bulbasaur"])
         let viewModel = PokedexListViewModel(

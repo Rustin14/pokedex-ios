@@ -21,7 +21,8 @@ enum PokemonRegion: String, Decodable, CaseIterable {
     var mapURL: URL? {
         switch self {
         case .kanto:
-            URL(string: "https://archives.bulbagarden.net/media/upload/7/7d/PE_Kanto_Map.png")
+            // The original takes 9 MB.
+            URL(string: "https://archives.bulbagarden.net/media/upload/thumb/7/7d/PE_Kanto_Map.png/800px-PE_Kanto_Map.png")
         case .johto:
             URL(string: "https://archives.bulbagarden.net/media/upload/6/64/JohtoMap.png")
         case .hoenn:
