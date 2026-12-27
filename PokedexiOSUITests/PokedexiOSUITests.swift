@@ -202,9 +202,25 @@ final class PokedexiOSUITests: XCTestCase {
         chart.tap()
         XCTAssertTrue(app.navigationBars["Type Chart"].firstMatch.waitForExistence(timeout: 10))
 
-        app.buttons["Electric"].firstMatch.tap()
+        let electric = app.buttons["Electric"].firstMatch
+        electric.tap()
 
-        XCTAssertTrue(app.navigationBars["Electric"].firstMatch.waitForExistence(timeout: 10))
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            // The matchups appear below the grid, without leaving it.
+            XCTAssertTrue(app.staticTexts["Attack"].waitForExistence(timeout: 10))
+            XCTAssertTrue(app.navigationBars["Type Chart"].firstMatch.exists)
+            XCTAssertTrue(electric.isSelected)
+            XCTAssertTrue(app.staticTexts["Attack"].isHittable)
+            keepScreenshot(of: app)
+
+            // Another type replaces them.
+            let normal = app.buttons["Normal"].firstMatch
+            normal.tap()
+            XCTAssertTrue(normal.wait(for: \.isSelected, toEqual: true, timeout: 5))
+            XCTAssertFalse(electric.isSelected)
+        } else {
+            XCTAssertTrue(app.navigationBars["Electric"].firstMatch.waitForExistence(timeout: 10))
+        }
         XCTAssertTrue(app.staticTexts["Attack"].exists)
         XCTAssertTrue(app.staticTexts["No damage (×0)"].exists)
         XCTAssertTrue(app.staticTexts["Defense"].exists)
