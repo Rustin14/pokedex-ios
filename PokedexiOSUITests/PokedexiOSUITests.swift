@@ -211,6 +211,25 @@ final class PokedexiOSUITests: XCTestCase {
     }
 
     @MainActor
+    func testNaturesOpenFromHome() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+
+        selectTab("Pokédex", in: app)
+        selectTab("Home", in: app)
+        let natures = app.buttons["Natures, The statistic each one raises and lowers"].firstMatch
+        XCTAssertTrue(natures.waitForExistence(timeout: 60))
+        for _ in 0..<5 where !natures.isHittable {
+            app.swipeUp()
+        }
+        natures.tap()
+
+        XCTAssertTrue(app.navigationBars["Natures"].firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Adamant, Raises Attack, Lowers Special Attack"].firstMatch.exists)
+    }
+
+    @MainActor
     func testHomeTypesOpenAndClose() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
