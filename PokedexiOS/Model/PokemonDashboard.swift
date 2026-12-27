@@ -27,6 +27,7 @@ struct PokemonGroup: Identifiable, Hashable {
 
 /// What the home screen shows from the Pokédex.
 struct PokemonDashboard: Equatable {
+    let pokemon: [Pokemon]
     let featured: Pokemon
     let favorites: [Pokemon]
     let regions: [PokemonGroup]
@@ -38,6 +39,7 @@ struct PokemonDashboard: Equatable {
             return nil
         }
 
+        self.pokemon = pokemon
         featured = pokemon[Self.featuredIndex(on: date, count: pokemon.count, calendar: calendar)]
         favorites = pokemon.filter(\.isFavorite)
 

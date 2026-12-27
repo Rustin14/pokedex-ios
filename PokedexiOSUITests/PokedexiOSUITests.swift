@@ -240,6 +240,55 @@ final class PokedexiOSUITests: XCTestCase {
     }
 
     @MainActor
+    func testTwoPokemonAreCompared() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+
+        selectTab("Pokédex", in: app)
+        selectTab("Home", in: app)
+        let compare = app.buttons["Compare, Two Pokémon face to face"].firstMatch
+        XCTAssertTrue(compare.waitForExistence(timeout: 60))
+        for _ in 0..<5 where !compare.isHittable {
+            app.swipeUp()
+        }
+        compare.tap()
+        XCTAssertTrue(app.navigationBars["Compare"].firstMatch.waitForExistence(timeout: 10))
+
+        // The favorites, if there are any, are already chosen.
+        let sides = app.scrollViews.firstMatch.buttons
+        XCTAssertTrue(sides.firstMatch.waitForExistence(timeout: 5))
+        choose("6", named: "Charizard", with: sides.element(boundBy: 0), in: app)
+        choose("Blastoise", named: "Blastoise", with: sides.element(boundBy: 1), in: app)
+
+        let attack = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == 'Attack' AND value == 'Charizard 84, Blastoise 83'")).firstMatch
+        XCTAssertTrue(attack.waitForExistence(timeout: 5))
+        keepScreenshot(of: app)
+
+        // The next section is one tap or one swipe away.
+        app.segmentedControls.buttons["Weaknesses"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Rock, ×4"].firstMatch.waitForExistence(timeout: 5))
+        keepScreenshot(of: app)
+        app.staticTexts["Rock, ×4"].firstMatch.swipeRight()
+        XCTAssertTrue(app.segmentedControls.buttons["Strengths"].firstMatch.wait(for: \.isSelected, toEqual: true, timeout: 5))
+        XCTAssertTrue(app.staticTexts["Steel"].firstMatch.exists)
+    }
+
+    @MainActor
+    private func choose(_ search: String, named name: String, with selector: XCUIElement, in app: XCUIApplication) {
+        selector.tap()
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText(search)
+        let row = app.collectionViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.tap()
+        XCTAssertTrue(field.waitForNonExistence(timeout: 5))
+    }
+
+    @MainActor
     func testHomeTypesOpenAndClose() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]

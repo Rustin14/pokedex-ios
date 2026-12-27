@@ -7,6 +7,14 @@
 struct TypeMatchup: Equatable {
     let multiplier: Double
     let types: [PokemonTypeEnum]
+
+    static func symbol(for multiplier: Double) -> String {
+        switch multiplier {
+        case 0.5: "×½"
+        case 0.25: "×¼"
+        default: "×\(multiplier.formatted())"
+        }
+    }
 }
 
 /// Type chart of the main games since the sixth generation.
@@ -34,6 +42,18 @@ extension PokemonTypeEnum {
     /// Types that don't deal normal damage to a Pokémon with one or two types, from most to least damage.
     static func defenseMatchups(of defenders: [PokemonTypeEnum]) -> [TypeMatchup] {
         matchups { $0.damageMultiplier(against: defenders) }
+    }
+
+    /// Types to which a Pokémon with one or two types deals double damage with moves of its own types.
+    static func strengths(of attackers: [PokemonTypeEnum]) -> [PokemonTypeEnum] {
+        allCases.filter { defender in
+            attackers.contains { $0.damageMultiplier(against: [defender]) > 1 }
+        }
+    }
+
+    /// Types that deal more damage than normal to a Pokémon with one or two types, from most to least damage.
+    static func weaknesses(of defenders: [PokemonTypeEnum]) -> [TypeMatchup] {
+        defenseMatchups(of: defenders).filter { $0.multiplier > 1 }
     }
 
     private static func matchups(multiplier: (PokemonTypeEnum) -> Double) -> [TypeMatchup] {

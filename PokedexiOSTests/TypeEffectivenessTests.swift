@@ -42,6 +42,17 @@ struct TypeEffectivenessTests {
         #expect(PokemonTypeEnum.ground.damageMultiplier(against: [.flying, .fire]) == 0)
     }
 
+    @Test func aComparisonOnlyShowsWhatStandsOut() {
+        // Charizard
+        #expect(PokemonTypeEnum.strengths(of: [.fire, .flying]) == [.bug, .fighting, .grass, .ice, .steel])
+        #expect(PokemonTypeEnum.strengths(of: [.normal]).isEmpty)
+        #expect(PokemonTypeEnum.weaknesses(of: [.fire, .flying]) == [
+            TypeMatchup(multiplier: 4, types: [.rock]),
+            TypeMatchup(multiplier: 2, types: [.electric, .water])
+        ])
+        #expect([4, 2, 1, 0.5, 0.25, 0].map(TypeMatchup.symbol) == ["×4", "×2", "×1", "×½", "×¼", "×0"])
+    }
+
     @Test func theChartIsComplete() {
         let multipliers = PokemonTypeEnum.allCases.flatMap { attacker in
             PokemonTypeEnum.allCases.map { attacker.damageMultiplier(against: [$0]) }
