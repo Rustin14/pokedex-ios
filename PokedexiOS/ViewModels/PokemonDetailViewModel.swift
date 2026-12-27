@@ -45,18 +45,7 @@ class PokemonDetailViewModel: ObservableObject {
     private var cancellables: Set<AnyCancellable> = []
 
     var baseStatistics: [Statistic] {
-        guard let stats = pokemon.baseStats else {
-            return []
-        }
-
-        return [
-            Statistic(id: "hp", title: "Hit Points", value: stats.hp),
-            Statistic(id: "attack", title: "Attack", value: stats.attack),
-            Statistic(id: "defense", title: "Defense", value: stats.defense),
-            Statistic(id: "special-attack", title: "Special Attack", value: stats.spAttack),
-            Statistic(id: "special-defense", title: "Special Defense", value: stats.spDefense),
-            Statistic(id: "speed", title: "Speed", value: stats.speed)
-        ]
+        pokemon.baseStatistics
     }
     
     /// The evolutions are read from the context of the Pokémon unless there is another `store`.
@@ -143,5 +132,23 @@ class PokemonDetailViewModel: ObservableObject {
             }
             self.map = result
         }
+    }
+}
+
+extension Pokemon {
+    /// Empty if they are missing.
+    var baseStatistics: [PokemonDetailViewModel.Statistic] {
+        guard let stats = baseStats else {
+            return []
+        }
+
+        return [
+            .init(id: "hp", title: "Hit Points", value: stats.hp),
+            .init(id: "attack", title: "Attack", value: stats.attack),
+            .init(id: "defense", title: "Defense", value: stats.defense),
+            .init(id: "special-attack", title: "Special Attack", value: stats.spAttack),
+            .init(id: "special-defense", title: "Special Defense", value: stats.spDefense),
+            .init(id: "speed", title: "Speed", value: stats.speed)
+        ]
     }
 }

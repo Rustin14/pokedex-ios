@@ -189,3 +189,17 @@
 "Increase %@" = "Aumentar %@";
 "%@, raised by the nature" = "%@, sube por la naturaleza";
 "%@, lowered by the nature" = "%@, baja por la naturaleza";
+"Compare" = "Comparador";
+"Two Pokémon face to face" = "Dos Pokémon cara a cara";
+"Choose two Pokémon to compare them." = "Elige dos Pokémon para compararlos.";
+"Section" = "Sección";
+"Statistics" = "Estadísticas";
+"Strengths" = "Fortalezas";
+"Weaknesses" = "Debilidades";
+"Total" = "Total";
+"Damage to each other" = "Daño entre ellos";
+"Against %@" = "Contra %@";
+"Deals double damage to" = "Hace daño doble a";
+"Takes more damage from" = "Recibe más daño de";
+"None" = "Ninguno";
+"Changes the Pokémon" = "Cambia el Pokémon";

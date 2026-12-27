@@ -149,6 +149,14 @@ struct PokemonLocalizationTests {
         #expect(PokemonCollectionState(source: .loaded([pokemon]), query: query) == .content([pokemon]))
     }
 
+    @Test func thePickerAlsoFindsTheWholeNumber() {
+        let pokemon = makeGreatTusk()
+        pokemon.id = 984
+
+        #expect(["", "tusk", "984", "#984"].allSatisfy(pokemon.matchesNameOrNumber))
+        #expect(!pokemon.matchesNameOrNumber("98"))
+    }
+
     @Test func searchIgnoresAccents() {
         let pokemon = makeGreatTusk()
         pokemon.name?.spanish = "Código Cero"

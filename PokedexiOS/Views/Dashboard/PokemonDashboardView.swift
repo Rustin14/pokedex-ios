@@ -75,7 +75,7 @@ struct PokemonDashboardView: View {
                 favorites(dashboard.favorites)
                 regions(dashboard.regions)
 
-                types(dashboard.types, featured: dashboard.featured)
+                types(of: dashboard)
                     .scenePadding(.horizontal)
             }
             .padding(.bottom, 24)
@@ -85,10 +85,10 @@ struct PokemonDashboardView: View {
         }
     }
 
-    private func types(_ types: [PokemonGroup], featured: Pokemon) -> some View {
+    private func types(of dashboard: PokemonDashboard) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             DisclosureGroup(isExpanded: $showsTypes) {
-                PokemonTypeGrid(types: types)
+                PokemonTypeGrid(types: dashboard.types)
                     .padding(.top, 12)
             } label: {
                 HStack(spacing: 12) {
@@ -99,7 +99,7 @@ struct PokemonDashboardView: View {
                         .layoutPriority(1)
                     Spacer(minLength: 0)
                     if !showsTypes {
-                        PokemonTypeStack(types: types)
+                        PokemonTypeStack(types: dashboard.types)
                     }
                 }
                 .frame(minHeight: 44)
@@ -112,7 +112,10 @@ struct PokemonDashboardView: View {
                 NaturesView()
             }
             referenceLink("Statistics Calculator", description: "Final values with nature, IVs and EVs") {
-                StatisticsCalculatorView(pokemon: featured)
+                StatisticsCalculatorView(pokemon: dashboard.featured)
+            }
+            referenceLink("Compare", description: "Two Pokémon face to face") {
+                ComparisonView(pokemon: dashboard.pokemon)
             }
         }
     }
