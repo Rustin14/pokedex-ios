@@ -46,6 +46,11 @@ extension Pokemon {
             name?.localizedStandardContains(query) ?? false
         }
     }
+
+    /// Everything matches a blank search. The number has to be the whole one, with or without "#".
+    func matchesNameOrNumber(_ query: String) -> Bool {
+        query.isEmpty || matchesName(query) || [String(id), "#\(id)"].contains(query)
+    }
 }
 
 extension PokemonForm {
