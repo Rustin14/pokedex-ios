@@ -282,10 +282,10 @@ final class PokedexiOSUITests: XCTestCase {
         fillEVs(in: app)
         XCTAssertTrue(app.staticTexts["EVs left: 6"].firstMatch.waitForExistence(timeout: 5))
 
-        // Only 4 more EVs can be used.
+        // The last 6 EVs are used too.
         app.buttons["statistic-Hit Points"].firstMatch.tap()
         app.sliders["EV"].firstMatch.adjust(toNormalizedSliderPosition: 0.8)
-        XCTAssertTrue(app.staticTexts["EVs left: 2"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["EVs left: 0"].firstMatch.waitForExistence(timeout: 5))
         keepScreenshot(of: app)
     }
 

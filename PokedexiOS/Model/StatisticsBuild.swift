@@ -57,11 +57,16 @@ struct StatisticsBuild {
         ivs[statistic] = min(max(value, 0), Self.maximumIV)
     }
 
-    /// Stops where the total runs out, always in a multiple of `evStep`.
+    /// Moves in multiples of `evStep`, except to use the last EVs: the total is not one of them.
     mutating func setEV(_ value: Int, of statistic: PokemonStatistic) {
         let available = min(Self.maximumEV, ev(of: statistic) + remainingEVs)
-        let allowed = min(max(value, 0), available)
-        evs[statistic] = allowed - allowed % Self.evStep
+        guard value < available else {
+            evs[statistic] = available
+            return
+        }
+        // Rounds towards the current value, so that a step down from 6 is 4 and not 0.
+        let steps = max(value, 0) + (value < ev(of: statistic) ? Self.evStep - 1 : 0)
+        evs[statistic] = min(steps / Self.evStep * Self.evStep, available)
     }
 
     func natureChange(of statistic: PokemonStatistic) -> NatureChange? {

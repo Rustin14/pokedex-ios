@@ -35,12 +35,35 @@ struct StatisticsBuildTests {
         #expect(build.remainingEVs == 6)
 
         build.setEV(252, of: .hitPoints)
-        #expect(build.ev(of: .hitPoints) == 4)
-        #expect(build.remainingEVs == 2)
+        #expect(build.ev(of: .hitPoints) == 6)
+        #expect(build.remainingEVs == 0)
+
+        build.setEV(4, of: .defense)
+        #expect(build.ev(of: .defense) == 0)
 
         build.setEV(-4, of: .attack)
         #expect(build.ev(of: .attack) == 0)
-        #expect(build.remainingEVs == 254)
+        #expect(build.remainingEVs == 252)
+    }
+
+    @Test func theLastTwoEVsAreOneStepAndChangeNoStatistic() {
+        var build = StatisticsBuild()
+        build.setEV(252, of: .attack)
+        build.setEV(252, of: .speed)
+        build.setEV(4, of: .hitPoints)
+        let value = build.value(of: .hitPoints, base: 108)
+
+        build.setEV(8, of: .hitPoints)
+        #expect(build.ev(of: .hitPoints) == 6)
+        #expect(build.value(of: .hitPoints, base: 108) == value)
+
+        build.setEV(2, of: .hitPoints)
+        #expect(build.ev(of: .hitPoints) == 4)
+
+        build.setEV(8, of: .hitPoints)
+        build.setEV(0, of: .speed)
+        build.setEV(10, of: .hitPoints)
+        #expect(build.ev(of: .hitPoints) == 8)
     }
 
     @Test func levelAndIVsStayInRange() {
