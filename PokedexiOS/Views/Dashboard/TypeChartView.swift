@@ -7,7 +7,16 @@ import SwiftUI
 
 /// Offers all the types to see the strengths and weaknesses of one of them.
 struct TypeChartView: View {
+    @State private var selection: PokemonTypeEnum?
     @ScaledMetric(relativeTo: .body) private var minimumWidth: CGFloat = 156
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// On an iPad, the matchups go below the grid. Without that much room, they are another screen.
+    private var showsMatchupsBelow: Bool {
+        horizontalSizeClass == .regular && verticalSizeClass == .regular && !dynamicTypeSize.isAccessibilitySize
+    }
 
     var body: some View {
         ScrollView {
@@ -16,22 +25,54 @@ struct TypeChartView: View {
                     .foregroundStyle(.secondary)
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: minimumWidth), spacing: 12)], spacing: 12) {
                     ForEach(PokemonTypeEnum.allCases, id: \.self) { type in
-                        NavigationLink {
-                            TypeMatchupsView(type: type)
-                        } label: {
-                            PokemonTypeLabel(type: type)
-                                .padding(12)
-                                .background(.background.secondary, in: .rect(cornerRadius: 16))
-                                .contentShape(.rect)
+                        if showsMatchupsBelow {
+                            Button {
+                                selection = type
+                            } label: {
+                                label(for: type)
+                                    .overlay {
+                                        if type == selection {
+                                            RoundedRectangle(cornerRadius: 16)
+                                                .strokeBorder(type.color, lineWidth: 3)
+                                        }
+                                    }
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityAddTraits(type == selection ? .isSelected : [])
+                        } else {
+                            NavigationLink {
+                                ScrollView {
+                                    TypeMatchupsView(type: type)
+                                        .scenePadding()
+                                }
+                                .navigationTitle(type.title)
+                                .navigationBarTitleDisplayMode(.large)
+                            } label: {
+                                label(for: type)
+                            }
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
                     }
+                }
+                if showsMatchupsBelow, let selection {
+                    Text(selection.title)
+                        .font(.title.bold())
+                        .accessibilityAddTraits(.isHeader)
+                        .padding(.top, 8)
+                    TypeMatchupsView(type: selection)
                 }
             }
             .scenePadding()
         }
         .navigationTitle("Type Chart")
         .navigationBarTitleDisplayMode(.large)
+    }
+
+    private func label(for type: PokemonTypeEnum) -> some View {
+        PokemonTypeLabel(type: type)
+            .padding(12)
+            .background(.background.secondary, in: .rect(cornerRadius: 16))
+            .contentShape(.rect)
     }
 }
 
@@ -40,33 +81,28 @@ private struct TypeMatchupsView: View {
     let type: PokemonTypeEnum
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                // One column on iPhone and two on iPad.
-                LazyVGrid(
-                    columns: [GridItem(.adaptive(minimum: 320), spacing: 24, alignment: .top)],
-                    alignment: .leading,
-                    spacing: 32
-                ) {
-                    section(
-                        "Attack",
-                        explanation: "Damage dealt by moves of this type",
-                        matchups: type.attackMatchups
-                    )
-                    section(
-                        "Defense",
-                        explanation: "Damage taken by Pokémon of this type",
-                        matchups: PokemonTypeEnum.defenseMatchups(of: [type])
-                    )
-                }
-                Text("Damage is normal (×1) for the types not shown.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 24) {
+            // One column on iPhone and two on iPad.
+            LazyVGrid(
+                columns: [GridItem(.adaptive(minimum: 320), spacing: 24, alignment: .top)],
+                alignment: .leading,
+                spacing: 32
+            ) {
+                section(
+                    "Attack",
+                    explanation: "Damage dealt by moves of this type",
+                    matchups: type.attackMatchups
+                )
+                section(
+                    "Defense",
+                    explanation: "Damage taken by Pokémon of this type",
+                    matchups: PokemonTypeEnum.defenseMatchups(of: [type])
+                )
             }
-            .scenePadding()
+            Text("Damage is normal (×1) for the types not shown.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
         }
-        .navigationTitle(type.title)
-        .navigationBarTitleDisplayMode(.large)
     }
 
     private func section(
