@@ -127,8 +127,16 @@ class PokedexListViewModel: ObservableObject {
         pokemon?.isEmpty == false
     }
 
+    /// Data saved by an older version has no Pokédex of any game until the import ends.
+    private var lacksGameData: Bool {
+        guard let game = filter.game, let pokemon, gameSections.isEmpty else {
+            return false
+        }
+        return PokedexFilter(game: game).sections(of: pokemon, query: .empty).isEmpty
+    }
+
     private var source: PokemonCollectionSource {
-        if let pokemon, !pokemon.isEmpty {
+        if let pokemon, !pokemon.isEmpty, !lacksGameData {
             return .loaded(pokemon)
         }
 
@@ -146,9 +154,10 @@ class PokedexListViewModel: ObservableObject {
     }
 
     private func updateState() {
+        let source = source
         state = PokemonCollectionState(source: source, query: searchQuery)
 
-        if filter.isActive, let pokemon, !pokemon.isEmpty {
+        if filter.isActive, case .loaded(let pokemon) = source, !pokemon.isEmpty {
             filteredSections = filter.sections(of: pokemon, query: searchQuery)
         } else {
             filteredSections = nil
