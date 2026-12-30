@@ -517,6 +517,55 @@ final class PokedexiOSUITests: XCTestCase {
     }
 
     @MainActor
+    func testTeamCardsSlideAndOnlyTheEdgeGoesBack() throws {
+        // The system hides the fifth tab behind an arrow on an iPad in portrait.
+        try XCTSkipIf(UIDevice.current.userInterfaceIdiom == .pad)
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+
+        selectTab("Teams", in: app)
+        // The first launch also imports the Pokédex.
+        let team = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Sample Team'")).firstMatch
+        XCTAssertTrue(team.waitForExistence(timeout: 60))
+        team.tap()
+
+        let garchomp = app.staticTexts["Garchomp"].firstMatch
+        XCTAssertTrue(garchomp.waitForExistence(timeout: 10))
+        let dots = app.pageIndicators.firstMatch
+        XCTAssertEqual(dots.value as? String, "page 1 of 6")
+
+        // Sliding back inside the first card stays in the team.
+        slide(from: 0.3, to: 0.9, in: app)
+        XCTAssertFalse(app.navigationBars["Teams"].waitForExistence(timeout: 2))
+        XCTAssertTrue(garchomp.isHittable)
+
+        for page in 2...6 {
+            slide(from: 0.8, to: 0.2, in: app)
+            let value = NSPredicate(format: "value == %@", "page \(page) of 6")
+            wait(for: [expectation(for: value, evaluatedWith: dots)], timeout: 5)
+        }
+        XCTAssertTrue(app.descendants(matching: .any)["Add Pokémon"].firstMatch.isHittable)
+
+        for _ in 2...6 {
+            slide(from: 0.2, to: 0.8, in: app)
+        }
+        XCTAssertTrue(garchomp.waitForExistence(timeout: 5))
+        XCTAssertEqual(dots.value as? String, "page 1 of 6")
+        slide(from: 0, to: 0.9, in: app)
+        XCTAssertTrue(app.navigationBars["Teams"].waitForExistence(timeout: 5))
+    }
+
+    /// Slides sideways across the middle of the screen, in fractions of its width.
+    @MainActor
+    private func slide(from start: CGFloat, to end: CGFloat, in app: XCUIApplication) {
+        app.coordinate(withNormalizedOffset: CGVector(dx: start, dy: 0.5)).press(
+            forDuration: 0.05,
+            thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: end, dy: 0.5))
+        )
+    }
+
+    @MainActor
     private func progress(_ value: String, in app: XCUIApplication) -> XCUIElement {
         app.buttons.matching(NSPredicate(format: "label == 'Progress' AND value == %@", value)).firstMatch
     }
