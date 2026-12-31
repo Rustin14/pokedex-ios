@@ -157,6 +157,17 @@ struct BundledPokedexTests {
         #expect(abilities.filter { $0.contains(/-[a-z]/) } == [])
     }
 
+    /// They were wrong in the original file. PokéAPI and Showdown agree on these.
+    @Test(arguments: [
+        (110, [["Levitate", "false"], ["Neutralizing Gas", "false"], ["Stench", "true"]]),
+        (275, [["Chlorophyll", "false"], ["Wind Rider", "false"], ["Pickpocket", "true"]]),
+        (395, [["Torrent", "false"], ["Competitive", "true"]]),
+        (475, [["Steadfast", "false"], ["Sharpness", "false"], ["Justified", "true"]])
+    ])
+    func correctedAbilities(id: Int, expected: [[String]]) {
+        #expect(pokedex.first { $0.id == id }?.profile.ability == expected)
+    }
+
     @Test func evolutionsMatchInBothDirections() {
         var next: Set<[String]> = []
         var previous: Set<[String]> = []

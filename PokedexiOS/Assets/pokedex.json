@@ -9064,6 +9064,14 @@
         [
           "Levitate",
           "false"
+        ],
+        [
+          "Neutralizing Gas",
+          "false"
+        ],
+        [
+          "Stench",
+          "true"
         ]
       ],
       "gender": "50:50"
@@ -9127,6 +9135,14 @@
         [
           "Levitate",
           "false"
+        ],
+        [
+          "Neutralizing Gas",
+          "false"
+        ],
+        [
+          "Stench",
+          "true"
         ]
       ],
       "gender": "50:50"
@@ -21272,7 +21288,7 @@
           "false"
         ],
         [
-          "Early Bird",
+          "Wind Rider",
           "false"
         ],
         [
@@ -29082,7 +29098,7 @@
           "false"
         ],
         [
-          "Defiant",
+          "Competitive",
           "true"
         ]
       ],
@@ -29151,7 +29167,7 @@
           "false"
         ],
         [
-          "Defiant",
+          "Competitive",
           "true"
         ]
       ],
@@ -29215,7 +29231,7 @@
           "false"
         ],
         [
-          "Defiant",
+          "Competitive",
           "true"
         ]
       ],
@@ -34690,6 +34706,10 @@
       "ability": [
         [
           "Steadfast",
+          "false"
+        ],
+        [
+          "Sharpness",
           "false"
         ],
         [
