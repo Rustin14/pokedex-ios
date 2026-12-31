@@ -75,7 +75,7 @@ struct PokemonLink<Label: View>: View {
 }
 
 /// Keeps the detail's view model while the screen it comes from is updated.
-private struct PokemonDetailScreen: View {
+struct PokemonDetailScreen: View {
     @StateObject private var viewModel: PokemonDetailViewModel
 
     init(pokemon: Pokemon) {

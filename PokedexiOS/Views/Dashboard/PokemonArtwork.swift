@@ -6,18 +6,32 @@
 import Combine
 import SwiftUI
 
-/// Artwork of a Pokémon or of one of its regional forms. A silhouette replaces it while it loads and when it can't be downloaded.
+extension Images {
+    var artworkURL: URL? { URL(string: hiresURL ?? spriteURL ?? .empty) }
+}
+
+extension Pokemon {
+    var artworkURL: URL? { images?.artworkURL }
+}
+
+extension ImageModel {
+    var artworkURL: URL? { URL(string: hires ?? sprite) }
+}
+
+/// Artwork of a Pokémon or of one of its forms. A silhouette replaces it while it loads and when it can't be downloaded.
 struct PokemonArtwork: View {
-    let pokemon: Pokemon
-    var form: PokemonForm?
-    var loader: ImageLoading = ImageLoader()
-    var retries: AnyPublisher<Void, Never> = ImageRetry.signals
+    private let url: URL?
+    private let loader: ImageLoading = ImageLoader()
+    private let retries: AnyPublisher<Void, Never> = ImageRetry.signals
     @State private var loadedImage: UIImage?
 
-    private var url: URL? {
+    init(url: URL?) {
+        self.url = url
+    }
+
+    init(pokemon: Pokemon, form: PokemonForm? = nil) {
         // A form never borrows the artwork of its Pokémon.
-        let images = if let form { form.images } else { pokemon.images }
-        return URL(string: images?.hiresURL ?? images?.spriteURL ?? .empty)
+        self.init(url: form.map { $0.images?.artworkURL } ?? pokemon.artworkURL)
     }
 
     var body: some View {

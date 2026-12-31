@@ -70,20 +70,15 @@ struct StatisticsBuild {
     }
 
     func natureChange(of statistic: PokemonStatistic) -> NatureChange? {
-        guard let effect = nature.effect, let changed = statistic.natureStatistic else {
-            return nil
-        }
-        return changed == effect.raised ? .raised : changed == effect.lowered ? .lowered : nil
+        nature.change(of: statistic)
     }
 
     /// Formula of the main games since the third generation, except Legends: Arceus.
     func value(of statistic: PokemonStatistic, base: Int) -> Int {
-        let percentage = switch natureChange(of: statistic) {
-        case .raised: 110
-        case .lowered: 90
-        case nil: 100
-        }
-        return value(of: statistic, base: base, iv: iv(of: statistic), ev: ev(of: statistic), percentage: percentage)
+        value(
+            of: statistic, base: base, iv: iv(of: statistic), ev: ev(of: statistic),
+            percentage: nature.percentage(of: statistic)
+        )
     }
 
     /// The value at the same level without IVs, EVs or nature.
@@ -101,6 +96,23 @@ struct StatisticsBuild {
     }
 }
 
+extension PokemonNature {
+    func change(of statistic: PokemonStatistic) -> StatisticsBuild.NatureChange? {
+        guard let effect, let changed = statistic.natureStatistic else {
+            return nil
+        }
+        return changed == effect.raised ? .raised : changed == effect.lowered ? .lowered : nil
+    }
+
+    func percentage(of statistic: PokemonStatistic) -> Int {
+        switch change(of: statistic) {
+        case .raised: 110
+        case .lowered: 90
+        case nil: 100
+        }
+    }
+}
+
 extension BaseStats {
     func value(of statistic: PokemonStatistic) -> Int {
         switch statistic {
@@ -110,6 +122,19 @@ extension BaseStats {
         case .specialAttack: Int(spAttack)
         case .specialDefense: Int(spDefense)
         case .speed: Int(speed)
+        }
+    }
+}
+
+extension BasePoints {
+    func value(of statistic: PokemonStatistic) -> Int {
+        switch statistic {
+        case .hitPoints: hp
+        case .attack: attack
+        case .defense: defense
+        case .specialAttack: spAttack
+        case .specialDefense: spDefense
+        case .speed: speed
         }
     }
 }

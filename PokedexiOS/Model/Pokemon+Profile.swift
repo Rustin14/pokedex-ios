@@ -11,18 +11,22 @@ struct PokemonAbility: Hashable {
     let isHidden: Bool
 }
 
+extension PokemonAbility {
+    /// The key is its English name.
+    init(key: String, isHidden: Bool, in bundle: Bundle = .main) {
+        name = bundle.localizedString(forKey: key, value: nil, table: "Abilities")
+        description = bundle.localizedString(forKey: key, value: nil, table: "AbilityDescriptions")
+        self.isHidden = isHidden
+    }
+}
+
 extension Pokemon {
     /// The hidden ability goes last. The others have no stored order, so they are sorted by name.
     func localizedAbilities(in bundle: Bundle = .main) -> [PokemonAbility] {
         let abilities = ability as? Set<Ability> ?? []
         return abilities
             .map { ability in
-                let key = ability.abilityName ?? .empty
-                return PokemonAbility(
-                    name: bundle.localizedString(forKey: key, value: nil, table: "Abilities"),
-                    description: bundle.localizedString(forKey: key, value: nil, table: "AbilityDescriptions"),
-                    isHidden: ability.isHidden == "true"
-                )
+                PokemonAbility(key: ability.abilityName ?? .empty, isHidden: ability.isHidden == "true", in: bundle)
             }
             .sorted { first, second in
                 first.isHidden == second.isHidden

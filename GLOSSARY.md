@@ -48,6 +48,18 @@ _Evitar_: Colección, progreso
 
 ## Equipos
 
+**Equipo**:
+Hasta seis Pokémon elegidos por el usuario para combatir en Pokémon Champions, con un nombre, un formato y un reglamento. No repite número de Pokédex.
+_Evitar_: Plantilla, alineación
+
+**Miembro**:
+Un Pokémon dentro de un equipo, con su habilidad, objeto, movimientos, naturaleza y puntos.
+_Evitar_: Integrante, hueco
+
+**Formato**:
+La modalidad de combate de un equipo: Doble o Individual.
+_Evitar_: Reglamento, modo
+
 **Reglamento**:
 Lo que se puede usar en los combates clasificatorios de Pokémon Champions entre dos fechas, como el M-D.
 _Evitar_: Temporada, formato

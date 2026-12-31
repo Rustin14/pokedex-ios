@@ -33,6 +33,11 @@ extension NSManagedObjectContext: CaughtPokemonStoring {
             caught.pokemonID = pokemonID
         }
 
+        try saveOrRollback()
+    }
+
+    /// If the changes can't be saved, everything stays as it was.
+    func saveOrRollback() throws {
         do {
             try save()
         } catch {

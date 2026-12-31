@@ -517,43 +517,124 @@ final class PokedexiOSUITests: XCTestCase {
     }
 
     @MainActor
-    func testTeamCardsSlideAndOnlyTheEdgeGoesBack() throws {
+    func testTeamIsSavedAndItsCardsSlide() throws {
         // The system hides the fifth tab behind an arrow on an iPad in portrait.
         try XCTSkipIf(UIDevice.current.userInterfaceIdiom == .pad)
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
+        let name = createTeam(in: app)
+        let dots = app.pageIndicators.firstMatch
+        XCTAssertEqual(dots.value as? String, "page 1 of 1")
 
+        addPokemon("Garchomp", in: app)
+        XCTAssertEqual(dots.value as? String, "page 1 of 2")
+        slide(from: 0.8, to: 0.2, in: app)
+        addPokemon("Wash Rotom", in: app)
+        // The new card stays on screen.
+        XCTAssertTrue(app.staticTexts["Wash Rotom"].firstMatch.isHittable)
+
+        app.terminate()
+        app.launch()
         selectTab("Teams", in: app)
-        // The first launch also imports the Pokédex.
-        let team = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Sample Team'")).firstMatch
-        XCTAssertTrue(team.waitForExistence(timeout: 60))
+        let team = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+        XCTAssertTrue(team.waitForExistence(timeout: 10))
+        XCTAssertTrue(team.label.contains("2 of 6"))
         team.tap()
 
+        // Sliding back inside the first card stays in the team.
         let garchomp = app.staticTexts["Garchomp"].firstMatch
         XCTAssertTrue(garchomp.waitForExistence(timeout: 10))
-        let dots = app.pageIndicators.firstMatch
-        XCTAssertEqual(dots.value as? String, "page 1 of 6")
-
-        // Sliding back inside the first card stays in the team.
         slide(from: 0.3, to: 0.9, in: app)
         XCTAssertFalse(app.navigationBars["Teams"].waitForExistence(timeout: 2))
         XCTAssertTrue(garchomp.isHittable)
 
-        for page in 2...6 {
+        for page in 2...3 {
             slide(from: 0.8, to: 0.2, in: app)
-            let value = NSPredicate(format: "value == %@", "page \(page) of 6")
+            let value = NSPredicate(format: "value == %@", "page \(page) of 3")
             wait(for: [expectation(for: value, evaluatedWith: dots)], timeout: 5)
         }
-        XCTAssertTrue(app.descendants(matching: .any)["Add Pokémon"].firstMatch.isHittable)
-
-        for _ in 2...6 {
+        XCTAssertTrue(app.buttons["Add Pokémon"].firstMatch.isHittable)
+        for _ in 2...3 {
             slide(from: 0.2, to: 0.8, in: app)
         }
-        XCTAssertTrue(garchomp.waitForExistence(timeout: 5))
-        XCTAssertEqual(dots.value as? String, "page 1 of 6")
         slide(from: 0, to: 0.9, in: app)
         XCTAssertTrue(app.navigationBars["Teams"].waitForExistence(timeout: 5))
+        team.tap()
+        deleteOpenTeam(name, in: app)
+    }
+
+    @MainActor
+    func testRemovingAPokemonCanBeUndone() throws {
+        try XCTSkipIf(UIDevice.current.userInterfaceIdiom == .pad)
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        let name = createTeam(in: app)
+        addPokemon("Garchomp", in: app)
+
+        app.buttons["Options for Garchomp"].firstMatch.tap()
+        app.buttons["Remove from Team"].firstMatch.tap()
+        let garchomp = app.staticTexts["Garchomp"].firstMatch
+        XCTAssertTrue(garchomp.waitForNonExistence(timeout: 5))
+        app.buttons["Undo"].firstMatch.tap()
+        XCTAssertTrue(garchomp.waitForExistence(timeout: 5))
+
+        // It can't be chosen again.
+        slide(from: 0.8, to: 0.2, in: app)
+        app.buttons["Add Pokémon"].firstMatch.tap()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("445")
+        let option = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Already in the team'")).firstMatch
+        XCTAssertTrue(option.waitForExistence(timeout: 5))
+        XCTAssertFalse(option.isEnabled)
+        // The first one closes the search.
+        for _ in 0..<2 where search.exists {
+            app.buttons["Close"].firstMatch.tap()
+            _ = search.waitForNonExistence(timeout: 3)
+        }
+        XCTAssertFalse(search.exists)
+
+        deleteOpenTeam(name, in: app)
+    }
+
+    /// Returns the name of the new team, which stays open.
+    @MainActor
+    private func createTeam(in app: XCUIApplication) -> String {
+        selectTab("Teams", in: app)
+        let create = app.buttons["Create Team"].firstMatch
+        XCTAssertTrue(create.waitForExistence(timeout: 10))
+        create.tap()
+        let bar = app.navigationBars.matching(NSPredicate(format: "identifier BEGINSWITH 'Team '")).firstMatch
+        XCTAssertTrue(bar.waitForExistence(timeout: 5))
+        return bar.identifier
+    }
+
+    @MainActor
+    private func addPokemon(_ name: String, in app: XCUIApplication) {
+        app.buttons["Add Pokémon"].firstMatch.tap()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText(name)
+        let option = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name + ", #")).firstMatch
+        XCTAssertTrue(option.waitForExistence(timeout: 5))
+        option.tap()
+        XCTAssertTrue(app.buttons["Options for \(name)"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(search.waitForNonExistence(timeout: 5))
+    }
+
+    @MainActor
+    private func deleteOpenTeam(_ name: String, in app: XCUIApplication) {
+        app.buttons["Team Options"].firstMatch.tap()
+        let delete = app.buttons["Delete Team"].firstMatch
+        XCTAssertTrue(delete.waitForExistence(timeout: 5))
+        delete.tap()
+        XCTAssertTrue(app.navigationBars["Teams"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Undo"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch.exists)
     }
 
     /// Slides sideways across the middle of the screen, in fractions of its width.

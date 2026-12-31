@@ -11,7 +11,7 @@ import Testing
 @Suite(.serialized)
 @MainActor
 struct PokemonDataModelMigrationTests {
-    @Test(arguments: ["PokemonDataModel", "PokemonDataModel 2", "PokemonDataModel 3", "PokemonDataModel 4", "PokemonDataModel 5"])
+    @Test(arguments: ["PokemonDataModel", "PokemonDataModel 2", "PokemonDataModel 3", "PokemonDataModel 4", "PokemonDataModel 5", "PokemonDataModel 6"])
     func storeFromAnOlderModelKeepsFavoritesAndData(modelName: String) throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -42,7 +42,7 @@ struct PokemonDataModelMigrationTests {
         #expect(favorite.pokemonDescription == "A seed grows on its back.")
         #expect(favorite.name?.english == "Bulbasaur")
         #expect(Set(favorite.types) == [.grass, .poison])
-        if ["PokemonDataModel 3", "PokemonDataModel 4", "PokemonDataModel 5"].contains(modelName) {
+        if !["PokemonDataModel", "PokemonDataModel 2"].contains(modelName) {
             // Older models didn't keep the order.
             #expect(favorite.types == [.grass, .poison])
         }
@@ -57,8 +57,12 @@ struct PokemonDataModelMigrationTests {
         #expect((favorite.evolution?.nextEvolution as? Set<NextEvolution>)?.map(\.pokemonId) == [2])
         #expect((favorite.evolution?.previousEvolution as? Set<PreviousEvolution>)?.map(\.pokemonId) == [172])
 
+        #expect(try stack.context.caughtPokemon(in: .platinum) == (modelName == "PokemonDataModel 6" ? [2] : []))
         #expect(try stack.context.caughtPokemon(in: .emerald).isEmpty)
         try stack.context.setCaught(true, pokemonID: 1, in: .emerald)
+
+        #expect(try stack.context.teams().isEmpty)
+        try stack.context.save(Team(name: "Rain", regulation: "M-D"), order: nil)
 
         // The import completes the inverse relationships that the older models left empty.
         let models: [PokemonModel] = try load("pokedex.json", in: .main)
@@ -69,6 +73,7 @@ struct PokemonDataModelMigrationTests {
         #expect(renewed.count == models.count)
         #expect(renewed.filter(\.isFavorite).map(\.id) == [1])
         #expect(try stack.context.caughtPokemon(in: .emerald) == [1])
+        #expect(try stack.context.teams().map(\.name) == ["Rain"])
         for entity in ["Name", "EggGroup", "Evolution", "PokemonForm", "PokedexEntry"] {
             let children = try stack.context.fetch(NSFetchRequest<NSManagedObject>(entityName: entity))
             #expect(!children.isEmpty)
@@ -150,6 +155,9 @@ struct PokemonDataModelMigrationTests {
         }
         let other = NSEntityDescription.insertNewObject(forEntityName: "Pokemon", into: context)
         other.setValuesForKeys(["id": 2, "isFavorite": false])
+        if model.entitiesByName["CaughtPokemon"] != nil {
+            _ = insert("CaughtPokemon", ["game": PokemonGame.platinum.rawValue, "pokemonID": 2])
+        }
 
         try context.save()
     }

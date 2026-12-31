@@ -15,7 +15,8 @@ enum TeamCardLayout: CaseIterable {
 
 /// A member of a team: what it is, what it carries and its statistics.
 struct TeamCard: View {
-    @ObservedObject var pokemon: Pokemon
+    let pokemon: ChampionsPokemon
+    let member: TeamMember
     /// `nil` if none fits, so the card scrolls vertically.
     let layout: TeamCardLayout?
 
@@ -42,7 +43,7 @@ struct TeamCard: View {
     }
 
     private var cardColor: LinearGradient {
-        let color = pokemon.types.first?.color ?? .gray
+        let color = pokemon.type.first?.color ?? .gray
         return LinearGradient(colors: [color.opacity(0.4), color.opacity(0.15)], startPoint: .top, endPoint: .bottom)
     }
 
@@ -58,7 +59,7 @@ struct TeamCard: View {
                 }
             }
             slots
-            TeamStatistics(pokemon: pokemon, inColumns: layout == .statisticsInColumns || layout == .narrowMargins)
+            TeamStatistics(member: member, base: pokemon.base, inColumns: layout == .statisticsInColumns || layout == .narrowMargins)
                 .padding(spacing)
                 .background(.background.opacity(0.6), in: .rect(cornerRadius: 16))
         }
@@ -67,20 +68,22 @@ struct TeamCard: View {
 
     private var identity: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(pokemon.localizedName())
+            Text(pokemon.name.localized())
                 .font(.title2.bold())
                 // Beside the artwork, a long name would be hyphenated.
                 .lineLimit(isArtworkBelowName ? nil : 1)
                 .minimumScaleFactor(0.7)
                 .accessibilityAddTraits(.isHeader)
-            PokemonTypesRow(types: pokemon.types)
+            PokemonTypesRow(types: pokemon.type)
                 .font(.subheadline.weight(.medium))
         }
+        // Room for the menu.
+        .padding(.trailing, isArtworkBelowName ? 44 : 0)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func artwork(minimumHeight: CGFloat) -> some View {
-        PokemonArtwork(pokemon: pokemon)
+        PokemonArtwork(url: pokemon.image.artworkURL)
             .frame(maxWidth: .infinity)
             .frame(minHeight: minimumHeight, idealHeight: minimumHeight, maxHeight: .infinity)
     }
@@ -98,7 +101,7 @@ struct TeamCard: View {
     private var slots: some View {
         VStack(spacing: 8) {
             pair {
-                if let ability = pokemon.localizedAbilities().last {
+                if let ability = member.ability.map({ PokemonAbility(key: $0, isHidden: $0 == pokemon.hiddenAbility) }) {
                     VStack(alignment: .leading, spacing: 0) {
                         Text("Ability")
                             .font(.caption)
@@ -151,56 +154,112 @@ private struct EmptySlot: View {
 
 /// The last card of an incomplete team.
 struct EmptyTeamCard: View {
+    let onAdd: () -> Void
+
+    var body: some View {
+        Button(action: onAdd) {
+            VStack(spacing: 12) {
+                Image(systemName: "plus.circle")
+                    .font(.largeTitle)
+                    .accessibilityHidden(true)
+                Text("Add Pokémon")
+                    .font(.headline)
+                    .multilineTextAlignment(.center)
+            }
+            .foregroundStyle(.secondary)
+            .padding()
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .dashedBorder(cornerRadius: 28)
+            .contentShape(.rect(cornerRadius: 28))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// A member that the current data doesn't have. It isn't deleted, because it was chosen by the user.
+struct UnknownTeamCard: View {
+    let member: TeamMember
+
     var body: some View {
         VStack(spacing: 12) {
-            Image(systemName: "plus.circle")
+            Image(systemName: "questionmark.circle")
                 .font(.largeTitle)
+                .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
-            Text("Add Pokémon")
+            Text("Pokémon not available")
                 .font(.headline)
-                .multilineTextAlignment(.center)
+            Text("“\(member.pokemonID)” isn't in the data of this version. Change it or remove it.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
         }
-        .foregroundStyle(.secondary)
-        .padding()
+        .multilineTextAlignment(.center)
+        .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .dashedBorder(cornerRadius: 28)
-        .accessibilityElement()
-        .accessibilityLabel("Add Pokémon")
-        .accessibilityValue("Empty")
+        .background(.background.secondary, in: .rect(cornerRadius: 28))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The "…" of a card.
+struct TeamCardMenu: View {
+    let name: String
+    let onReplace: () -> Void
+    /// `nil` if the Pokédex doesn't have it.
+    let onShow: (() -> Void)?
+    let onRemove: () -> Void
+
+    var body: some View {
+        Menu {
+            Button("Change Pokémon", systemImage: "arrow.left.arrow.right", action: onReplace)
+            if let onShow {
+                Button("View in the Pokédex", systemImage: "square.grid.2x2", action: onShow)
+            }
+            Button("Remove from Team", systemImage: "trash", role: .destructive, action: onRemove)
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.body.weight(.semibold))
+                // Like the buttons of the bars, it doesn't grow with the text.
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                .frame(width: 36, height: 36)
+                .background(.background.opacity(0.6), in: .circle)
+                // The touch target is larger than the circle.
+                .frame(width: 44, height: 44)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Options for \(name)")
     }
 }
 
 /// The six statistics at level 50, with bars or in two columns.
 private struct TeamStatistics: View {
-    @ObservedObject var pokemon: Pokemon
+    let member: TeamMember
+    let base: BasePoints
     let inColumns: Bool
 
-    private let build = StatisticsBuild()
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        if let baseStats = pokemon.baseStats {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Level \(build.level)")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                if inColumns {
-                    HStack(spacing: 24) {
-                        column(PokemonStatistic.allCases.prefix(3), baseStats)
-                        column(PokemonStatistic.allCases.suffix(3), baseStats)
-                    }
-                } else {
-                    column(PokemonStatistic.allCases[...], baseStats)
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Level \(50)")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            if inColumns {
+                HStack(spacing: 24) {
+                    column(PokemonStatistic.allCases.prefix(3))
+                    column(PokemonStatistic.allCases.suffix(3))
                 }
+            } else {
+                column(PokemonStatistic.allCases[...])
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func column(_ statistics: ArraySlice<PokemonStatistic>, _ baseStats: BaseStats) -> some View {
+    private func column(_ statistics: ArraySlice<PokemonStatistic>) -> some View {
         Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 6) {
             ForEach(statistics, id: \.self) { statistic in
-                row(statistic, value: build.value(of: statistic, base: baseStats.value(of: statistic)))
+                row(statistic, value: member.value(of: statistic, base: base))
             }
         }
         .font(.footnote)

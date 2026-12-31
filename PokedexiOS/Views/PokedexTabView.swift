@@ -40,7 +40,7 @@ struct PokedexTabView: View {
             }
 
             Tab("Teams", systemImage: "person.3", value: Section.teams) {
-                TeamsView(pokedex: PokedexListViewModel(importer: importer))
+                TeamsView(viewModel: TeamsViewModel())
             }
         }
         .tabViewStyle(.sidebarAdaptable)
