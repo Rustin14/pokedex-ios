@@ -314,3 +314,5 @@
 "Aura Guard" = "Aura Protectora";
 "Rks System" = "Sistema Alfa";
 "Soul Heart" = "Coránima";
+/* Provisional: PokéAPI does not have it in Spanish yet. */
+"Special Order" = "Comanda Especial";

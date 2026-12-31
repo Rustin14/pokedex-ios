@@ -3,3 +3,4 @@ PokedexiOS.xcodeproj/xcuserdata/gabrielflores.xcuserdatad/xcdebugger/Breakpoints
 *.xcuserstate
 /AGENTS.md
 /PENDIENTES.md
+node_modules/

@@ -46,6 +46,28 @@ _Evitar_: Pokédex completa
 Los Pokémon que el usuario ha marcado como capturados en un juego. Cada Pokémon cuenta una vez por juego, aunque aparezca en varias de sus Pokédex o en una forma regional.
 _Evitar_: Colección, progreso
 
+## Equipos
+
+**Reglamento**:
+Lo que se puede usar en los combates clasificatorios de Pokémon Champions entre dos fechas, como el M-D.
+_Evitar_: Temporada, formato
+
+**Forma**:
+La variante de un Pokémon que cambia sus tipos, estadísticas, habilidades o movimientos y se elige por separado en un equipo, como Rotom Lavado. Las formas regionales son un caso.
+_Evitar_: Variante, versión
+
+**Forma cosmética**:
+La variante de un Pokémon que solo cambia su aspecto, como los motivos de Vivillon. No se elige por separado en un equipo.
+_Evitar_: Forma
+
+**Megaevolución**:
+La transformación de un Pokémon durante el combate, con sus propios tipos, estadísticas y habilidad. Un Pokémon puede tener varias.
+_Evitar_: Forma, evolución
+
+**Megapiedra**:
+El objeto que debe llevar un Pokémon para megaevolucionar. Decide cuál de sus megaevoluciones adopta.
+_Evitar_: Piedra evolutiva
+
 ## Estados de una colección
 
 **Carga**:

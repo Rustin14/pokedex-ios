@@ -19,7 +19,7 @@ enum PokemonLanguage {
     }
 
     /// English is used when there is no translation.
-    fileprivate func text(english: String?, spanish: String?) -> String {
+    func text(english: String?, spanish: String?) -> String {
         if self == .spanish, let spanish, !spanish.isEmpty {
             return spanish
         }

@@ -292,3 +292,15 @@
 "Poison Puppeteer" = "Los rivales que Pecharunt envenene con sus movimientos también sufrirán confusión.";
 "Rks System" = "Cambia su tipo según el disco que lleve instalado.";
 "Soul Heart" = "Aumenta su Ataque Especial cada vez que un Pokémon cae debilitado.";
+"Aerilate" = "Convierte los movimientos de tipo Normal en tipo Volador y aumenta ligeramente su potencia.";
+"Parental Bond" = "Une fuerzas con su cría y ataca dos veces.";
+"Battle Bond" = "Al derrotar a un Pokémon, los vínculos con su Entrenador se refuerzan y aumentan su Ataque, su Ataque Especial y su Velocidad.";
+/* Provisional: our translations, because PokéAPI only has the abilities of Pokémon Champions described in English. */
+"Piercing Drill" = "Sus movimientos de contacto alcanzan incluso a los objetivos que se están protegiendo, aunque solo les causan 1/4 del daño.";
+"Dragonize" = "Convierte los movimientos de tipo Normal en tipo Dragón y aumenta su potencia un 20 %.";
+"Mega Sol" = "Puede usar sus movimientos como si hiciera sol, aunque el tiempo sea otro.";
+"Spicy Spray" = "Quema al atacante cuando recibe daño de un movimiento.";
+"Eelevate" = "Flota sobre el suelo, por lo que es inmune a los movimientos de tipo Tierra. Al debilitar a un objetivo con un ataque, su característica más alta aumenta un nivel.";
+"Fire Mane" = "Aumenta un 50 % la potencia de sus movimientos de tipo Fuego.";
+"Aura Guard" = "Reduce a la mitad el daño de los movimientos de contacto que recibe.";
+"Special Order" = "Aumenta un nivel su Ataque Especial al entrar en combate.";

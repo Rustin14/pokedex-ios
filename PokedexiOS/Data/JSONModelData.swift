@@ -13,5 +13,7 @@ func load<T: Decodable>(_ filename: String, in bundle: Bundle = .main) throws ->
         throw CocoaError(.fileNoSuchFile, userInfo: [NSFilePathErrorKey: filename])
     }
 
-    return try JSONDecoder().decode(T.self, from: Data(contentsOf: file))
+    let decoder = JSONDecoder()
+    decoder.dateDecodingStrategy = .iso8601
+    return try decoder.decode(T.self, from: Data(contentsOf: file))
 }

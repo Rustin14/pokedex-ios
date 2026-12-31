@@ -53,7 +53,7 @@ The app follows the **MVVM (Model-View-ViewModel)** pattern:
 - **ViewModels**: Observable objects that use Combine to publish the state of each screen
 - **Data**: Core Data stack, import of the bundled JSON, and image download and storage
 
-Screens always read from Core Data, which is filled from `PokedexiOS/Assets/pokedex.json`. The reasons are in [docs/adr](docs/adr), and the terms used in the project are in [GLOSSARY.md](GLOSSARY.md) (both in Spanish).
+Screens read the Pokédex from Core Data, which is filled from `PokedexiOS/Assets/pokedex.json`. The data of Pokémon Champions is read directly from `PokedexiOS/Assets/champions.json`. The reasons are in [docs/adr](docs/adr), and the terms used in the project are in [GLOSSARY.md](GLOSSARY.md) (both in Spanish).
 
 ## 📊 Data Source
 
@@ -64,6 +64,14 @@ python3 scripts/update_pokedex.py
 ```
 
 Then increase `PokemonImportService.currentVersion`, so existing installations import the changes.
+
+The data of Pokémon Champions (`champions.json`) is generated from [Pokémon Showdown](https://github.com/smogon/pokemon-showdown), through [@pkmn/mods](https://github.com/pkmn/ps), and from PokéAPI. The versions are fixed in `scripts/champions`. It needs Node, and nothing it installs goes into the app:
+
+```bash
+cd scripts/champions && npm ci --ignore-scripts && npm run generate
+```
+
+The licenses are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## 🧪 Tests
 
